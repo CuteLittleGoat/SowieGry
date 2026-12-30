@@ -3,6 +3,7 @@
 // czynność się nie udaje (plon czeka na grządce), a gra ostrzega. Czyste funkcje na obiektach { klucz: liczba }.
 import { BAG_SIZES, BAG_WARN_FREE, CHEST_SIZES, STACK } from "../config.js";
 import { hasQuality, itemInfo } from "../data/items.js";
+import { tilesOf } from "./areas.js";
 
 /** Liczba zajętych miejsc w zbiorze przedmiotów. */
 export function slotsUsed(items) {
@@ -95,6 +96,11 @@ export function deliver(state, key, count) {
   addTo(state.chest, key, count);
   return "skrzynia";
 }
+
+/** Czy gracz ma już rzecz `key`: w plecaku, w skrzyni albo postawioną na grządce. */
+export const ownsDevice = (state, key) =>
+  Boolean(state.bag[key] || state.chest[key]) ||
+  Object.values(state.areas).some((area) => tilesOf(area).some((tile) => tile.obj === key));
 
 /** Kategorie plecaka (rozdz. 12) — kolejność grup w arkuszu; przedmioty w grupie — alfabetycznie. */
 export const BAG_GROUPS = Object.freeze([

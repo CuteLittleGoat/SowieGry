@@ -478,6 +478,11 @@ button.farma-chip {
   margin: 0;
 }
 
+.farma-reward-pic {
+  display: block;
+  margin: 0 auto 6px;
+}
+
 .farma-gift {
   margin-top: 6px !important;
   font-weight: var(--czcionka-pogrubiona);

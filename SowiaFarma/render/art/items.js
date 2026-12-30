@@ -503,7 +503,11 @@ export function paintHoney(context) {
 /** Urządzenie z plecaka (zraszacz / strach) — ten sam rysunek co na mapie, zmniejszony do kwadratu ikony. */
 export function paintDeviceIcon(context, key) {
   context.save();
-  if (String(key).startsWith("strach")) {
+  if (key === "strach:5") {
+    // Leszy z porożem jest wyższy niż inne strachy.
+    context.translate(0.16, 0.29);
+    context.scale(0.68, 0.68);
+  } else if (String(key).startsWith("strach")) {
     context.translate(0.14, 0.18);
     context.scale(0.72, 0.72);
   } else {

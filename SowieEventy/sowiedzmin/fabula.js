@@ -124,7 +124,7 @@ export const FABULA = Object.freeze({
     }),
   }),
 
-  // Napisy na Farmie poza oknami (SowiaFarma/ui/portal.js).
+  // Napisy na Farmie poza oknami (SowiaFarma/ui/event-portal.js).
   farma: Object.freeze({
     czka: "Hik! Na farmie otworzył się portal. Szukaj go poniżej domu.",
     wypadl: "Sowiedźmin wypadł z portalu. Stuknij go!",
@@ -136,9 +136,9 @@ export const FABULA = Object.freeze({
       "Trzeci. Tu się zatrzymał i coś polizał.",
       "Czwarty. Ktoś siedzi pod płotem i macha…",
     ]),
-    // Stuknięty amulet: kierunek do najbliższego śladu („Ślad świeci wyżej i w prawo.”).
     cisza: "Amulet milczy. Potwór wróci w nocy.",
     blisko: "Ślad jest tuż obok!",
+    // Stuknięty amulet: kierunek do najbliższego śladu („Ślad świeci wyżej i w prawo.”).
     daleko: "Ślad świeci",
     strony: Object.freeze({ gora: "wyżej", dol: "niżej", lewo: "w lewo", prawo: "w prawo" }),
     gdzieIndziej: Object.freeze({

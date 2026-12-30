@@ -28,6 +28,7 @@ import {
   ghostSwatch,
   noirSwatch,
   postapoSwatch,
+  sowiedzminSwatch,
 } from "../../shared/ui/swatch.js";
 import { SPRITES } from "../../shared/world/catalog.js";
 import { atlasOf, drawSprite, drawSvg, item, worldAtlas } from "../kit.js";
@@ -121,6 +122,7 @@ const STROJ_EVENTU = {
   cyberpunk: "świecące gogle, neonową czuprynę i ciemną kurtkę z różowymi paskami",
   postapo:
     "skórzaną kurtkę bez jednego rękawa, czerwoną chustę w kropki, oponę na ramieniu, plaster na głowie i pas ze skarpetkami",
+  sowiedzmin: "białą kitkę, plasterek na policzku, kubraczek z ćwiekami, amulet z głową sowy i dwa miecze na plecach",
 };
 
 // Nazwa i opis rzeczy z Sowiego Butiku: dodatek Sówki, dłuższe kózki albo rzecz za Wypluffki.
@@ -657,6 +659,12 @@ export const SECTION = {
             "Sowa Postapo",
             "Piaskowa główka sowy z brązową czupryną, plastrem i czerwoną chustą w kropki.",
             postapoSwatch,
+          ],
+          [
+            "sowiedzmin",
+            "Sowiedźmin",
+            "Biała główka sowy z kitką, plasterkiem i dwiema rękojeściami mieczy za plecami.",
+            sowiedzminSwatch,
           ],
         ].map(([id, nazwa, co, kafelek]) =>
           item(

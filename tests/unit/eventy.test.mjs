@@ -100,6 +100,7 @@ const PIECZATKI = {
   czarodziej: "LISTY DORĘCZONE",
   cyberpunk: "TOSTER ODŁĄCZONY",
   postapo: "WSZYSTKO CZYSTE",
+  sowiedzmin: "HU. ROZWIĄZANE",
 };
 
 test("sceny: każdy event ma fabułę i rysunki do wszystkich zadań, a śledztwo — podejrzanych z jednym winnym", () => {

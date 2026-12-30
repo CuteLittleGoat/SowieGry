@@ -57,6 +57,12 @@
   background: #dff3cf;
 }
 
+/* Finał: przyłapana Koza Kamerdyner i wyrok. */
+.se-wyrok {
+  display: grid;
+  gap: 10px;
+}
+
 /* --- okno portalu na Farmie --- */
 .se-portal > * + * {
   margin-top: 10px;

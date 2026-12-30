@@ -16,6 +16,7 @@ import {
   SICKLE_DOUBLE,
   SPRINKLERS,
   isCrop,
+  isKeepsake,
   sprinklerCells,
   toolArea,
 } from "../data/items.js";
@@ -627,12 +628,13 @@ export function moveChest(state, key, count, direction = "do-skrzyni") {
 /**
  * „Fruuu” — wyrzucenie całego stosu ze skrzyni w domu (uwaga użytkownika z 2026-12-06: nasiona, których nie da się
  * sprzedać, zajmowały miejsce w skrzyni). Działa dla każdego przedmiotu, także takiego, który dojdzie do gry później —
- * nie trzeba pamiętać o sprzedaży każdej nowej rzeczy. Potwierdzenie („Czy na pewno…?”) pokazuje arkusz skrzyni.
+ * nie trzeba pamiętać o sprzedaży każdej nowej rzeczy. Wyjątek: nagroda eventu (`isKeepsake`) zostaje na zawsze. Potwierdzenie („Czy na pewno…?”) pokazuje arkusz skrzyni.
  * → { ok, key, count } albo „brak-przedmiotu”.
  */
 export function discardFromChest(state, key) {
   const count = countOf(state.chest, key);
   if (count <= 0) return fail("brak-przedmiotu");
+  if (isKeepsake(key)) return fail("nagroda");
   takeFrom(state.chest, key, count);
   return { ok: true, key, count };
 }

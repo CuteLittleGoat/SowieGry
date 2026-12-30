@@ -80,6 +80,7 @@ const sowiedzmin = (mina = "zwykla", skrzydla = "dol", ma = KOMPLET) =>
   `${STOPA(42)}${STOPA(70)}${tulow(ma)}${ma.garnek ? GARNEK : ""}${SKRZYDLA[skrzydla]}${OCZY[mina] || OCZY.zwykla}`;
 
 // Co Sowiedźmin ma już na sobie: garnek schodzi po pierwszej znalezionej rzeczy.
+const PRZED = Object.freeze({ ile: 0, znalezione: [], final: 0 }); // zanim gracz coś znajdzie
 const ekwipunek = (sprawa) => {
   const jest = (id) => sprawa.znalezione.some((entry) => entry.id === id);
   return { garnek: !sprawa.ile, stalowy: jest("stalowy"), srebrny: jest("srebrny") };
@@ -257,7 +258,7 @@ const TORT = `<ellipse cx="32" cy="48" rx="30" ry="7" fill="#ffffff" ${linia(3)}
 const TELEGRAM = `<g transform="rotate(-3 85 50)"><rect x="4" y="4" width="162" height="92" rx="5" fill="#ffe9b0" ${linia(3.4)}/><path d="M4 26 H166" ${linia(2.4)}/>${napis(56, 20.6, 13, "TELEGRAM")}<rect x="132" y="8" width="26" height="15" rx="2" fill="#e0574a" ${linia(2)}/><circle cx="145" cy="15.4" r="4" fill="#ffffff"/>${napis(85, 46, 12, "ZAWSZE WINNY JEST")}${napis(85, 61, 12, "KAMERDYNER STOP")}${napis(85, 76, 10.6, "NAWET ZA DRUGIM RAZEM")}${napis(128, 90, 10, "S. NOIR", C.bordo)}</g>`;
 
 /** Okno Dziupli z gościem (100 × 100): portal nad farmą i Sowiedźmin z odzyskanym ekwipunkiem. */
-export function oknoGoscia(sprawa) {
+export function oknoGoscia(sprawa = PRZED) {
   numer += 1;
   const id = `seSowiedzminOkno${numer}`;
   const ma = ekwipunek(sprawa);
@@ -350,7 +351,7 @@ export const scena = (nazwa) => obrazek((SCENY[nazwa] || SCENY.garnek)(), 320, 1
 /** Sowiedźmin w pełnym ekwipunku (np. nagroda na liście). */
 export const portret = (mina) => obrazek(sowiedzmin(mina));
 /** Sowiedźmin przy portalu na Farmie: tyle ekwipunku, ile już znalazł (kadr wyższy, żeby zmieścił się garnek). */
-export function przyPortalu(sprawa) {
+export function przyPortalu(sprawa = PRZED) {
   const ma = ekwipunek(sprawa);
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="-6 -14 140 140" width="140" height="140" aria-hidden="true" focusable="false">${sowiedzmin(ma.garnek ? "zdziwiona" : "hu", "dol", ma)}</svg>`;
 }
@@ -381,9 +382,13 @@ export const WYROKI = Object.freeze({
 
 // ---------- Lista zadań i pieczątka ----------
 
-/** Obrazek zadania (identyfikatory z event.js, 64 × 64). */
+/** Obrazek zadania (identyfikatory z event.js, 64 × 64); sałata na przynętę nie jest zadaniem. */
 export const DOWODY = Object.freeze(
-  Object.fromEntries(Object.keys(RZECZY).map((id) => [id, obrazek(rzecz(id), 64, 64)])),
+  Object.fromEntries(
+    Object.keys(RZECZY)
+      .filter((id) => id !== "salata")
+      .map((id) => [id, obrazek(rzecz(id), 64, 64)]),
+  ),
 );
 
 /** Pieczątka jak lak z głową sowy „Hu. Rozwiązane”, od drugiej edycji z liczbą („×2”). */

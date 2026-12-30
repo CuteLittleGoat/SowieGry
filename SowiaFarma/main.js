@@ -127,7 +127,7 @@ import {
 import { treeView } from "./sim/tree.js";
 import { befriend, farmVisitors, streetMarks, streetPeople, uniqueActive, wagonActive } from "./sim/friends.js";
 import { visitorOn, visitsFor } from "./sim/visitors.js";
-import { DECOR, PREMIUM_STOCKS, PREMIUM_TOOLS, itemInfo } from "./data/items.js";
+import { DECOR, PREMIUM_STOCKS, PREMIUM_TOOLS, REWARD_SCARECROWS, itemInfo } from "./data/items.js";
 import { mealEffectsText } from "./data/recipes.js";
 import { FARM } from "./data/maps.js";
 import { FOREST_SCENE } from "./data/forest-map.js";
@@ -177,7 +177,7 @@ import {
   useTool,
 } from "./sim/actions.js";
 import { syncAreas, tileAt, tilesOf } from "./sim/areas.js";
-import { bagFree, bagStatus } from "./sim/bag.js";
+import { bagFree, bagStatus, deliver, ownsDevice } from "./sim/bag.js";
 import { advanceDay } from "./sim/day.js";
 import { boxCrops, claimButikDecor, festivalToday, refillOrders, shopOpen } from "./sim/economy.js";
 import { SHOPS } from "./data/npcs.js";
@@ -433,9 +433,29 @@ function countForEvents() {
   });
   eventCrates = tropy.skrzynki();
   portal.odswiez();
+  giveRewardScarecrows();
   if (scene.kind === "miasto") scene = townScene();
   // Event włączony albo wyłączony, gdy Sówka stoi w Przedsionku: drogowskaz ma inne deseczki.
   else if (scene.kind === "przedsionek" && scene.open.join() !== openPlaces(state).join()) scene = lobbyScene(state);
+}
+// Strach z nagrody eventu (Leszy): czeka w plecaku (pełny — w skrzyni), dopóki gracz go nie ma — także po „Zacznij od
+// nowa”. `rewardMail` — listy do pokazania, gdy żadne okno nie jest otwarte.
+const rewardMail = [];
+function giveRewardScarecrows() {
+  const prizes = cloud?.profile?.()?.eventy?.nagrody || {};
+  for (const { key, nagroda } of REWARD_SCARECROWS)
+    if (prizes[nagroda] && !ownsDevice(state, key)) {
+      rewardMail.push([key, deliver(state, key, 1)]);
+      markDirty();
+    }
+}
+function showRewardMail() {
+  if (!rewardMail.length || sheets.isOpen() || inMine()) return;
+  const [key, where] = rewardMail.shift();
+  play("polaczenie");
+  sheets.rewardLetter(key, where);
+  refresh();
+  save({ immediate: true });
 }
 tropy.onZmiana(() => {
   countForEvents();
@@ -3346,6 +3366,7 @@ function frame(time) {
   );
   animator.update(dt);
   renderer.update(dt);
+  showRewardMail();
   if (!testHold) portal.krokCzasu(dt, { widoczny: !sheets.isOpen() && renderer.inFrame(PORTAL.wir.x, PORTAL.wir.y) });
   weatherLayer.update(dt, state.weather.today);
   if (!drag?.active && !owl.busy()) drag = null;

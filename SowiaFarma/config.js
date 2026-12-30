@@ -238,6 +238,7 @@ export const REASONS = Object.freeze({
   zablokowane: "Jeszcze niedostępne.",
   "nie-ma-szkodnika": "Tu nikogo nie ma.",
   "skrzynia-pelna": "Skrzynia pełna.",
+  nagroda: "To prezent na zawsze. Nie da się go wyrzucić.",
   "brak-skrzynki": "Najpierw postaw skrzynkę sprzedaży (Warsztat).",
   "nie-na-sprzedaz": "Tego tu nie kupią.",
   "nieznane-zamowienie": "Nie ma takiego zamówienia.",

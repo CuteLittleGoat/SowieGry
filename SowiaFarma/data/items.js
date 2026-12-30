@@ -1,7 +1,7 @@
 // Sowia Farma — przedmioty (Analiza 8, rozdz. 8.7, 10, 12, 13): narzędzia i ich poziomy, urządzenia (zraszacze,
 // strachy-sowy), nawozy, rzeczy specjalne (gołębie piórka, trufle) i meble Przytulnego Gniazdka. Klucze przedmiotów
 // w plecaku: `nasiona:<roślina>`, `sadzonka:<roślina>`, `plon:<roślina>[:<jakość 2–3>]`, `nawoz:<nawóz>`,
-// `zraszacz:<1–4>`, `strach:<1–4>`, `piorko`, `trufla`, od etapu 4 — `danie:<przepis>[:<jakość 2–3>]` i `kuchnia:<id>`
+// `zraszacz:<1–4>`, `strach:<1–5>`, `piorko`, `trufla`, od etapu 4 — `danie:<przepis>[:<jakość 2–3>]` i `kuchnia:<id>`
 // (data/recipes.js), od Analizy 14 (M1) — `okrycie:kapturek` (Słomiany kapturek, data/frost.js). Identyfikatory są
 // na zawsze (zapis gry).
 import { QUALITY } from "../config.js";
@@ -153,7 +153,29 @@ export const SCARECROWS = Object.freeze({
   2: { name: "Strach-sowa", radius: 3, avoid: 1, price: 350 },
   3: { name: "Strach-sowa z obracaną głową", radius: 4, avoid: 1, price: 1500 },
   4: { name: "Wielki Puchacz-strażnik", radius: 6, avoid: 1, price: 5000 },
+  // Nagroda Sowiego Eventu „Sowiedźmin i Potwór z Grządek” (Analiza 21): jeden, na zawsze, nie do kupienia ani wyrzucenia.
+  5: { name: "Leszy", radius: 5, avoid: 1, price: null, nagroda: "strach:leszy" },
 });
+
+/** List, z którym przychodzi strach z nagrody (`rewardLetter` w ui/sheets.js). */
+export const REWARD_LETTERS = Object.freeze({
+  "strach:5": Object.freeze({
+    title: "List od Leszego",
+    text: "Dzień dobry, to ja. Koza Kamerdyner ma swoją grządkę, a ja chcę pilnować Twojej. Postaw mnie na polu albo w ogrodzie, a pomacham każdemu gołębiowi do pięciu kratek dookoła. Jem mało, głównie deszcz.",
+    sign: "— Leszy",
+    button: "Witaj, Leszy!",
+  }),
+});
+
+/** Strach z nagrody eventu: { key: "strach:5", nagroda: "strach:leszy" } — identyfikator w `profil.eventy.nagrody`. */
+export const REWARD_SCARECROWS = Object.freeze(
+  Object.entries(SCARECROWS)
+    .filter(([, info]) => info.nagroda)
+    .map(([level, { nagroda }]) => Object.freeze({ key: `strach:${level}`, nagroda })),
+);
+
+/** Rzecz z nagrody eventu — nie da się jej wyrzucić. */
+export const isKeepsake = (key) => REWARD_SCARECROWS.some((entry) => entry.key === key);
 
 // Nawozy (rozdz. 8.7) — na grządce jeden naraz. `boost` — tyle nocy rośnie o dzień szybciej (−1 / −2 dni), `retain`
 // — tyle nocy grządka zostaje mokra po podlaniu, `silver` / `gold` — dodatkowa szansa na ★★ / ★★★.

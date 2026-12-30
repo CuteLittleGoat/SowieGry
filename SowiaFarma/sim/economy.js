@@ -502,6 +502,8 @@ export function shopOffers(state, shopId) {
       offers.push({ key: `zraszacz:${level}`, name: info.name, price: info.price, kind: "item" });
     }
     for (const [level, info] of Object.entries(SCARECROWS)) {
+      // Leszy to nagroda eventu, nie towar.
+      if (info.nagroda) continue;
       offers.push({ key: `strach:${level}`, name: info.name, price: info.price, kind: "item" });
     }
   }

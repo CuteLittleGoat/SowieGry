@@ -28,6 +28,7 @@ import {
   shine,
   stroke,
 } from "./art/kit.js";
+import { drawLeszy } from "./art/leszy.js";
 import { cloud, goatHead } from "./art/plants.js";
 import { STILL, goatHoof, withBreath, withTilt } from "./art/pose.js";
 import * as decorArt from "./art/decor.js";
@@ -127,10 +128,12 @@ export const SEASON_LOOKS = Object.freeze({
 });
 
 let look = SEASON_LOOKS.wiosna;
+let lookId = "wiosna";
 
 /** Ustawia wygląd pory roku dla rysunków podłoża (trawa, drzewa, las, śnieg na dachach). → wygląd. */
 export function setSeasonLook(season) {
-  look = SEASON_LOOKS[season] || SEASON_LOOKS.wiosna;
+  lookId = SEASON_LOOKS[season] ? season : "wiosna";
+  look = SEASON_LOOKS[lookId];
   return look;
 }
 
@@ -1149,11 +1152,15 @@ function sprinklerWater(context, cx, cy, time, spread) {
 }
 
 /** Urządzenie na kafelku: zraszacz (1 — zwykły, 2 — miedziany, 3 — złoty obrotowy, 4 — fontanna-humbak) albo
- * strach-sowa (1 — słomiany, 2 — drewniany, 3 — obraca głową i mruga, 4 — duży Puchacz). */
+ * strach-sowa (1 — słomiany, 2 — drewniany, 3 — obraca głową i mruga, 4 — duży Puchacz, 5 — Leszy: art/leszy.js). */
 export function drawDevice(context, x, y, key, time = 0) {
   const [kind, levelText] = String(key).split(":");
   const level = Math.max(1, Math.min(4, Number(levelText) || 1));
   const cx = x + 0.5;
+  if (kind === "strach" && Number(levelText) === 5) {
+    drawLeszy(context, x, y, { season: lookId, time });
+    return;
+  }
   if (kind === "zraszacz") {
     shadow(context, cx, y + 0.8, 0.22, 0.06);
     if (level === 4) {

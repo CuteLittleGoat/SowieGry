@@ -353,7 +353,7 @@ test("narzędzia, zraszacze i strachy: obszary według poziomu, 4 rodzaje zrasza
   assert.equal(SPRINKLERS[4].name, "Fontanna-humbak");
   assert.deepEqual(
     Object.values(SCARECROWS).map((info) => info.radius),
-    [2, 3, 4, 6],
+    [2, 3, 4, 6, 5], // piąty to „Leszy” z Sowiego Eventu
   );
   // Wypluffkowy nawóz dokładnie jak Złoty (nie mocniej), nie do kupienia za Dziupaki (Analiza 7b, decyzja 9).
   assert.equal(FERTILIZERS.wypluffkowy.silver, FERTILIZERS.zloty.silver);

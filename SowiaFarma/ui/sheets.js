@@ -23,8 +23,10 @@ import {
   DECOR_PLACES,
   DECOR_SOURCES,
   PREMIUM_TOOLS,
+  REWARD_LETTERS,
   isAnimalGoods,
   isDish,
+  isKeepsake,
   itemInfo,
   rewardHint,
 } from "../data/items.js";
@@ -955,8 +957,8 @@ export function createSheets(ctx) {
               { data: { move: `${direction}:${key}` } },
             ),
           );
-          // „Fruuu” — każdy przedmiot ze skrzyni da się wyrzucić (najpierw pytanie, `discard`).
-          if (direction === "do-plecaka") {
+          // „Fruuu” — każdy przedmiot ze skrzyni da się wyrzucić (najpierw pytanie, `discard`), oprócz nagrody eventu.
+          if (direction === "do-plecaka" && !isKeepsake(key)) {
             const fly = button("Fruuu", () => discard(key), { data: { discard: key } });
             fly.classList.add("farma-discard-button");
             fly.setAttribute("aria-label", `Fruuu — wyrzuć ${itemInfo(key).name}`);
@@ -1617,6 +1619,30 @@ export function createSheets(ctx) {
     return show({ title: SHOPS.tablica.name, content, className: "is-shop", actions: [back] });
   }
 
+  // ---------- List z nagrodą eventu (Leszy) ----------
+
+  /** List, z którym przychodzi strach z nagrody `key`; `where` — „plecak” albo „skrzynia” (gdzie czeka). */
+  function rewardLetter(key, where) {
+    const { title, text, sign, button: label } = REWARD_LETTERS[key];
+    const card = el("article", "farma-letter is-friend is-reward");
+    card.dataset.rewardLetter = key;
+    card.append(
+      iconElement(ctx.items.canvasFor(key, 120 * iconRatio()), 120, "farma-icon farma-reward-pic"),
+      el("p", "", text),
+      el("p", "farma-letter-sign", sign),
+      el(
+        "p",
+        "farma-gift",
+        `W paczce: ${itemInfo(key).name}. Czeka w ${where === "plecak" ? "plecaku" : "skrzyni w domu"}.`,
+      ),
+    );
+    return show({
+      title,
+      content: card,
+      actions: [{ label, primary: true, onClick: (done) => done() }],
+    });
+  }
+
   // ---------- Urządzenie na kafelku (stuknięcie zraszacza albo stracha) ----------
 
   /**
@@ -1717,6 +1743,7 @@ export function createSheets(ctx) {
     map,
     chest,
     discard,
+    rewardLetter,
     shipBox,
     greenhouse,
     store,

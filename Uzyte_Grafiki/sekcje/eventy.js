@@ -4,7 +4,9 @@
 // znaczkach, dziewiąty list i obrazki zaklęć. „Bunt Tostera 3000”: znaczek z grzanką, winda, Sowa Cyberpunk w oknie,
 // sceny, obrazki zadań, prezes i przyciski hasła (walka w Neonowie jest w dziale wypraw Sowiej Farmy). „Ostatnia czysta
 // skarpetka”: skrzynka, wanna, Sowa Postapo w oknie, sceny, zapasy, pranie i skarpetki (klasa Sowa z Pustkowia jest
-// w działach wypraw Sowiej Farmy). Stroje-nagrody są w dziale „Dziupla, menu i Butik”, w grupie skórek, a fiolki z finału
+// w działach wypraw Sowiej Farmy). „Sowiedźmin i Potwór z Grządek”: amulet, portal i Sowiedźmin na farmie i w oknie,
+// ekwipunek, eliksiry i ślady, potwory z Księgi, nocna zasadzka, wyrok i sceny (strach „Leszy” jest w dziale „Sowia
+// Farma — elementy farmy”). Stroje-nagrody są w dziale „Dziupla, menu i Butik”, w grupie skórek, a fiolki z finału
 // Alchemika w dziale „Sowie Fiolki”. Następny event dostaje tu własne grupy.
 import { ALCHEMIK, FIOLKA_SVG, KOCIOLEK_SVG } from "../../SowieEventy/alchemik/event.js";
 import * as alchemik from "../../SowieEventy/alchemik/grafiki.js";
@@ -20,6 +22,10 @@ import { POSTAPO, SKRZYNKA_SVG, WANNA_SVG } from "../../SowieEventy/postapo/even
 import * as postapo from "../../SowieEventy/postapo/grafiki.js";
 import { UBRANIA, skarpetka } from "../../SowieEventy/postapo/ubrania.js";
 import { scenaPrania } from "../../SowieEventy/postapo/wanna.js";
+import { AMULET_SVG, SOWIEDZMIN } from "../../SowieEventy/sowiedzmin/event.js";
+import { FABULA as FABULA_SOWIEDZMINA } from "../../SowieEventy/sowiedzmin/fabula.js";
+import * as sowiedzmin from "../../SowieEventy/sowiedzmin/grafiki.js";
+import { LESZY_SVG, RZECZY, WIR_SVG } from "../../SowieEventy/sowiedzmin/rzeczy.js";
 import { drawSvg, fill, item } from "../kit.js";
 
 const DZIUPLA = ["Sowia Dziupla"];
@@ -56,6 +62,128 @@ const rysunek =
     await drawSvg(context, tekst.includes("<text") ? await zCzcionka(tekst) : tekst, w, h, { pad });
   };
 
+const GRY_SOWIEDZMINA = { farma: "Sowia Farma", fiolki: "Sowie Fiolki" };
+const SCENY_SOWIEDZMIN = [
+  [
+    "portal",
+    "Portal: hik!",
+    "Na farmie wisi fioletowy portal. Obok stoi zdziwiony Sowiedźmin z garnkiem na głowie i skrzydłem w górze.",
+    "Pierwsza rozmowa z Sowiedźminem i początek powtórki eventu.",
+  ],
+  [
+    "garnek",
+    "Portal: garnek na głowie",
+    "Poważny Sowiedźmin z garnkiem na głowie, a obok portal i zgubiony but.",
+    "Rozmowa o zleceniu, gdy Sowiedźmin się przedstawia i prosi o pomoc.",
+  ],
+  [
+    "zguby",
+    "Portal: lista zgub",
+    "Sowiedźmin i wielki biały dymek, a w nim dwa miecze, księga, konik na biegunach i trzy eliksiry.",
+    "Rozmowa o zleceniu, gdy Sowiedźmin wylicza, co zgubił.",
+  ],
+  [
+    "grzadki",
+    "Portal: oblizane grządki",
+    "Zdziwiony Sowiedźmin pokazuje cztery mokre, błyszczące sałaty z listkami uczesanymi na bok.",
+    "Na Farmie, na początku śledztwa.",
+  ],
+  [
+    "amulet",
+    "Portal: amulet",
+    "Sowiedźmin pokazuje wielki srebrny amulet z głową sowy i żółtymi oczami.",
+    "Na Farmie, gdy Sowiedźmin pożycza amulet, i przed nocną zasadzką.",
+  ],
+  [
+    "przylapana",
+    "Noc na farmie: przyłapana",
+    "Noc. W świetle latarki stoi czarno-biała Koza Kamerdyner i liże sałatę. Obok zdziwiony Sowiedźmin.",
+    "Po zasadzce na Farmie i podczas wyroku w Dziupli.",
+  ],
+  [
+    "film",
+    "Noc na farmie: z innego filmu",
+    "Kolorowy Leszy patrzy na czarno-białą Kozę Kamerdynera w świetle latarki.",
+    "Ostatnia rozmowa, zaraz po wyroku.",
+  ],
+  [
+    "tort",
+    "Noc na farmie: tort",
+    "Uśmiechnięty Sowiedźmin kroi srebrnym mieczem tort marchewkowy.",
+    "Ostatnia rozmowa.",
+  ],
+  [
+    "leszy",
+    "Noc na farmie: Leszy macha",
+    "Leszy — drzewko z czaszką jelenia i porożem — macha łapą. Wokół świetliki.",
+    "Ostatnia rozmowa, gdy Leszy szuka nowego zajęcia.",
+  ],
+  [
+    "telegram",
+    "Farma: telegram",
+    "Sowiedźmin trzyma telegram: „Zawsze winny jest kamerdyner. Nawet za drugim razem”.",
+    "Ostatnia rozmowa.",
+  ],
+  [
+    "grzadka",
+    "Farma: własna grządka",
+    "Szczęśliwa, czarno-biała Koza Kamerdyner na swojej grządce z sałatą i tabliczką „K.K. Do lizania”.",
+    "Ostatnia rozmowa.",
+  ],
+  [
+    "nagroda",
+    "Farma: nagroda",
+    "Uśmiechnięty Sowiedźmin i machający Leszy obok grządki.",
+    "Koniec ostatniej rozmowy (nagrodą są strój i strach na wróble).",
+  ],
+];
+const GDZIE_RZECZ = {
+  ekw: "Leży w świecie Farmy, dopóki gracz jej nie podniesie. Potem na liście zadań i przy boku Sowiedźmina.",
+  dach: "Stoi na dachu Kuźni w Sowiogrodzie (Sówka zdejmuje go dotknięciem). Potem na liście zadań.",
+  fiolki: "Na karcie „Zlecenie Sowiedźmina” w Sowich Fiolkach i na liście zadań.",
+  slad: "Na mapie Farmy, a po zbadaniu na liście zadań i w Księdze Potworów.",
+  trop: "Pięć takich odcisków prowadzi przez farmę, jeden za drugim. Po zbadaniu na liście zadań.",
+  zas: "Na liście zadań, po nocnej zasadzce.",
+};
+const RZECZ_SOWIEDZMINA = {
+  stalowy: ["Szary miecz z brązową rękojeścią. Obok kromka chleba.", "ekw"],
+  ksiega: ["Bordowa księga z zielonym potworkiem na okładce i zakładką.", "ekw"],
+  srebrny: ["Jasny, lśniący miecz z niebieską rękojeścią.", "ekw"],
+  konik: ["Brązowy konik na biegunach z siodłem.", "dach"],
+  wzrok: ["Okrągła fiolka ze złotym eliksirem i okiem na etykiecie. Korek to główka sowy.", "fiolki"],
+  krok: ["Okrągła fiolka z błękitnym eliksirem i skarpetką na etykiecie. Korek to główka sowy.", "fiolki"],
+  czujka: ["Okrągła fiolka z fioletowym eliksirem i księżycem na etykiecie. Korek to główka sowy.", "fiolki"],
+  raciczka: ["Odcisk raciczki w ziemi.", "slad"],
+  lisc: ["Zielony, mokry liść z kroplami.", "slad"],
+  swiadek: ["Biały dymek z czerwonym wykrzyknikiem.", "slad"],
+  serwetka: ["Biała serwetka z czerwonym brzegiem, złożona w łabędzia.", "slad"],
+  trop: ["Dwa odciski raciczek, jeden za drugim.", "trop"],
+  sloik: ["Pusty słoik po cukierkach z żółtą zakrętką i napisem „K.K.”.", "slad"],
+  zasadzka: ["Czerwona latarka z żółtym światłem.", "zas"],
+};
+const POTWOR = {
+  utopiec: "Turkusowy potworek w żółtych kaloszach stoi w kałuży. Na głowie ma liść lilii.",
+  kikimora:
+    "Fioletowa, trochę krab, trochę pająk: szczypce, cienkie nogi, chustka w kropki i kłębek włóczki. Uśmiecha się.",
+  poludnica: "Południca w żółtej sukni i wielkim słomkowym kapeluszu. Nad nią świeci słońce.",
+  bies: "Fioletowy, kudłaty stworek z zakręconymi rogami i ogonem.",
+  leszy: "Drzewko z czaszką jelenia, porożem i rumieńcami. Macha gałązką.",
+  strzyga: "Niebieska sowa ze spiczastymi uszkami i uśmiechem pełnym zębów. Trzyma szczoteczkę do zębów.",
+};
+const NOCNY = {
+  jez: ["Jeż z jabłkiem", "Jeż z czerwonym jabłkiem na kolcach."],
+  dzik: ["Dzik w szlafmycy", "Zaspany dzik w niebieskiej szlafmycy w gwiazdki."],
+  leszy: ["Leszy na nocnej zmianie", "Machający Leszy z porożem."],
+  koza: [
+    "Przyłapana Koza Kamerdyner",
+    "Czarno-biała koza w smokingu liże sałatę. Jako jedyna w tym evencie nie ma kolorów.",
+  ],
+};
+const WYROK = {
+  wieza: ["Do wieży!", "Szara wieża z czerwoną chorągiewką i kratą w oknie."],
+  zakaz: ["Zakaz sałaty!", "Przekreślona na czerwono główka sałaty."],
+  grzadka: ["Własna grządka!", "Grządka z dwiema sałatami i tabliczką „K.K. Do lizania”."],
+};
 const PUSTKOWIE = "#c98050";
 const SCENY_POSTAPO = [
   [
@@ -363,7 +491,7 @@ export const SECTION = {
   id: "eventy",
   title: "Sowie Eventy",
   range: [18000, 18499],
-  note: "Rysunki eventów: „Kto liże cukierki?” (Sowa Noir), „Eliksir Dobrego Hu-hu” (Sowa Alchemik), „Listy z Wysokiej Dziupli” (Sowa Czarodziej), „Bunt Tostera 3000” (Sowa Cyberpunk) i „Ostatnia czysta skarpetka” (Sowa Postapo). Stroje z nagród są w dziale „Dziupla, menu i Butik”: Sowa Noir — numer 2233, Sowa Alchemik — numer 2234, Sowa Czarodziej — numer 2249, Sowa Cyberpunk — numer 2251, Sowa Postapo — numer 2252. Gra z nagrody ma własny dział „Sowie Fiolki”.",
+  note: "Rysunki eventów: „Kto liże cukierki?” (Sowa Noir), „Eliksir Dobrego Hu-hu” (Sowa Alchemik), „Listy z Wysokiej Dziupli” (Sowa Czarodziej), „Bunt Tostera 3000” (Sowa Cyberpunk), „Ostatnia czysta skarpetka” (Sowa Postapo) i „Sowiedźmin i Potwór z Grządek” (Sowiedźmin). Stroje z nagród są w dziale „Dziupla, menu i Butik”: Sowa Noir — numer 2233, Sowa Alchemik — numer 2234, Sowa Czarodziej — numer 2249, Sowa Cyberpunk — numer 2251, Sowa Postapo — numer 2252, Sowiedźmin — numer 2255. Gra z nagrody ma własny dział „Sowie Fiolki”.",
   groups: [
     {
       title: "Kto liże cukierki? — w grach i w oknie Dziupli",
@@ -886,6 +1014,168 @@ export const SECTION = {
           DZIUPLA,
           rysunek(() => naSiatce(skarpetka(id), 64, 64), "#fff6e3", 20),
           { size: [140, 140] },
+        ),
+      ),
+    },
+    {
+      title: "Sowiedźmin i Potwór z Grządek — w grze i w Dziupli",
+      note: "Strach na wróble „Leszy” (nagroda) jest w dziale „Sowia Farma — elementy farmy”, w grupie „Urządzenia”.",
+      items: [
+        item(
+          "event:sowiedzmin:amulet",
+          "Amulet z głową sowy",
+          "Srebrna głowa sowy z żółtymi oczami na złotym łańcuszku.",
+          "Na karcie eventu w Dziupli, na karcie zlecenia w Sowich Fiolkach i w rogu ekranu Farmy, gdy gracz szuka śladów. Drży, gdy ślad jest blisko.",
+          ["Sowia Dziupla", "Sowia Farma", "Sowie Fiolki"],
+          rysunek(AMULET_SVG, "#d9d2ff", 28),
+        ),
+        item(
+          "event:sowiedzmin:portal",
+          "Portal",
+          "Fioletowo-niebieski wir z jasnym środkiem. Kręci się i czka.",
+          "Wisi na farmie od drugiego dnia gry, dopóki trwa event. Stuknięcie otwiera rozmowę z Sowiedźminem.",
+          ["Sowia Farma"],
+          rysunek(WIR_SVG, "#cdeab0", 20),
+        ),
+        item(
+          "event:sowiedzmin:przy-portalu",
+          "Sowiedźmin przy portalu",
+          "Biała sowa z kitką i plasterkiem, w kubraczku z ćwiekami, z amuletem. Na głowie ma garnek.",
+          "Stoi przy portalu na farmie. Garnek znika po pierwszej znalezionej rzeczy, a miecze wracają na plecy, gdy gracz je znajdzie.",
+          ["Sowia Farma"],
+          rysunek(() => sowiedzmin.przyPortalu(), "#cdeab0", 14),
+        ),
+        ...[
+          ["garnek", "Garnek z portalu", "Stalowy garnek z uchem."],
+          ["but", "But z portalu", "Jeden brązowy but."],
+          [
+            "gosc",
+            "Sowiedźmin z portalu",
+            "Zdziwiony Sowiedźmin z rozłożonymi skrzydłami, jeszcze bez garnka i mieczy.",
+          ],
+        ].map(([id, nazwa, co]) =>
+          item(
+            `event:sowiedzmin:wypada:${id}`,
+            nazwa,
+            co,
+            "W pierwszej scenie na farmie: portal czka i wypluwa po kolei garnek, but i Sowiedźmina.",
+            ["Sowia Farma"],
+            rysunek(sowiedzmin.WYPADA[id], "#cdeab0", 18),
+            { size: [140, 140] },
+          ),
+        ),
+        item(
+          "event:sowiedzmin:przy-plocie",
+          "Leszy przy płocie",
+          "Drzewko z czaszką jelenia, porożem i listkami. Macha łapą.",
+          "Na farmie, na końcu tropu z raciczek.",
+          ["Sowia Farma"],
+          rysunek(LESZY_SVG, "#cdeab0", 14),
+        ),
+        item(
+          "event:sowiedzmin:salata",
+          "Skrzynka z sałatą",
+          "Główki sałaty w drewnianej skrzynce.",
+          "Stoi obok portalu na farmie, gdy trwa śledztwo.",
+          ["Sowia Farma"],
+          rysunek(RZECZY.salata, "#cdeab0", 24),
+        ),
+        item(
+          "event:sowiedzmin:okno",
+          "Sowiedźmin w oknie",
+          "Okrągłe okno z widokiem na farmę i portal, a na parapecie Sowiedźmin.",
+          "Zasłania zwykłe okno w Dziupli, gdy event jest włączony. Sowiedźmin ma tyle ekwipunku, ile gracz już znalazł.",
+          DZIUPLA,
+          rysunek(() => sowiedzmin.oknoGoscia(), "#f6e3c5"),
+        ),
+        item(
+          "event:sowiedzmin:portret",
+          "Sowiedźmin uśmiechnięty",
+          "Biała sowa z kitką, w kubraczku z ćwiekami, z amuletem i dwoma mieczami. Ma zamknięte oczy.",
+          "Na liście zadań po zakończeniu eventu, obok informacji o nagrodzie.",
+          DZIUPLA,
+          rysunek(() => sowiedzmin.portret("zadowolona"), "#fff6e3"),
+        ),
+        ...[1, 2].map((ile) =>
+          item(
+            `event:sowiedzmin:pieczatka-${ile}`,
+            ile === 1 ? "Pieczątka „Hu. Rozwiązane”" : "Pieczątka „Hu. Rozwiązane ×2”",
+            ile === 1
+              ? "Bordowy lak z głową sowy i wstążka z napisem."
+              : "Ten sam lak ze wstążką i liczbą ukończonych edycji (×2, ×3…).",
+            ile === 1
+              ? "Na górze listy zadań, gdy gracz skończył event."
+              : "Gdy właściciel powtórzył event i gracz skończył go jeszcze raz.",
+            DZIUPLA,
+            rysunek(() => sowiedzmin.pieczatka(ile), "#6b5aa8"),
+            { size: [240, 110] },
+          ),
+        ),
+      ],
+    },
+    {
+      title: "Sowiedźmin i Potwór z Grządek — ekwipunek, eliksiry i ślady",
+      items: SOWIEDZMIN.wskazowki.map(({ id, gra, tytul }) =>
+        item(
+          `event:sowiedzmin:rzecz:${id}`,
+          tytul,
+          RZECZ_SOWIEDZMINA[id][0],
+          GDZIE_RZECZ[RZECZ_SOWIEDZMINA[id][1]],
+          ["Sowia Dziupla", GRY_SOWIEDZMINA[gra]],
+          rysunek(sowiedzmin.DOWODY[id], "#fff6e3", 20),
+          { size: [140, 140] },
+        ),
+      ),
+    },
+    {
+      title: "Sowiedźmin i Potwór z Grządek — potwory, zasadzka i wyrok",
+      items: [
+        ...Object.entries(FABULA_SOWIEDZMINA.ksiega.potwory).map(([, { id, nazwa }]) =>
+          item(
+            `event:sowiedzmin:potwor:${id}`,
+            `Potwór z Księgi: ${nazwa}`,
+            POTWOR[id],
+            "W Księdze Potworów na Farmie. Gracz skreśla go właściwym śladem.",
+            ["Sowia Farma"],
+            rysunek(sowiedzmin.POTWORY[id], "#f3e2bd", 12),
+            { size: [160, 160] },
+          ),
+        ),
+        ...Object.entries(sowiedzmin.NOCNI).map(([id, svg]) =>
+          item(
+            `event:sowiedzmin:nocny:${id}`,
+            NOCNY[id][0],
+            NOCNY[id][1],
+            "W nocnej zasadzce na Farmie: w ciemności widać tylko oczy, a latarka pokazuje resztę.",
+            ["Sowia Farma"],
+            rysunek(svg, "#5b559a", 12),
+            { size: [160, 160] },
+          ),
+        ),
+        ...Object.entries(sowiedzmin.WYROKI).map(([id, svg]) =>
+          item(
+            `event:sowiedzmin:wyrok:${id}`,
+            WYROK[id][0],
+            WYROK[id][1],
+            "W finale, gdy gracz wybiera, co zrobić z Kozą Kamerdynerem.",
+            DZIUPLA,
+            rysunek(svg, "#e3f2d4", 16),
+            { size: [140, 140] },
+          ),
+        ),
+      ],
+    },
+    {
+      title: "Sowiedźmin i Potwór z Grządek — sceny rozmów",
+      items: SCENY_SOWIEDZMIN.map(([id, nazwa, co, kiedy]) =>
+        item(
+          `event:sowiedzmin:scena:${id}`,
+          nazwa,
+          co,
+          kiedy,
+          kiedy.includes("Farmie") ? ["Sowia Farma", "Sowia Dziupla"] : DZIUPLA,
+          rysunek(() => sowiedzmin.scena(id), "#6b5aa8", 8),
+          { size: [336, 184] },
         ),
       ),
     },
