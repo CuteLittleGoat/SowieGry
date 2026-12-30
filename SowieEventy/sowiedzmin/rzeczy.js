@@ -107,23 +107,33 @@ const lisc = (x, y, obrot, kolor, skala = 1) =>
   `<path transform="translate(${x} ${y}) rotate(${obrot}) scale(${skala})" d="M0 0 C-9 -6 -9 -18 0 -25 C9 -18 9 -6 0 0 Z" fill="${kolor}" ${linia(2.4)}/>`;
 const galaz = (d, grubosc = 6) =>
   `<path d="${d}" fill="none" ${linia(grubosc + 5)}/><path d="${d}" fill="none" stroke="#8a6244" stroke-width="${grubosc}" stroke-linecap="round" stroke-linejoin="round"/>`;
-/** Leszy: pieniek z buzią z kory, rogi z gałązek z gniazdkiem i broda z liści. `macha` — prawa ręka w górze. */
+// Poroże z jednej strony (po prawej; lewe to odbicie) i głowa: czaszka jelenia z wielkimi, błyszczącymi oczami.
+const POROZE =
+  "M76 35 C84 30 96 30 103 18 M92 27 C94 20 91 14 87 9 M99 23 C106 23 112 21 116 15 M84 30 C92 34 102 34 110 30";
+const ODBICIE = 'transform="matrix(-1 0 0 1 128 0)"';
+const GLOWA_LESZEGO = `<path d="M88 46 Q103 36 115 45 Q108 58 90 55 Z" fill="#8fd67a" ${linia(3)}/><path d="M92 50 Q101 47 109 47" fill="none" stroke="#5fa552" stroke-width="2.4" stroke-linecap="round"/>
+  <g ${ODBICIE}><path d="M88 46 Q103 36 115 45 Q108 58 90 55 Z" fill="#8fd67a" ${linia(3)}/><path d="M92 50 Q101 47 109 47" fill="none" stroke="#5fa552" stroke-width="2.4" stroke-linecap="round"/></g>
+  <path d="M64 28 C82 28 93 37 92 51 C91 62 83 66 79 72 C77 82 74 90 64 90 C54 90 51 82 49 72 C45 66 37 62 36 51 C35 37 46 28 64 28 Z" fill="#fff4e0" ${linia(4)}/>
+  <path d="M64 33 V41 M58 35 l3 4 M70 35 l-3 4" fill="none" stroke="#e3cba4" stroke-width="2.6" stroke-linecap="round"/><path d="M55 70 Q58 76 57 81 M73 70 Q70 76 71 81" fill="none" stroke="#e3cba4" stroke-width="2.4" stroke-linecap="round"/>
+  <ellipse cx="50" cy="54" rx="9.6" ry="10.6" fill="${K}"/><ellipse cx="78" cy="54" rx="9.6" ry="10.6" fill="${K}"/><circle cx="53.4" cy="50" r="3.9" fill="#ffffff"/><circle cx="81.4" cy="50" r="3.9" fill="#ffffff"/><circle cx="47" cy="58.6" r="2" fill="#ffe98a"/><circle cx="75" cy="58.6" r="2" fill="#ffe98a"/>
+  <ellipse cx="44.6" cy="66" rx="4.8" ry="2.8" fill="#ff9fb2"/><ellipse cx="83.4" cy="66" rx="4.8" ry="2.8" fill="#ff9fb2"/>
+  <path d="M59 72 q3 1 2.4 5 q-3 0 -4 -2.6 Z M69 72 q-3 1 -2.4 5 q3 0 4 -2.6 Z" fill="${K}"/><path d="M58.6 82 Q64 86.4 69.4 82" fill="none" ${linia(2.6)}/>`;
+// Gniazdko z pisklęciem na prawym porożu.
+const GNIAZDKO = `<path d="M88 31 Q97 39 109 30 Q108 41 98 41 Q89 40 88 31 Z" fill="#c98d5e" ${linia(2.8)}/><path d="M91 35 q7 4 15 -.6" fill="none" stroke="#8a5a3b" stroke-width="1.8" stroke-linecap="round"/><path d="M92 32 Q92 22 98.4 22 Q105 22 105 31.4 Q98 35 92 32 Z" fill="#8fd3ff" ${linia(2.4)}/><circle cx="96.4" cy="28" r="1.4" fill="${K}"/><circle cx="101.6" cy="28" r="1.4" fill="${K}"/><path d="M97.6 30 h2.8 l-1.4 2 Z" fill="#f59e3b" ${linia(1)}/>`;
+/**
+ * Leszy: chodzące drzewo z czaszką jelenia zamiast głowy, w wersji uroczej: oczodoły to wielkie, błyszczące oczy, uszy są
+ * z listków, a na porożu mieszka pisklę. `macha` — prawa ręka w górze.
+ */
 export const leszy = ({
   macha = false,
-} = {}) => `<ellipse cx="64" cy="121" rx="36" ry="5" fill="#3b2f4a" opacity=".16"/>
-  ${galaz("M46 40 C38 30 26 28 18 12 M32 28 L18 32 M25 20 L30 8")}${galaz("M82 40 C90 30 102 28 110 12 M96 28 L110 32 M103 20 L98 8")}
-  ${galaz("M36 82 C26 84 20 92 15 101 M20 95 L10 95 M17 99 L20 107", 5)}${macha ? galaz("M92 82 C104 80 110 68 113 56 M112 62 L121 58 M113 57 L108 47", 5) : galaz("M92 82 C102 84 108 92 113 101 M108 95 L118 95 M111 99 L108 107", 5)}
-  <path d="M38 62 C36 84 34 104 28 118 Q38 122 44 116 Q54 124 64 118 Q74 124 84 116 Q90 122 100 118 C94 104 92 84 90 62 C88 44 78 36 64 36 C50 36 40 44 38 62 Z" fill="#8a6244" ${linia(4)}/>
-  <path d="M44 100 q3 8 1 13 M84 100 q-3 8 -1 13 M64 106 v8" fill="none" stroke="#6b4a34" stroke-width="3" stroke-linecap="round"/>
-  <path d="M42 48 Q50 30 64 33 Q80 30 86 48 Q80 42 74 46 Q68 38 62 45 Q54 39 50 47 Q46 43 42 48 Z" fill="#7bc86c" ${linia(2.8)}/>
-  <path d="M64 48 C78 48 86 56 85 68 C84 82 76 90 64 90 C52 90 44 82 43 68 C42 56 50 48 64 48 Z" fill="#f0d3a4" ${linia(3.4)}/>
-  <path d="M50 53 Q64 48 78 53 M48 60 q-1 6 0 11 M80 60 q1 6 0 11" fill="none" stroke="#d3aa74" stroke-width="2.4" stroke-linecap="round"/>
-  <circle cx="54" cy="66" r="7.6" fill="#ffffff" ${linia(3)}/><circle cx="74" cy="66" r="7.6" fill="#ffffff" ${linia(3)}/><circle cx="55" cy="66.6" r="4.8" fill="${K}"/><circle cx="73" cy="66.6" r="4.8" fill="${K}"/><circle cx="56.8" cy="64.6" r="1.7" fill="#fff"/><circle cx="74.8" cy="64.6" r="1.7" fill="#fff"/>
-  <ellipse cx="47.6" cy="76" rx="4.4" ry="2.6" fill="#ff9fb2"/><ellipse cx="80.4" cy="76" rx="4.4" ry="2.6" fill="#ff9fb2"/>
-  ${lisc(46, 80, 200, "#6fae5c", 0.8)}${lisc(82, 80, 160, "#6fae5c", 0.8)}${lisc(54, 84, 190, "#8fd67a", 0.92)}${lisc(74, 84, 170, "#8fd67a", 0.92)}${lisc(64, 85, 180, "#b5ec98", 1.02)}
-  <path d="M59 77.6 Q64 82.4 69 77.6" fill="none" ${linia(2.8)}/>
-  <path d="M91 26 Q100 34 112 25 Q111 36 101 36 Q92 35 91 26 Z" fill="#c98d5e" ${linia(2.8)}/><path d="M94 30 q7 4 15 -.6" fill="none" stroke="#8a5a3b" stroke-width="1.8" stroke-linecap="round"/><path d="M95 27 Q95 18 101.4 18 Q108 18 108 26.4 Q101 30 95 27 Z" fill="#8fd3ff" ${linia(2.4)}/><circle cx="99.4" cy="23" r="1.4" fill="${K}"/><circle cx="104.6" cy="23" r="1.4" fill="${K}"/><path d="M100.6 25 h2.8 l-1.4 2 Z" fill="#f59e3b" ${linia(1)}/>
-  <path d="M30 112 Q30 104 36 104 Q42 104 42 112 Z" fill="#e0574a" ${linia(2.4)}/><path d="M34 112 h4 v6 h-4 Z" fill="#fff1d6" ${linia(2)}/><circle cx="34" cy="108" r="1.2" fill="#fff"/><circle cx="38.6" cy="109" r="1.1" fill="#fff"/>`;
+} = {}) => `<ellipse cx="64" cy="122" rx="34" ry="4.6" fill="#3b2f4a" opacity=".16"/>
+  ${galaz("M54 104 C53 110 51 114 47 119 M52 117 L58 120 M48 117 L40 119", 5)}${galaz("M74 104 C75 110 77 114 81 119 M76 117 L70 120 M80 117 L88 119", 5)}
+  ${galaz("M44 90 C32 90 24 96 19 106 M23 99 L12 99 M20 104 L24 113 M19 105 L11 109", 5)}${macha ? galaz("M84 90 C98 90 107 80 111 68 M109 74 L119 70 M111 69 L106 59 M111 68 L116 59", 5) : galaz("M84 90 C96 90 104 96 109 106 M105 99 L116 99 M108 104 L104 113 M109 105 L117 109", 5)}
+  <path d="M48 78 C42 88 44 100 46 110 Q55 115 64 109 Q73 115 82 110 C84 100 86 88 80 78 Z" fill="#8a6244" ${linia(4)}/><path d="M55 98 q2 5 0 9 M73 98 q-2 5 0 9 M62 101 q3 -3 5 0 q0 4 -3 4 q-3 -1 -2 -4" fill="none" stroke="#6b4a34" stroke-width="2.6" stroke-linecap="round"/>
+  <g transform="translate(-33 1)"><path d="M78 104 Q78 97 83.4 97 Q89 97 89 104 Z" fill="#e0574a" ${linia(2.2)}/><path d="M81.8 104 h3.4 v5 h-3.4 Z" fill="#fff1d6" ${linia(1.8)}/><circle cx="82" cy="100.6" r="1" fill="#fff"/><circle cx="85.6" cy="101.4" r="1" fill="#fff"/></g>
+  ${lisc(42, 80, 205, "#6fae5c", 0.78)}${lisc(86, 80, 155, "#6fae5c", 0.78)}${lisc(50, 82, 194, "#8fd67a", 0.84)}${lisc(78, 82, 166, "#8fd67a", 0.84)}${lisc(58, 84, 184, "#6fae5c", 0.8)}${lisc(70, 84, 176, "#6fae5c", 0.8)}
+  ${galaz(POROZE, 5)}<g ${ODBICIE}>${galaz(POROZE, 5)}</g>${lisc(13, 17, -42, "#8fd67a", 0.46)}${lisc(42, 13, 58, "#b5ec98", 0.46)}${lisc(115, 17, 42, "#8fd67a", 0.46)}
+  ${GLOWA_LESZEGO}${GNIAZDKO}`;
 export const LESZY_SVG = svg(leszy({ macha: true }), 128, 128);
 
 /** Rysunki po identyfikatorze zadania z event.js (64 × 64) oraz rzeczy bez zadania: `salata`. */

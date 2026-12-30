@@ -24,14 +24,15 @@ przyjął rekomendacje 2026-12-30 (rozdz. 10), wdrożenie w toku. Opis gotowego 
 Strona jest publiczna, a „Wiedźmin” i „The Witcher” to znaki towarowe. Dlatego robimy tak jak przy „Listach z Wysokiej
 Dziupli”: zostaje styl i humor, a nazwy, teksty i rysunki są własne.
 
-| Zostaje (styl, mrugnięcie okiem)                               | Czego nie używamy                                            |
-| -------------------------------------------------------------- | ------------------------------------------------------------ |
-| „Sowiedźmin”, Szkoła Sowy, amulet z głową sowy                 | nazwy „Wiedźmin” w grze, logo i czcionki                     |
-| białe piórka spięte w kitkę, dwa miecze na plecach, plasterek  | imion i miejsc z książek i gier                              |
-| mruczenie „Hu.” zamiast długich odpowiedzi, niechęć do portali | cytatów i słów piosenek                                      |
-| Leszy, Strzyga, Bies, Utopiec, Południca, Kikimora             | wyglądu tych potworów z gier (np. Leszego z czaszką jelenia) |
+| Zostaje (styl, mrugnięcie okiem)                               | Czego nie używamy                                         |
+| -------------------------------------------------------------- | --------------------------------------------------------- |
+| „Sowiedźmin”, Szkoła Sowy, amulet z głową sowy                 | nazwy „Wiedźmin” w grze, logo i czcionki                  |
+| białe piórka spięte w kitkę, dwa miecze na plecach, plasterek  | imion i miejsc z książek i gier                           |
+| mruczenie „Hu.” zamiast długich odpowiedzi, niechęć do portali | cytatów i słów piosenek                                   |
+| Leszy, Strzyga, Bies, Utopiec, Południca, Kikimora             | gotowych rysunków potworów z gier; swoje rysujemy od zera |
 
-Leszy i pozostałe potwory pochodzą z dawnych słowiańskich wierzeń, więc nazwy są wolne. Rysunki robimy swoje.
+Leszy i pozostałe potwory pochodzą z dawnych słowiańskich wierzeń, więc nazwy są wolne. Rysunki robimy swoje. Leszy to
+na prośbę właściciela chodzące drzewo z czaszką jelenia i porożem, ale urocze, a nie straszne.
 
 ## 3. Początek: portal
 
@@ -125,8 +126,8 @@ Kamerdyner dostaje własną grządkę z tabliczką „K.K. Do lizania”, a Lesz
 
 ### 7.1. Strach na wróble „Leszy”
 
-- **Wygląd:** pękaty pieniek z buzią z kory i rumieńcami, rogi z gałązek, a na nich małe gniazdko. Broda z liści, ręce
-  z patyków. Mruga, a gdy Sówka przelatuje obok, macha.
+- **Wygląd:** małe chodzące drzewo z czaszką jelenia zamiast głowy: wielkie błyszczące oczy, rumieńce, uszy z listków. Na
+  porożu gniazdko z pisklęciem, na szyi kołnierz z liści, ręce i nogi z patyków. Mruga, a gdy Sówka przelatuje obok, macha.
 - **Zmienia się z porą roku:** wiosną kwitnie, latem ma jagody, jesienią rude liście, zimą czapę ze śniegu.
 - **Jak działa:** odgania gołębie w zasięgu 5 kratek. To więcej niż strach z obracaną głową (4), a mniej niż Wielki Puchacz
   (6), więc rzeczy z Warsztatu dalej warto kupować.
@@ -167,7 +168,7 @@ Nowe pliki: `SowieEventy/sowiedzmin/` (`event.js`, `fabula.js`, `grafiki.js`, `k
 ## 9. Kolejność prac
 
 1. Silnik: zadania po kolei, zlecenie z farmy, testy starych eventów.
-2. Rysunki: Sowiedźmin, Leszy, portal, potwory z Księgi, kolorowa Koza Kamerdyner. **Podgląd dla właściciela.**
+2. Rysunki: Sowiedźmin, Leszy, portal, potwory z Księgi, czarno-biała Koza Kamerdyner. **Podgląd dla właściciela.**
 3. Farma: portal, ekwipunek, konik na dachu.
 4. Sowie Fiolki: karta zlecenia i trzy plansze.
 5. Śledztwo: amulet, ślady, świadkowie, Księga Potworów.
