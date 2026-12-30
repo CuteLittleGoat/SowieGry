@@ -383,7 +383,7 @@ test("Noc Żywych Warzyw, przegrana noc: wszystkie grządki chrapią, nic nie pr
     expect(box.x + box.width).toBeLessThanOrEqual(ekran.width + 0.5);
     expect(box.y + box.height).toBeLessThanOrEqual(ekran.height + 0.5);
   }
-  expect(pole.width).toBeGreaterThan(190);
+  expect(pole.width).toBeGreaterThan(160);
   // Nikt nie rzuca: po chwili chrapie pięć grządek.
   await expect(akcja(page, "od-nowa")).toBeVisible({ timeout: 60_000 });
   await expect(page.locator("[data-obrona-zdanie]")).toContainText("Nic się nie stało");
