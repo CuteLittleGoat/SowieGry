@@ -45,7 +45,8 @@ Naprawione 2026-12-30 na prośbę właściciela („Napraw luki w zapisie”, uw
 3. **Granie na zmianę na dwóch urządzeniach** („Napraw top 10”, uwaga K26; w dokumentacji rozdział o tej samej nazwie) —
    po starcie i po powrocie do karty strona sprawdza na serwerze profil i dokument gry zręcznościowej, a jej zapisy czekają
    na odpowiedź najwyżej 8 s. Wcześniej ginęły wyniki z top 10, a gdy gra stała otwarta w tle — także rekord
-   i doświadczenie z drugiego urządzenia. Okno „Rekordy” też uzupełnia listę z serwera.
+   i doświadczenie z drugiego urządzenia. Okno „Rekordy” też uzupełnia listę z serwera. Na stronie od 2026-12-30
+   (`54fa52b`).
 
 Znane, **nienaprawiane bez zgody właściciela** (wszystkie były wcześniej):
 
@@ -55,6 +56,10 @@ Znane, **nienaprawiane bez zgody właściciela** (wszystkie były wcześniej):
    lista top 10 (i rekord, jeśli tamten był wyższy) może się cofnąć. Historia rozgrywek zostaje.
 6. **Dłuższa gra bez sieci.** Zmiany czekające ponad 10 minut mogą doliczyć doświadczenie i piórka dwa razy, na korzyść
    gracza.
+
+Poza zapisem: **Sowie Fiolki w telefonie trzymanym poziomo.** Przelatująca fiolka przez ok. 0,3 s zasłania sąsiednią, więc
+bardzo szybkie stuknięcie sąsiedniej podnosi tę lecącą (stąd czasem powtórka testu samouczka w `fiolki.spec.js`). Pomysł:
+`pointer-events: none` na obrazku lecącej fiolki (`.fiolki-fiolka.is-leci .fiolki-obraz`). Czeka na decyzję właściciela.
 
 ## Jak testować
 
