@@ -352,8 +352,19 @@ export const portret = (mina) => obrazek(sowiedzmin(mina));
 /** Sowiedźmin przy portalu na Farmie: tyle ekwipunku, ile już znalazł (kadr wyższy, żeby zmieścił się garnek). */
 export function przyPortalu(sprawa) {
   const ma = ekwipunek(sprawa);
-  return `<svg viewBox="-6 -14 140 140" aria-hidden="true" focusable="false">${sowiedzmin(ma.garnek ? "zdziwiona" : "hu", "dol", ma)}</svg>`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="-6 -14 140 140" width="140" height="140" aria-hidden="true" focusable="false">${sowiedzmin(ma.garnek ? "zdziwiona" : "hu", "dol", ma)}</svg>`;
 }
+
+const klatka = (tresc) =>
+  `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128">${tresc}</svg>`;
+/** Co wylatuje z portalu na Farmie w pierwszej scenie: garnek, but i Sowiedźmin (jeszcze bez garnka). */
+export const WYPADA = Object.freeze({
+  garnek: klatka(`<g transform="translate(0 40)">${GARNEK}</g>`),
+  but: klatka(
+    `<g transform="translate(26 30) scale(1.8)"><path d="M4 0 H22 V20 Q24 24 34 25 Q42 27 40 36 H4 Z" fill="#8a5a3b" ${linia(3)}/><path d="M4 32 H40" ${linia(2.4)}/></g>`,
+  ),
+  gosc: klatka(sowiedzmin("zdziwiona", "gora", { garnek: false, stalowy: false, srebrny: false })),
+});
 
 // ---------- Wyrok w finale (128 × 128) ----------
 

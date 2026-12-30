@@ -31,8 +31,12 @@ export const SOWIEDZMIN = Object.freeze({
   // Strach na wróble „Leszy” (SowiaFarma/data/items.js, `strach:5`) i strój zostają na zawsze.
   nagrody: Object.freeze(["strach:leszy", "skorka:sowiedzmin"]),
   piorkaZaPowtorke: 15,
+  // Tytuł karty z eliksirami w Sowich Fiolkach.
+  karta: "Zlecenie Sowiedźmina",
   // Portal na Farmie: stoi od włączenia eventu do finału, można w nim przyjąć zlecenie.
   portal: true,
+  // Rysunki i napisy portalu w świecie Farmy — wczytywane dopiero, gdy trwa event.
+  swiat: () => import("./swiat.js"),
   znajdzka: Object.freeze({
     nazwa: "Znalezione!",
     nowa: "Hik! Portal wypluł coś jeszcze. Rozejrzyj się!",

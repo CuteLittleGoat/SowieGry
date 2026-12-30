@@ -20,6 +20,10 @@ import { SKARPETKI as finalPostapo } from "./postapo/final.js";
 import * as grafikiPostapo from "./postapo/grafiki.js";
 import { oknoWanny } from "./postapo/wanna.js";
 import { PODEJRZANI as finalNoir } from "./silnik/podejrzani.js";
+import { FABULA as fabulaSowiedzmin } from "./sowiedzmin/fabula.js";
+import { WYROK as finalSowiedzmin } from "./sowiedzmin/final.js";
+import * as grafikiSowiedzmin from "./sowiedzmin/grafiki.js";
+import { oknoPortalu } from "./sowiedzmin/portal.js";
 
 const SCENY = Object.freeze({
   noir: Object.freeze({ fabula: fabulaNoir, grafiki: grafikiNoir, final: finalNoir }),
@@ -47,6 +51,13 @@ const SCENY = Object.freeze({
     final: finalPostapo,
     okno: oknoWanny,
     style: new URL("./postapo/postapo.css", import.meta.url).href,
+  }),
+  sowiedzmin: Object.freeze({
+    fabula: fabulaSowiedzmin,
+    grafiki: grafikiSowiedzmin,
+    final: finalSowiedzmin,
+    okno: oknoPortalu,
+    style: new URL("./sowiedzmin/sowiedzmin.css", import.meta.url).href,
   }),
 });
 

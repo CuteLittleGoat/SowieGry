@@ -253,6 +253,21 @@
   display: block;
 }
 
+/* Część zadań z własnym tytułem (pole `rozdzialy` w fabule). */
+.se-rozdzial {
+  display: grid;
+  gap: 8px;
+}
+
+.se-rozdzial h3,
+.se-rozdzial p {
+  margin: 0;
+}
+
+.se-rozdzial h3 {
+  font-size: 17px;
+}
+
 /* Lista zadań w oknie gry (silnik/zbiory.js). */
 .se-zbiory p {
   margin: 0 0 10px;

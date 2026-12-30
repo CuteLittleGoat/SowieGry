@@ -11,6 +11,7 @@ import { EVENTS, progress } from "../shared/meta/progress.js";
 import { linkSpecies } from "../shared/meta/shop.js";
 import { createPauseMenu, createToasts, ICONS, openModal, renderGuide } from "../shared/ui/index.js";
 import { SPRITES, SVG_BASE } from "../shared/world/catalog.js";
+import { createTropy } from "../SowieEventy/silnik/gra.js";
 import { isComplete, isSolved, legalMoves, pour, replay } from "./board.js";
 import {
   CUSTOM_ID,
@@ -37,6 +38,7 @@ import { createRack, tubeSvg } from "./render.js";
 import { createHints, stepsBack } from "./solver.js";
 import { defaultState, loadState, mergeStates, optionsFor, recordSolved, summaryOf } from "./state.js";
 import { createTutorial } from "./tutorial.js";
+import { ZLECENIA, ruchyZlecenia, zlecenieHtml } from "./zlecenie.js";
 
 const AUDIO_BASE = new URL("../assets/audio/", import.meta.url).href;
 const GUIDE = guideFor(GAME_ID);
@@ -50,6 +52,7 @@ const pauseButton = find("pauza");
 const labNode = find("pracownia");
 const gameNode = find("gra");
 const lockedNode = find("zamkniete");
+const orderNode = find("zlecenie");
 const continueButton = find("dalej");
 const levelsNode = find("poziomy");
 const optionsNode = find("opcje");
@@ -81,7 +84,8 @@ const unlocked = () =>
 
 let state = defaultState();
 let screen = "start";
-// Plansza: { poziom, options, start, moves, boards (ustawienie po każdym ruchu), before (ruchy sprzed „Od początku”) }.
+// Plansza: { poziom, options, start, moves, boards (ustawienie po każdym ruchu), before (ruchy sprzed „Od początku”),
+// zlecenie ({ id, tytul } eliksiru Sowiego Eventu albo null) }.
 let run = null;
 let selected = -1;
 let hints = null;
@@ -136,8 +140,13 @@ function loadAtlas() {
 
 // ---------- Zapis ----------
 
-// Kopia bieżącej planszy w stanie (początek i ruchy) — tylko, gdy coś już przelano albo plansza jest nowa.
+// Kopia bieżącej planszy w stanie (początek i ruchy) — tylko, gdy coś już przelano albo plansza jest nowa. Plansza
+// zlecenia ma własne pole, więc zaczęta zwykła plansza czeka nietknięta.
 function keepBoard() {
+  if (run?.zlecenie) {
+    state.zlecenie = run.done ? null : { id: run.zlecenie.id, ruchy: run.moves.slice() };
+    return;
+  }
   state.plansza =
     run && !run.done ? { poziom: run.poziom, ...run.options, start: run.start, ruchy: run.moves.slice() } : null;
 }
@@ -175,9 +184,9 @@ function mergeRemote(doc) {
   }
   if (!remote) return;
   keepBoard();
-  const mine = state.plansza;
+  const { plansza, zlecenie } = state;
   state = mergeStates(state, remote);
-  if (screen === "gra" && run && !run.done) state.plansza = mine;
+  if (screen === "gra" && run && !run.done) Object.assign(state, run.zlecenie ? { zlecenie } : { plansza });
   else if (screen === "start") showLab();
   reportProgress();
 }
@@ -191,6 +200,7 @@ function reportProgress(extra = {}) {
 // ---------- Pracownia ----------
 
 const levelName = (id) => levelById(id)?.nazwa || "Własna mieszanka";
+const runName = () => run.zlecenie?.tytul || levelName(run.poziom);
 
 function showScreen(next) {
   screen = next;
@@ -201,7 +211,7 @@ function showScreen(next) {
   toLab.hidden = next !== "gra";
   pauseButton.hidden = next !== "gra";
   find("jak").hidden = next === "zamkniete";
-  titleNode.textContent = next === "gra" ? levelName(run.poziom) : "Sowie Fiolki";
+  titleNode.textContent = next === "gra" ? runName() : "Sowie Fiolki";
   drawOwls();
 }
 
@@ -218,6 +228,7 @@ function showLab() {
   showScreen("start");
   const solved = state.ulozone.razem;
   find("powitanie").textContent = GREETINGS[(solved + new Date().getDate()) % GREETINGS.length];
+  renderOrder();
   const board = state.plansza;
   continueButton.hidden = !board;
   if (board) {
@@ -239,6 +250,66 @@ function showLab() {
   );
   renderOptions();
 }
+
+// ---------- Zlecenie Sowiego Eventu ----------
+
+// Eliksiry eventu (Analiza 21): zadania rodzaju `eliksir` w tej grze. Bez eventu karty nie ma.
+const tropy = createTropy({ gameId: GAME_ID, cloud, toasts, play: (name) => play(name) });
+// Rysunki eliksirów z eventu: { id eventu, rzeczy } — wczytywane raz, gdy karta jest potrzebna.
+let orderArt = null;
+
+function renderOrder() {
+  const zadania = tropy.zadania("eliksir");
+  const event = tropy.portal()?.event;
+  orderNode.hidden = !zadania || !event || zadania.every((entry) => entry.gotowe);
+  if (orderNode.hidden) {
+    orderNode.replaceChildren();
+    return;
+  }
+  if (orderArt?.id !== event.id) {
+    orderArt = { id: event.id, rzeczy: {} };
+    Promise.resolve(event.swiat?.())
+      .then((modul) => {
+        orderArt.rzeczy = modul?.SWIAT.rzeczy || {};
+        if (screen === "start") renderOrder();
+      })
+      .catch(() => {
+        // Bez sieci karta zostaje z samymi napisami.
+      });
+  }
+  orderNode.setAttribute("aria-label", event.karta);
+  orderNode.innerHTML = zlecenieHtml({
+    tytul: event.karta,
+    znaczek: event.znajdzka.svg,
+    zadania,
+    rysunki: orderArt.rzeczy,
+    zapis: state.zlecenie,
+  });
+  for (const button of orderNode.querySelectorAll("[data-eliksir]"))
+    button.addEventListener("click", () => {
+      play("klik");
+      startOrder(button.dataset.eliksir);
+    });
+}
+tropy.onZmiana(() => {
+  if (screen === "start" && ready) renderOrder();
+});
+
+// Plansza eliksiru `id`: nowa albo od miejsca, w którym gracz przerwał.
+function startOrder(id) {
+  const zadanie = tropy.zadania("eliksir")?.find((entry) => entry.id === id);
+  if (!zadanie?.otwarte || zadanie.gotowe) return;
+  const { start, options } = ZLECENIA[id];
+  begin({
+    zlecenie: { id, tytul: zadanie.tytul },
+    options: { ...options },
+    start: [...start],
+    moves: ruchyZlecenia(state.zlecenie, id),
+  });
+  save({ now: true });
+}
+
+// ---------- „Własna mieszanka” ----------
 
 const OPTION_ROWS = [
   ["kolory", "Kolory", "Mniej kolorów", "Więcej kolorów"],
@@ -291,7 +362,8 @@ function renderOptions(note = "") {
 
 // Nowa plansza zamiast zaczętej — pytamy tylko wtedy, gdy gracz zrobił już jakiś ruch.
 function askIfStarted(go) {
-  const started = run && screen === "gra" ? run.moves.length > 0 && !run.done : Boolean(state.plansza?.ruchy?.length);
+  const mine = run && screen === "gra" && !run.zlecenie;
+  const started = mine ? run.moves.length > 0 && !run.done : Boolean(state.plansza?.ruchy?.length);
   if (!started) {
     go();
     return;
@@ -375,17 +447,17 @@ function updateButtons() {
   hintButton.disabled = run.done;
 }
 
-// Wspólny początek: nowa plansza albo powrót do zapisanej (`moves` — ruchy już zrobione).
-function begin({ poziom, options, start, moves = [], path = null }) {
+// Wspólny początek: nowa plansza, powrót do zapisanej (`moves` — ruchy już zrobione) albo eliksir na zlecenie.
+function begin({ poziom = "", options, start, moves = [], path = null, zlecenie = null }) {
   clearTimeout(winTimer);
   const boards = [start];
   for (const [from, to] of moves) boards.push(pour(boards[boards.length - 1], from, to, options.pojemnosc));
-  run = { poziom, options, start, moves: moves.map((move) => [...move]), boards, before: null, done: false };
+  run = { poziom, options, start, moves: moves.map((move) => [...move]), boards, before: null, done: false, zlecenie };
   hints = createHints(options.pojemnosc);
   if (path) hints.remember(start, path);
   hinted = null;
   selected = -1;
-  state.poziom = poziom;
+  if (!zlecenie) state.poziom = poziom;
   showScreen("gra");
   rack.setBoard(now(), {
     capacity: options.pojemnosc,
@@ -394,10 +466,10 @@ function begin({ poziom, options, start, moves = [], path = null }) {
   });
   sayProgress();
   updateButtons();
-  announce(`${levelName(poziom)}. ${describeOptions(options)}.`);
+  announce(`${runName()}. ${describeOptions(options)}.`);
   audio?.playMusic(MUSIC)?.catch?.(() => {});
   tutorial.start();
-  prepare(options);
+  if (!zlecenie) prepare(options);
 }
 
 function startNew(id) {
@@ -555,12 +627,14 @@ function hint() {
 
 function win() {
   run.done = true;
-  const first = !state.ulozone.poziomy[run.poziom];
-  recordSolved(state, { poziom: run.poziom, ...run.options });
+  const first = !run.zlecenie && !state.ulozone.poziomy[run.poziom];
+  // Eliksir na zlecenie zalicza zadanie eventu, a liczników gry nie rusza.
+  if (run.zlecenie) run.wynik = tropy.zrobione(run.zlecenie.id, { pelny: false });
+  else recordSolved(state, { poziom: run.poziom, ...run.options });
   if (!state.tutorial.done) state.tutorial.done = true;
   tutorial.stop();
   save({ now: true });
-  reportProgress({ colors: run.options.kolory });
+  if (!run.zlecenie) reportProgress({ colors: run.options.kolory });
   updateButtons();
   say("Wszystko na swoim miejscu!");
   announce("Plansza ułożona!");
@@ -568,9 +642,33 @@ function win() {
   winTimer = setTimeout(() => showResult(first), reducedMotion() ? 250 : 1050);
 }
 
+// Po eliksirze: na Farmę do Sowiedźmina albo od razu następny otwarty eliksir.
+function orderActions() {
+  const next = tropy.zadania("eliksir")?.find((entry) => entry.otwarte && !entry.gotowe);
+  const farm = {
+    label: "Na Farmę",
+    primary: !next,
+    data: { wynik: "farma" },
+    onClick: () => {
+      cloud?.flush?.();
+      location.assign("../SowiaFarma/");
+    },
+  };
+  if (!next) return [farm];
+  return [
+    farm,
+    {
+      label: "Następny eliksir",
+      primary: true,
+      data: { wynik: "eliksir" },
+      onClick: (close) => close(startOrder(next.id)),
+    },
+  ];
+}
+
 function showResult(first) {
   if (!run?.done || screen !== "gra") return;
-  play("rekord");
+  if (!run.zlecenie) play("rekord");
   const content = document.createElement("div");
   content.className = "fiolki-wygrana";
   const picture = document.createElement("div");
@@ -588,10 +686,12 @@ function showResult(first) {
   const text = document.createElement("p");
   text.textContent = first
     ? `${levelName(run.poziom)} — ułożone pierwszy raz!`
-    : `${levelName(run.poziom)} — każdy kolor w swojej fiolce.`;
+    : `${runName()} — każdy kolor w swojej fiolce.`;
   const total = document.createElement("p");
   const solved = state.ulozone.razem;
-  total.textContent = `Ułożone plansze: ${solved}`;
+  total.textContent = run.zlecenie
+    ? [run.wynik?.tresc, run.wynik?.dalej].filter(Boolean).join(" ")
+    : `Ułożone plansze: ${solved}`;
   content.append(picture, text, total);
   const poziom = run.poziom;
   const harder = LEVELS[LEVELS.findIndex((level) => level.id === poziom) + 1];
@@ -602,12 +702,14 @@ function showResult(first) {
       data: { wynik: "trudniejsza" },
       onClick: (close) => close(startNew(harder.id)),
     });
-  actions.push({
-    label: "Następna",
-    primary: true,
-    data: { wynik: "nastepna" },
-    onClick: (close) => close(startNew(poziom)),
-  });
+  if (run.zlecenie) actions.push(...orderActions());
+  else
+    actions.push({
+      label: "Następna",
+      primary: true,
+      data: { wynik: "nastepna" },
+      onClick: (close) => close(startNew(poziom)),
+    });
   const finished = run;
   resultModal = openModal({
     title: "Eliksir gotowy!",
@@ -664,7 +766,7 @@ const pause = createPauseMenu({
   },
   endAction: {
     label: "Inna plansza",
-    visible: () => Boolean(run && !run.done),
+    visible: () => Boolean(run && !run.done && !run.zlecenie),
     onClick: () => askIfStarted(() => startNew(run.poziom)),
   },
 });
@@ -768,6 +870,7 @@ window.SowieFiolki = Object.freeze({
           tubes: [...now()],
           moves: run.moves.map((move) => [...move]),
           done: run.done,
+          zlecenie: run.zlecenie?.id || null,
         }
       : null,
   progress: () => JSON.parse(JSON.stringify(state)),

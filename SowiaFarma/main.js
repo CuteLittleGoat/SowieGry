@@ -107,6 +107,7 @@ import { createKitchenSheets } from "./ui/kitchen.js";
 import { createFriendSheets, thresholdNote } from "./ui/friends.js";
 import { createTreeSheets } from "./ui/tree.js";
 import { createExpansionSheets } from "./ui/expansion.js";
+import { createEventPortal } from "./ui/event-portal.js";
 import { createPenSheets } from "./ui/pen.js";
 import { clientGenitive, createLaundrySheets, robotEventText } from "./ui/laundry.js";
 import { laundryAnimated } from "./render/laundry.js";
@@ -149,6 +150,7 @@ import {
   shooImp,
 } from "./sim/forest.js";
 import { crateAt, cratePlace, cratesOn } from "./world/event-crates.js";
+import { PORTAL } from "./world/event-portal.js";
 import { forageAt, forageTileOf, impTile, impsNear, truffleTile } from "./world/forest-scene.js";
 import { ROOM_W, sceneFor } from "./data/scenes.js";
 import { TOWN, TOWN_THING, clinicBuilding, laundryBuilding, townWithClue, townWithKettle } from "./data/town.js";
@@ -371,7 +373,37 @@ const toasts = createToasts({ root, isInGame: () => true, overflow: "oldest" });
 const tropy = createTropy({ gameId: GAME_ID, cloud, toasts, play: (name) => play(name) });
 // Skrzynki eventu, które już spadły (lista z `tropy.skrzynki()`, odświeża ją `countForEvents`).
 let eventCrates = [];
-const cratesHere = () => (eventCrates.length ? cratesOn(scene, eventCrates, { forest: forestOpen(state) }) : []);
+const cratesHere = () =>
+  eventCrates.length ? cratesOn(scene, eventCrates, { forest: forestOpen(state), krok: portal.krok() }) : [];
+// Portal Sowiedźmina (Analiza 21): pierwsza scena, rzeczy z własnymi rysunkami, ślady i amulet; bez eventu nic nie robi.
+const portal = createEventPortal({
+  tropy,
+  owl,
+  stage,
+  scene: () => scene,
+  state: () => state,
+  crates: () => cratesHere(),
+  skrzynki: () => eventCrates,
+  forestOpen: () => forestOpen(state),
+  show: (options) => sheets.show(options),
+  sheetOpen: () => sheets.isOpen(),
+  play,
+  toast: (text) => toast(text),
+  burst: (kind, x, y) => renderer.burst(kind, x, y),
+  joy: () => joy(),
+  setTarget: (tile) => {
+    target = tile;
+    markDirty();
+  },
+  przejdz: (id) => {
+    save({ immediate: true, force: true });
+    const path = id === "dziupla" ? "" : platform?.GAME_REGISTRY?.find((game) => game.id === id)?.path;
+    location.assign(`../${path || ""}`);
+  },
+  refresh: () => refresh(),
+  markDirty: () => markDirty(),
+  reducedMotion,
+});
 const townScene = () => {
   if (tropy.czeka()) return townWithClue(tropy.napisy().nazwa);
   const thing = tropy.przedmiot();
@@ -400,6 +432,7 @@ function countForEvents() {
     kosze: state.stats.washed || 0,
   });
   eventCrates = tropy.skrzynki();
+  portal.odswiez();
   if (scene.kind === "miasto") scene = townScene();
   // Event włączony albo wyłączony, gdy Sówka stoi w Przedsionku: drogowskaz ma inne deseczki.
   else if (scene.kind === "przedsionek" && scene.open.join() !== openPlaces(state).join()) scene = lobbyScene(state);
@@ -726,9 +759,11 @@ function leaveForest() {
   sceneChanged();
 }
 
-/** Skrzynka Sowiego Eventu na kafelku (x, y): podnosi ją → czy tam była. */
+/** Rzecz Sowiego Eventu na kafelku (x, y): podnosi ją (ślad — ogląda) → czy tam była. */
 function takeCrate(x, y) {
-  const crate = eventCrates.length ? crateAt(scene, eventCrates, x, y, { forest: forestOpen(state) }) : null;
+  const options = { forest: forestOpen(state), krok: portal.krok() };
+  const crate = eventCrates.length ? crateAt(scene, eventCrates, x, y, options) : null;
+  if (crate && portal.rysujeRzeczy()) return portal.wez(crate);
   if (!crate || !tropy.znajdz(crate.id)) return false;
   renderer.burst("harvest", x, y);
   joy();
@@ -1244,7 +1279,7 @@ function actAt(x, y) {
     shooAt(pest, { x, y });
     return;
   }
-  if (takeCrate(x, y)) return;
+  if (portal.akcja(x, y) || takeCrate(x, y)) return;
   // Las za farmą (Analiza 13, L2–L4): runo, trufla, stos maili, polana za mgiełką i obiekty Lasu.
   if (scene.kind === "las") {
     woodsAct(x, y);
@@ -1455,6 +1490,7 @@ function tapTile(x, y) {
     mineTap(x, y);
     return;
   }
+  if (portal.stuknij(x, y)) return;
   const spot = spotAt(scene, state, x, y);
   if (!spot) return;
   target = { x, y };
@@ -2044,6 +2080,7 @@ let byLift = false;
 function sceneChanged() {
   target = null;
   drag = null;
+  portal.odswiez();
   resize();
   fade();
   refresh();
@@ -3227,6 +3264,7 @@ function busy() {
     gameClock() < joyUntil ||
     mineUi.scared.size > 0 ||
     Boolean(fight) ||
+    portal.gra() ||
     Boolean(drag?.active)
   );
 }
@@ -3240,6 +3278,8 @@ function ambient() {
   // Przychodnia „Anty-Bul”: lekarze się ruszają, Niekciej chrapie.
   if (scene.kind === "przychodnia") return true;
   if (indoors()) return readyCount(state) > 0;
+  // Portal Sowiego Eventu kręci się i czka, a Sowiedźmin oddycha.
+  if (portal.animowany()) return true;
   // Ulica i farma: mieszkańcy, kózki, goście i Henio ruszają się, gdy są w widoku.
   if (["miasto", "farma"].includes(scene.kind) && renderer.peopleInView()) return true;
   if (scene.kind === "miasto") return weatherLayer.animated(state.weather.today, reducedMotion());
@@ -3306,6 +3346,7 @@ function frame(time) {
   );
   animator.update(dt);
   renderer.update(dt);
+  if (!testHold) portal.krokCzasu(dt, { widoczny: !sheets.isOpen() && renderer.inFrame(PORTAL.wir.x, PORTAL.wir.y) });
   weatherLayer.update(dt, state.weather.today);
   if (!drag?.active && !owl.busy()) drag = null;
   // W czasie przeciągania kamera stoi — inaczej kafelki „uciekałyby” spod palca (Sówka leci za palcem po ekranie).
@@ -3335,7 +3376,8 @@ function frame(time) {
     letters: state.report && !state.report.seen,
     evening: inMine() ? 0 : eveningShare(),
     coverage: coverage(),
-    crates: cratesHere(),
+    crates: portal.rysujeRzeczy() ? [] : cratesHere(),
+    event: portal,
     mine: inMine() ? mineView() : null,
   });
 }
@@ -3520,6 +3562,9 @@ window.SowiaFarma = Object.freeze({
     return result;
   },
   board: () => Boolean(sheets.board()),
+  /** Portal Sowiego Eventu (ui/event-portal.js): stan i pominięcie pierwszej sceny. */
+  portal: () => portal.stan(),
+  skipIntro: () => portal.pominScene(),
   shop: (id) => {
     if (id === "targ") openMarket();
     else openShop(id);

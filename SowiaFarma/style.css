@@ -891,6 +891,70 @@ button.farma-chip {
 }
 
 /* Pasek wydarzenia nad poziomem (K5): siły bossa albo serduszka kózki i sekundy obrony. */
+.farma-amulet {
+  position: absolute;
+  right: 10px;
+  bottom: 10px;
+  z-index: 3;
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  padding: 0;
+  background: #fff9ea;
+  border: 3px solid var(--kontur);
+  border-radius: 50%;
+  box-shadow: 0 3px 0 rgba(59, 47, 74, 0.35);
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.farma-amulet[hidden] {
+  display: none;
+}
+
+.farma-amulet svg {
+  display: block;
+  width: 42px;
+  height: 42px;
+}
+
+.farma-amulet:focus-visible {
+  outline: 3px solid #ffffff;
+  outline-offset: 2px;
+}
+
+/* Amulet drży tym mocniej, im bliżej leży ślad (data-amulet: 0 — nic tu nie ma, 1 — daleko, 3 — tuż obok). */
+.farma-amulet[data-amulet="1"] svg {
+  animation: farma-amulet 1.6s ease-in-out infinite;
+}
+
+.farma-amulet[data-amulet="2"] {
+  background: #ffeeb0;
+}
+
+.farma-amulet[data-amulet="2"] svg {
+  animation: farma-amulet 0.7s ease-in-out infinite;
+}
+
+.farma-amulet[data-amulet="3"] {
+  background: #ffd23f;
+}
+
+.farma-amulet[data-amulet="3"] svg {
+  animation: farma-amulet 0.28s linear infinite;
+}
+
+@keyframes farma-amulet {
+  25% {
+    transform: rotate(-9deg);
+  }
+
+  75% {
+    transform: rotate(9deg);
+  }
+}
+
 .farma-mine-event {
   position: absolute;
   top: 8px;
@@ -1404,12 +1468,14 @@ button.farma-chip {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .farma-sort-item.is-wrong {
+  .farma-sort-item.is-wrong,
+  .farma-amulet[data-amulet] svg {
     animation: none;
   }
 }
 
-.sowie-reduced-effects .farma-sort-item.is-wrong {
+.sowie-reduced-effects .farma-sort-item.is-wrong,
+.sowie-reduced-effects .farma-amulet[data-amulet] svg {
   animation: none;
 }
 

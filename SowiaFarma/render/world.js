@@ -749,6 +749,11 @@ export function createWorldRenderer({
     animating: () => particles.count() > 0 || magic.active(),
     /** Czy w ostatniej klatce była w widoku postać, która się rusza (mieszkaniec, kózka, gość, Henio). */
     peopleInView: () => peopleSeen > 0,
+    /** Czy punkt świata jest teraz w kadrze. */
+    inFrame(x, y) {
+      const rect = visibleRect();
+      return x > rect.x && x < rect.x + rect.w && y > rect.y && y < rect.y + rect.h;
+    },
     draw({
       scene,
       state,
@@ -763,6 +768,7 @@ export function createWorldRenderer({
       evening = 0,
       coverage = null,
       crates = [],
+      event = null,
       mine = null,
     }) {
       const layout = view.layout();
@@ -824,6 +830,8 @@ export function createWorldRenderer({
       // Skrzynki z zapasami Sowiego Eventu (`main.js` — `cratesHere`): rysunek znajdźki działającego eventu.
       for (const { x, y } of crates)
         if (inView(rect, x, y)) clue?.rysuj(context, x + 0.5, y + 0.5, 0.95, reducedMotion() ? 0 : time);
+      // Portal Sowiedźmina, ekwipunek i ślady z własnymi rysunkami (ui/event-portal.js).
+      event?.rysuj(context, { time, inView: (x, y) => inView(rect, x, y) });
       drawTarget(target);
       drawPath(path);
       particles.render(context);
@@ -864,6 +872,7 @@ export function createWorldRenderer({
         });
         magic.drawFluffs(context);
       });
+      event?.nakladka(context, rect, { time });
       const spent = performance.now() - frameStart;
       stats.drawMs = (stats.drawMs ?? spent) * 0.9 + spent * 0.1;
       stats.frames += 1;

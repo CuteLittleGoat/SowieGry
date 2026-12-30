@@ -3272,7 +3272,7 @@
     // Podgląd Sowiego Eventu działa tylko w pamięci strony — nigdy na bazie (Analiza 15, rozdz. 12).
     const preview =
       choice.mode === "memory" && EVENT_ID.test(String(choice.event || ""))
-        ? { id: choice.event, wskazowki: /^\d$/.test(choice.wskazowki || "") ? Number(choice.wskazowki) : null }
+        ? { id: choice.event, wskazowki: /^\d{1,2}$/.test(choice.wskazowki || "") ? Number(choice.wskazowki) : null }
         : null;
     return { mode: choice.mode, project, preview };
   }

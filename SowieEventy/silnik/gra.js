@@ -58,7 +58,8 @@ export function createTropy({
     for (const listener of listeners) listener();
   }
 
-  // Zapis wskazówki, dźwięk i krótki napis. → { tytul, tresc, tekst, komplet } do ekranu wyników.
+  // Zapis wskazówki, dźwięk i krótki napis. → { tytul, tresc, dalej, tekst, komplet } do ekranu wyników (`dalej` — zdanie
+  // po skończeniu części eventu albo pusty tekst).
   function zapisz({ event, edycja, wskazowka }, { pelny, powiadom = true }) {
     cloud.updateProfile((profil) => dopiszWskazowke(profil, event.id, edycja, wskazowka.id, now()), { delayMs: 0 });
     const { komplet } = stanSprawy(event, cloud.profile(), edycja);
@@ -76,7 +77,8 @@ export function createTropy({
     });
     play("rekord");
     if (powiadom) zmiana();
-    return { id: wskazowka.id, tytul: wskazowka.tytul, tresc: wskazowka.tresc, tekst, komplet };
+    const { id, tytul, tresc } = wskazowka;
+    return { id, tytul, tresc, dalej: koniec.trim(), tekst, komplet };
   }
 
   cloud?.ready?.then(() => {

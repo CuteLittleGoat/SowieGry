@@ -108,6 +108,7 @@ export const FABULA = Object.freeze({
     ]),
     sledztwo: "Znajdź ślady. Amulet w rogu ekranu drży, gdy któryś jest blisko.",
     slady: "Zbadane ślady",
+    rano: "Potwór wraca co noc. Prześpij się, a rano amulet pokaże pierwsze ślady.",
     noc: "Na dziś to wszystkie ślady. Potwór wróci w nocy.",
     lezy: "Teraz coś leży:",
     miejsca: Object.freeze({ farma: "na farmie", miasto: "w Sowiogrodzie" }),
@@ -135,7 +136,8 @@ export const FABULA = Object.freeze({
       "Trzeci. Tu się zatrzymał i coś polizał.",
       "Czwarty. Ktoś siedzi pod płotem i macha…",
     ]),
-    // Podpowiedź „Sowiego Wzroku”: kierunek i odległość.
+    // Stuknięty amulet: kierunek do najbliższego śladu („Ślad świeci wyżej i w prawo.”).
+    cisza: "Amulet milczy. Potwór wróci w nocy.",
     blisko: "Ślad jest tuż obok!",
     daleko: "Ślad świeci",
     strony: Object.freeze({ gora: "wyżej", dol: "niżej", lewo: "w lewo", prawo: "w prawo" }),

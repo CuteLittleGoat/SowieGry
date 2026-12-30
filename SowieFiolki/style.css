@@ -171,6 +171,44 @@ body {
   font-size: 14px;
 }
 
+/* Zlecenie Sowiego Eventu: eliksiry w ramce, zamknięte przygaszone. */
+.fiolki-zlecenie {
+  padding: 10px;
+  border: 3px solid var(--kontur);
+  border-radius: 24px;
+  background: linear-gradient(180deg, #cdb4ff, #e9dcff);
+}
+
+.fiolki-zlecenie h2 {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin: 0 0 8px;
+  font-size: 18px;
+}
+
+.fiolki-zlecenie h2 svg {
+  width: 34px;
+  height: 34px;
+}
+
+.fiolki-zlecenie .fiolki-poziomy {
+  margin: 0;
+}
+
+.fiolki-zlecenie div.fiolki-poziom {
+  box-sizing: border-box;
+  background: rgba(255, 255, 255, 0.55);
+  box-shadow: none;
+  cursor: default;
+}
+
+.fiolki-zlecenie .is-zamkniety svg {
+  opacity: 0.35;
+  filter: grayscale(1);
+}
+
 .fiolki-poziomy {
   display: grid;
   gap: 8px;
