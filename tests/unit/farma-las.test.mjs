@@ -61,7 +61,7 @@ function withEvent(state, kind, extra = {}) {
 }
 
 test("drogowskaz: las otwiera rekord −10 w kopalni, Grota — rekord −20, Lochy — rekord −30; wybór miejsca przed wyprawą", () => {
-  assert.deepEqual(Object.keys(PLACES), ["kopalnia", "las", "grota", "lochy"]);
+  assert.deepEqual(Object.keys(PLACES), ["kopalnia", "las", "grota", "lochy", "neonowo"]);
   const state = farmWith(9);
   const mine = mineOf(state);
   assert.equal(placeOpen(mine, "kopalnia"), true);

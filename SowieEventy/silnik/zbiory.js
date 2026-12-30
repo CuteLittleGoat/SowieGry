@@ -29,13 +29,14 @@ export function zbiorHtml(zadanie, { zrobione, cel, gotowe }, { DOWODY }) {
 
 /**
  * Okno z postępem zadań w grze. `zbiory` z `createTropy().zbiory()`, `show({ title, content, className, actions })` —
- * okno gry (np. `sheets.show` Farmy). Napisy: `fabula.kociolek`.
+ * okno gry (np. `sheets.show` Farmy). Napisy: `fabula.kociolek`. `zjazd` — co robi dodatkowy przycisk (np. winda do
+ * Neonowa); pokazuje się, gdy event ma na niego napis `fabula.kociolek.zjazd`.
  */
-export async function pokazZbiory(zbiory, { show }) {
+export async function pokazZbiory(zbiory, { show, zjazd = null }) {
   const sceny = zbiory && scenyEventu(zbiory.event.id);
   if (!sceny?.fabula.kociolek) return null;
   await Promise.all([dolaczStyle(STYLE), dolaczStyle(sceny.style)]);
-  const { tytul, wstep, komplet, zamknij } = sceny.fabula.kociolek;
+  const { tytul, wstep, komplet, zamknij, zjazd: napisZjazdu } = sceny.fabula.kociolek;
   const content = document.createElement("div");
   content.className = "se-zbiory";
   content.dataset.eventZbiory = zbiory.event.id;
@@ -45,6 +46,11 @@ export async function pokazZbiory(zbiory, { show }) {
     title: tytul,
     content,
     className: `se-${zbiory.event.id}`,
-    actions: [{ label: zamknij, primary: true, onClick: (close) => close() }],
+    actions: [
+      { label: zamknij, primary: !zjazd, onClick: (close) => close() },
+      ...(zjazd && napisZjazdu
+        ? [{ label: napisZjazdu, primary: true, data: { eventZjazd: "1" }, onClick: (close) => (close(), zjazd()) }]
+        : []),
+    ],
   });
 }

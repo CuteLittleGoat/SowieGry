@@ -34,16 +34,30 @@ import {
   plural,
   reasonText,
 } from "./config.js";
-import { CLASSES, FOSSILS, GEAR, LOOKS, PLACE_BOSS, ROCKET_RIDE, eventInfo, rockHits } from "./data/mine.js";
+import {
+  CLASSES,
+  FOES,
+  FOSSILS,
+  GEAR,
+  LOOKS,
+  PLACES,
+  PLACE_BOSS,
+  PLACE_TEXTS,
+  ROCKET_RIDE,
+  eventInfo,
+  rockHits,
+} from "./data/mine.js";
 import {
   activeLook,
   breakRock,
+  choosePlace,
   chooseSpark,
   claimButikLooks,
   drinkPotion,
   hurt as mineHurt,
   bossVariant,
   buyFromMerchant,
+  countEventFoe,
   defeatBoss,
   deliverPigeon,
   descend,
@@ -56,10 +70,12 @@ import {
   mineOf,
   mineOpen,
   openChest,
+  openPlaces,
   pickUp as minePickUp,
   classReady,
   grantMineItem,
   runStats,
+  setEventPlace,
   shooFoe,
   solvePuzzle,
   spendHit,
@@ -131,7 +147,7 @@ import {
 } from "./sim/forest.js";
 import { forageAt, forageTileOf, impTile, impsNear, truffleTile } from "./world/forest-scene.js";
 import { ROOM_W, sceneFor } from "./data/scenes.js";
-import { TOWN, TOWN_WITH_KETTLE, clinicBuilding, laundryBuilding, townWithClue } from "./data/town.js";
+import { TOWN, TOWN_THING, clinicBuilding, laundryBuilding, townWithClue, townWithKettle } from "./data/town.js";
 import { plantById } from "./data/plants.js";
 import { createCropPainter } from "./render/crops.js";
 import { createItemPainter } from "./render/items.js";
@@ -345,25 +361,37 @@ let sleeping = false;
 const toasts = createToasts({ root, isInGame: () => true, overflow: "oldest" });
 // Sowie Eventy: Sowa Noir (Analiza 15) — po kilku nocach na ulicy w Sowiogrodzie leży lupa; Sowa Czarodziej (Analiza 18)
 // — w tym samym miejscu staje skrzynka na listy; Sowa Alchemik (Analiza 16) — esencje napełniają się z tego, co gracz
-// i tak robi, a na ulicy stoi kociołek z postępem. Bez eventu nic nie robi.
+// i tak robi, a na ulicy stoi kociołek z postępem; Sowa Cyberpunk (Analiza 19) — na ulicy stoi winda do Neonowa, a liczą się
+// przegonieni tam przeciwnicy. Bez eventu nic nie robi.
 const tropy = createTropy({ gameId: GAME_ID, cloud, toasts, play: (name) => play(name) });
 const townScene = () => {
   if (tropy.czeka()) return townWithClue(tropy.napisy().nazwa);
-  return tropy.przedmiot() ? TOWN_WITH_KETTLE : TOWN;
+  const thing = tropy.przedmiot();
+  return thing ? townWithKettle(thing.nazwa) : TOWN;
 };
 // Liczniki dla eventów (każdy event wybiera swoje): przespane noce, warzywa i owoce, kwiaty, skarby lasu, sprzedane
-// rzeczy. Ulica, na której właśnie jest Sówka, dostaje rzecz eventu albo ją traci. Woła to też każdy `save()`.
+// rzeczy, przegonieni mieszkańcy Neonowa. Ulica, na której właśnie jest Sówka, dostaje rzecz eventu albo ją traci,
+// a miejsce wypraw eventu otwiera się i zamyka razem z nim. Woła to też każdy `save()`.
 function countForEvents() {
   if (!ready) return;
   const { sleeps, greens, flowers, soldTotal } = state.stats;
+  const shooed = mineOf(state).shooed || {};
+  setEventPlace(tropy.przedmiot()?.miejsce);
   tropy.licznik({
     noce: sleeps,
     plony: greens,
     kwiaty: flowers,
     las: state.las?.stats?.foraged || 0,
     sprzedaz: soldTotal,
+    reklamy: shooed.reklama || 0,
+    ciasteczka: shooed.ciasteczko || 0,
+    odkurzacze: shooed.odkurzacz || 0,
+    drony: shooed.dron || 0,
+    toster: shooed.boss || 0,
   });
   if (scene.kind === "miasto") scene = townScene();
+  // Event włączony albo wyłączony, gdy Sówka stoi w Przedsionku: drogowskaz ma inne deseczki.
+  else if (scene.kind === "przedsionek" && scene.open.join() !== openPlaces(state).join()) scene = lobbyScene(state);
 }
 tropy.onZmiana(countForEvents);
 // Nagrody Akademii i Galerii (K9: kopalnia daje ich dużo naraz) mają niższy priorytet (−1) niż komunikaty gry (0):
@@ -436,13 +464,17 @@ function jingle(name, seconds = 2, options = {}) {
   }
 }
 
-/** Odgłosy kilofa (K7): materiał kamienia z kopalni, lasu, groty i lochów → [uderzenie, rozbicie, wysokość dźwięku]. */
+/** Odgłosy kilofa (K7): materiał kamienia z kopalni, lasu, groty, lochów i Neonowa → [uderzenie, rozbicie, wysokość dźwięku]. */
 function rockSounds(kind) {
   if (kind.startsWith("krysztal")) return ["kilof", "krysztal", 1.3];
   if (["pniak", "swierczyna", "dziupla", "pniak-opienki", "beczka", "kufer"].includes(kind))
     return ["drewno", "drewno", kind === "beczka" || kind === "kufer" ? 0.85 : 1];
   if (kind === "krzak" || kind.startsWith("ziola")) return ["siew", "siew", 0.7];
   if (kind === "zbroja") return ["kilof", "kamien", 1.5];
+  // Neonowo: karton szeleści, neon brzęczy jak kryształ, a elektronika dzwoni blachą.
+  if (kind === "karton") return ["szelest", "drewno", 1.3];
+  if (kind.startsWith("neon-")) return ["kilof", "krysztal", 1.5];
+  if (["kable", "serwer", "antena"].includes(kind)) return ["kilof", "kamien", 1.6];
   return ["kilof", "kamien", 1];
 }
 
@@ -659,7 +691,7 @@ const FOREST_SOON = "Za bramą jest Las i stara kopalnia Wujka Romana — Wujek 
  * nad furtką); przed listem Wujka o Lesie — kopalnia jak dotąd, a gdy i ona zamknięta — komunikat.
  */
 function openGate() {
-  if (mineOf(state).run && mineOpen(state)) {
+  if (mineOf(state).run) {
     enterMine();
     return;
   }
@@ -1256,10 +1288,14 @@ function useObject(object) {
   } else if (object.kind === "clue") {
     tropy.podnies();
   } else if (object.kind === "kettle") {
-    play("humbak-plusk", { volume: 0.4, pitch: 1.3 });
+    // Kociołek albo winda: okno z postępem zadań; winda ma w nim przycisk zjazdu do Przedsionka.
+    const lift = Boolean(tropy.przedmiot()?.miejsce);
+    play(lift ? "dzwonek" : "humbak-plusk", { volume: 0.4, pitch: 1.3 });
     import("../SowieEventy/silnik/zbiory.js")
-      .then(({ pokazZbiory }) => pokazZbiory(tropy.zbiory(), { show: sheets.show }))
-      .catch((error) => console.warn("Sowia Farma: kociołek", error));
+      .then(({ pokazZbiory }) =>
+        pokazZbiory(tropy.zbiory(), { show: sheets.show, zjazd: lift ? () => enterMine({ lift: true }) : null }),
+      )
+      .catch((error) => console.warn("Sowia Farma: rzecz eventu", error));
   } else if (object.kind === "farmSign") {
     leaveScene();
   } else if (object.kind === "board") {
@@ -1646,6 +1682,7 @@ const mineSheets = createMineSheets({
   refresh,
   onStart: (cls) => mineStart(cls),
   onLeave: () => leaveMine(),
+  byLift: () => byLift,
   onSurface: () => mineSurface(),
   onSpark: (id) => {
     const result = chooseSpark(state, id);
@@ -1958,24 +1995,16 @@ function mineView() {
   };
 }
 
-/** Miejsce bieżącej wyprawy (K5b): kopalnia, Ciemny Las, Górska Grota albo Lochy pod starym zamkiem. */
+/** Miejsce bieżącej wyprawy (K5b): kopalnia, Ciemny Las, Górska Grota, Lochy pod starym zamkiem albo Neonowo (event). */
 const runPlace = () => mineOf(state).run?.place || "kopalnia";
-const inForest = () => runPlace() === "las";
-const inGrotto = () => runPlace() === "grota";
-const inDungeon = () => runPlace() === "lochy";
+/** Teksty miejsca bieżącej wyprawy (data/mine.js `PLACE_TEXTS`). */
+const placeTexts = () => PLACE_TEXTS[runPlace()] || PLACE_TEXTS.kopalnia;
 /** Boss miejsca bieżącej wyprawy (kolory i pomocnicy — data/mine.js `PLACE_BOSS`). */
 const placeBoss = () => PLACE_BOSS[runPlace()] || PLACE_BOSS.kopalnia;
 /** Komunikat po przepędzeniu ostatniego przeciwnika, gdy drabina była ukryta. */
-const ladderToast = () =>
-  toast(
-    inForest()
-      ? "Wszystkie szkodniki przepędzone — drabina w dół wysunęła się spod liści!"
-      : inGrotto()
-        ? "Wszystkie szkodniki przepędzone — drabina w dół wysunęła się zza skałki!"
-        : inDungeon()
-          ? "Wszystkie szkodniki przepędzone — drabina w dół wysunęła się zza beczki!"
-          : "Wszystkie ćmy przepędzone — drabina w dół wysunęła się z ziemi!",
-  );
+const ladderToast = () => toast(placeTexts().ladder);
+/** Sówka zjechała windą eventu z Sowiogrodu (wraca wtedy na ulicę, a nie do Lasu). */
+let byLift = false;
 
 /** Wspólne po zmianie sceny: bez celu i przeciągnięcia, kamera, ściemnienie, odświeżenie, muzyka. */
 function sceneChanged() {
@@ -1987,18 +2016,25 @@ function sceneChanged() {
   syncMusic();
 }
 
-/** Brama do Lasu → kopalnia: wyprawa w toku — jej poziom, inaczej Przedsionek z arkuszem klas i ekwipunku. */
-function enterMine() {
-  if (!mineOpen(state)) {
+/**
+ * Brama do Lasu → kopalnia: wyprawa w toku — jej poziom, inaczej Przedsionek z arkuszem klas i ekwipunku. `lift` — winda
+ * eventu z Sowiogrodu: Przedsionek z wybranym miejscem eventu, także przed otwarciem kopalni.
+ */
+function enterMine({ lift = false } = {}) {
+  const { run } = mineOf(state);
+  if (!lift && !run && !mineOpen(state)) {
     toast(
       "Kopalnia jest jeszcze zamknięta — Wujek Roman napisze, kiedy można (po pierwszej porze roku albo od Rangi 2).",
     );
     return;
   }
-  if (unlockMine(state)) toast("Stara kopalnia Wujka Romana! Wujek zostawił Sówce klucz i swój stary kilof.");
+  byLift = run ? Boolean(PLACES[run.place]?.event) : lift;
+  if (lift) choosePlace(state, tropy.przedmiot()?.miejsce);
+  if (mineOpen(state) && unlockMine(state))
+    toast("Stara kopalnia Wujka Romana! Wujek zostawił Sówce klucz i swój stary kilof.");
   play("dzwonek", { volume: 0.3, pitch: 0.7 });
   preloadMineSounds();
-  if (mineOf(state).run) {
+  if (run) {
     showLevel();
     return;
   }
@@ -2038,14 +2074,20 @@ function rebuildLevel() {
 
 /**
  * Z kopalni na powierzchnię: Las otwarty (Analiza 13, L2) — Sówka staje przy wejściu do kopalni na Polanie przy
- * bramie (bliżej niż farma), wcześniej — przed bramą w płocie farmy.
+ * bramie (bliżej niż farma), wcześniej — przed bramą w płocie farmy. Kto zjechał windą eventu, wraca na ulicę
+ * Sowiogrodu obok windy.
  */
 function leaveMine() {
   fight = null;
   ride = null;
   helperPos = null;
   mineEventBox.hidden = true;
-  if (forestOpen(state)) {
+  if (byLift) {
+    byLift = false;
+    scene = townScene();
+    const stand = standTile(scene, state, TOWN_THING.x, TOWN_THING.y);
+    owl.warp(stand.x, stand.y);
+  } else if (forestOpen(state)) {
     scene = FOREST_SCENE;
     const entrance = scene.objects.find((object) => object.kind === "mineEntrance");
     const stand = standTile(scene, state, entrance.x, entrance.y + entrance.h - 1);
@@ -2337,6 +2379,21 @@ function tellOnce(key, text) {
 /** Ostatnie „meee!” kózki w obronie (czas gry) — K7. */
 let meeAt = -Infinity;
 
+/** Dane przeciwnika o numerze `index` w bieżącej walce (data/mine.js `FOES`). */
+const foeInfo = (index) => FOES[fight?.foes.find((foe) => foe.index === index)?.kind];
+
+/**
+ * Przegoniony mieszkaniec miejsca eventu (Neonowo): żart na pożegnanie (raz na wyprawę) i licznik zadania eventu od razu,
+ * nie dopiero przy zapisie. `extra` — przyprowadzony w walce, więc nie ma go w układzie poziomu i nie policzył go `shooFoe`.
+ */
+function eventFoeGone(index, { extra = false } = {}) {
+  if (!PLACES[runPlace()]?.event) return;
+  const kind = fight?.foes.find((foe) => foe.index === index)?.kind;
+  if (extra) countEventFoe(state, kind);
+  if (FOES[kind]?.bye) tellOnce(`bye:${kind}`, FOES[kind].bye);
+  countForEvents();
+}
+
 /** Zdarzenia walki: rany Sówki (omdlenie), trafienia, przepędzone i uciekające ćmy, Nosek. */
 function handleFight(events) {
   for (const event of events) {
@@ -2370,45 +2427,23 @@ function handleFight(events) {
       // Ćmy wezwane przez bossa i pająki z obrony kózki — bez łupów (nie ma ich w układzie poziomu).
       mineUi.scared.set(event.index, 0);
       play("szelest", { volume: 0.35, pitch: event.goatSpider ? 1.3 : 1 });
+      if (!event.goatSpider) eventFoeGone(event.index, { extra: true });
     } else if (event.type === "bossDefeated") bossWon();
     else if (event.type === "bossPhase") {
       play("boss-faza", { volume: 0.5 });
       refreshMineEvent();
-      const name = bossVariant(state);
-      if (inForest())
-        toast(
-          event.phase === 2
-            ? `${name} woła na pomoc gąsieniczki!`
-            : `${name} zamienia się w motyla! Gdy pokaże świecącą strzałkę, zaraz szarżuje. Odleć w bok!`,
-        );
-      else if (inGrotto())
-        toast(
-          event.phase === 2
-            ? `${name} woła na pomoc małe turkucie — patrz na kopczyki!`
-            : `${name} ryje coraz szybciej — gdy pokaże świecącą strzałkę, zaraz przekopie się do Sówki. Odleć w bok!`,
-        );
-      else if (inDungeon())
-        toast(
-          event.phase === 2
-            ? `${name} woła na pomoc mszyce-dworzanki!`
-            : `${name} rozkłada skrzydełka! Gdy pokaże świecącą strzałkę, zaraz szarżuje. Odleć w bok!`,
-        );
-      else
-        toast(
-          event.phase === 2
-            ? `${name} woła na pomoc ćmy-pyłki!`
-            : `${name} świeci coraz mocniej — gdy pokaże świecącą strzałkę, zaraz szarżuje. Odleć w bok!`,
-        );
+      const { phase2, phase3 } = placeTexts();
+      toast((event.phase === 2 ? phase2 : phase3).replace("{boss}", bossVariant(state)));
     } else if (event.type === "breed") {
       play("szelest", { volume: 0.25, pitch: 1.6 });
-      tellOnce("breed", "Mszyca przyprowadziła siostrę! Przepędzaj mszyce szybko, zanim ich przybędzie.");
+      tellOnce("breed", foeInfo(event.index)?.tip);
     } else if (event.type === "slime") {
       if (event.kind === "web") tellOnce("web", "Pajęczynka przędziorka — Sówka zwalnia, póki po niej chodzi.");
       else tellOnce("slime", "Śluz ślimaka — Sówka zwalnia, póki po nim chodzi.");
     } else if (event.type === "aim") {
-      // Stonka (Lochy) celuje: świecąca strzałka pokazuje, którędy zaraz pobiegnie.
+      // Stonka (Lochy) albo odkurzacz (Neonowo) celuje: świecąca strzałka pokazuje, którędy zaraz pobiegnie.
       play("swist", { volume: 0.3, pitch: 1.2 });
-      tellOnce("aim", "Stonka celuje — świecąca strzałka pokazuje, którędy zaraz pobiegnie. Odleć w bok!");
+      tellOnce("aim", foeInfo(event.index)?.tip);
     } else if (event.type === "pop") {
       // Turkuć (Górska Grota) wyskoczył spod ziemi: chmurka ziemi i podpowiedź raz na wyprawę.
       const foe = fight.foes.find((item) => item.index === event.index);
@@ -2439,6 +2474,7 @@ function handleFight(events) {
         lootToast(result.drops);
         if (result.ladder) ladderToast();
       }
+      eventFoeGone(event.index);
       rebuildLevel();
       refreshMineHud();
     } else if (event.type === "escaped") toast("Złota ćma odleciała — następnym razem trzeba szybciej!");
@@ -2480,14 +2516,7 @@ function bossWon() {
   const result = defeatBoss(state);
   if (result.ok) {
     jingle("boss-wygrana", 3, { volume: 0.55 });
-    const away = inForest()
-      ? "odfruwa w korony drzew"
-      : inGrotto()
-        ? "zakopuje się głęboko pod górą"
-        : inDungeon()
-          ? "wraca na tron w zamkowej wieży"
-          : "odlatuje do księżyca";
-    toast(`${result.variant} ${away}! Skrzynia bossa:`, HEADLINE);
+    toast(`${result.variant} ${placeTexts().away}! Skrzynia bossa:`, HEADLINE);
     lootToast(result.drops);
     decorToast(result.decor);
     toast("Drabina w dół wysunęła się na środku areny.");
@@ -2730,14 +2759,8 @@ function refreshMineHud() {
   mineLootNode.setAttribute("aria-label", `Łupy z wyprawy: ${count}`);
   hintNode.textContent =
     scene.kind === "przedsionek"
-      ? `Stuknij Skrzynię górniczą albo drogowskaz — miejsce, klasa i ekwipunek. Drabina u góry — „Schodzę!”, drabina na dole — ${forestOpen(state) ? "do Lasu" : "na farmę"}.`
-      : inForest()
-        ? "Stuknij szkodnika — Sówka atakuje. Świecący zaraz uderzy — odleć! Krzak, pniak — kilof. Drabina w dół — dalej."
-        : inGrotto()
-          ? "Stuknij szkodnika — Sówka atakuje. Kopczyk to turkuć pod ziemią — zaraz wyskoczy. Kamień — kilof. Drabina w dół — dalej."
-          : inDungeon()
-            ? "Stuknij szkodnika — Sówka atakuje. Strzałka stonki — zaraz szarża, odleć w bok! Gruz, beczka, kufer — kilof. Drabina w dół — dalej."
-            : "Stuknij ćmę — Sówka atakuje. Świecąca ćma zaraz uderzy — odleć! Kamień — kilof. Drabina w dół — dalej.";
+      ? `Stuknij Skrzynię górniczą albo drogowskaz — miejsce, klasa i ekwipunek. Drabina u góry — „Schodzę!”, drabina na dole — ${byLift ? "do Sowiogrodu" : forestOpen(state) ? "do Lasu" : "na farmę"}.`
+      : placeTexts().hint;
 }
 
 /** Noc: krótka animacja (stuknięcie pomija), `advanceDay`, Sówka przed domem, karta „Poranek”. */

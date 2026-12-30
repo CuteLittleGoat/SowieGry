@@ -83,8 +83,40 @@ export const PLACES = Object.freeze({
     open: 30,
     boss: "Królowa Mszyc",
   }),
+  // Neonowo (Sowie Eventy, „Bunt Tostera 3000” — Analiza 19): miejsce eventu — otwarte tylko wtedy, gdy trwa event
+  // `event` i gracz przyjął zlecenie (sim/mine.js `setEventPlace`), także przed otwarciem kopalni. Zjeżdża się tam windą
+  // z ulicy Sowiogrodu.
+  neonowo: Object.freeze({
+    name: "Neonowo",
+    short: "kable, srebro, kolorowe szkło",
+    open: 0,
+    boss: "Prezes Toster",
+    event: "cyberpunk",
+  }),
 });
 export const PLACE_IDS = Object.freeze(Object.keys(PLACES));
+
+// Strefy Neonowa (event „Bunt Tostera 3000”, co 10 poziomów): kartony zamiast kamieni, a w elektronice to samo, co
+// w kopalni — miedź w kablach, srebro w serwerach, kolorowe szkło w neonach.
+export const NEON_ZONES = Object.freeze([
+  Object.freeze({
+    id: "aleja",
+    name: "Aleja Neonów",
+    rocks: Object.freeze({ karton: 45, kable: 30, "neon-rozowy": 15, serwer: 10 }),
+  }),
+  Object.freeze({
+    id: "serwerownia",
+    name: "Serwerownia",
+    rocks: Object.freeze({ karton: 35, kable: 20, serwer: 25, "neon-blekitny": 20 }),
+  }),
+  Object.freeze({
+    id: "dachy",
+    name: "Dachy nad smogiem",
+    rocks: Object.freeze({ karton: 30, serwer: 20, "neon-rozowy": 10, "neon-blekitny": 15, antena: 25 }),
+  }),
+]);
+// Przeciwnicy każdego poziomu Neonowa (zawsze ten sam skład, dalsi — losowo): żeby zadań eventu nie blokował pech.
+export const NEON_CREW = Object.freeze(["reklama", "reklama", "ciasteczko", "odkurzacz", "dron"]);
 
 // Strefy Ciemnego Lasu (co 10 poziomów, potem od nowa z „II”): przeszkody zamiast kamieni (krzaki, pniaki…).
 export const FOREST_ZONES = Object.freeze([
@@ -198,6 +230,19 @@ export const ROCKS = Object.freeze({
   beczka: Object.freeze({ name: "Beczka", hits: 2, pick: 0, drop: "zamek:moneta", place: "lochy" }),
   kufer: Object.freeze({ name: "Stary kufer", hits: 3, pick: 1, drop: "zamek:kielich", place: "lochy" }),
   zbroja: Object.freeze({ name: "Stara zbroja", hits: 4, pick: 1, drop: "zamek:herb", place: "lochy" }),
+  // Neonowo (event „Bunt Tostera 3000”): karton (zwykła przeszkoda) i elektronika z rudą i kolorowym szkłem.
+  karton: Object.freeze({ name: "Karton po kartonach", hits: 2, pick: 0, drop: null, place: "neonowo" }),
+  kable: Object.freeze({ name: "Kłębek kabli", hits: 3, pick: 0, drop: "ruda:miedz", place: "neonowo" }),
+  serwer: Object.freeze({ name: "Stary serwer", hits: 3, pick: 0, drop: "ruda:srebro", place: "neonowo" }),
+  "neon-rozowy": Object.freeze({ name: "Różowy neon", hits: 3, pick: 0, drop: "krysztal:rozowy", place: "neonowo" }),
+  "neon-blekitny": Object.freeze({
+    name: "Błękitny neon",
+    hits: 3,
+    pick: 0,
+    drop: "krysztal:blekitny",
+    place: "neonowo",
+  }),
+  antena: Object.freeze({ name: "Złota antena", hits: 4, pick: 1, drop: "ruda:zloto", place: "neonowo" }),
 });
 
 // Zwykły kamień i skrzynki (rozdz. 7.4): bryłki Dziupaków (niewiele — kopalnia nie zastępuje farmy), skamieniałości
@@ -300,6 +345,7 @@ export const FOES = Object.freeze({
     group: true,
     breed: 6,
     place: "las",
+    tip: "Mszyca przyprowadziła siostrę! Przepędzaj mszyce szybko, zanim ich przybędzie.",
   }),
   slimak: Object.freeze({
     name: "Ślimak",
@@ -376,6 +422,7 @@ export const FOES = Object.freeze({
     weight: 30,
     dash: true,
     place: "lochy",
+    tip: "Stonka celuje — świecąca strzałka pokazuje, którędy zaraz pobiegnie. Odleć w bok!",
   }),
   przedziorek: Object.freeze({
     name: "Przędziorek",
@@ -408,6 +455,53 @@ export const FOES = Object.freeze({
     scurry: true,
     place: "lochy",
   }),
+  // Mieszkańcy Neonowa (event „Bunt Tostera 3000”): reklama lata grupkami jak mszyca, ciasteczko „akceptuj wszystkie”
+  // przyprowadza drugie (`breed`), odkurzacz celuje i rusza prosto (`dash`), dron z paczką krąży dookoła (`circle`).
+  reklama: Object.freeze({
+    name: "Latająca reklama",
+    hp: 1,
+    damage: 1,
+    speed: 1.5,
+    from: 1,
+    weight: 35,
+    place: "neonowo",
+    bye: "Pominięto reklamę!",
+  }),
+  ciasteczko: Object.freeze({
+    name: "Natrętne ciasteczko",
+    hp: 2,
+    damage: 1,
+    speed: 1.1,
+    from: 1,
+    weight: 25,
+    breed: 7,
+    place: "neonowo",
+    tip: "Ciasteczko przyprowadziło drugie ciasteczko! Odrzucaj szybko, zanim ich przybędzie.",
+    bye: "Ciasteczko odrzucone. Zapytało, czy na pewno.",
+  }),
+  odkurzacz: Object.freeze({
+    name: "Zbuntowany odkurzacz",
+    hp: 4,
+    damage: 1,
+    speed: 0.8,
+    from: 1,
+    weight: 20,
+    dash: true,
+    place: "neonowo",
+    tip: "Odkurzacz celuje — świecąca strzałka pokazuje, którędy zaraz ruszy. Odleć w bok!",
+    bye: "Odkurzacz oddał skarpetkę i pojechał się ładować.",
+  }),
+  dron: Object.freeze({
+    name: "Dron z paczką",
+    hp: 2,
+    damage: 1,
+    speed: 1.4,
+    from: 1,
+    weight: 20,
+    circle: true,
+    place: "neonowo",
+    bye: "Dron zostawił awizo i odleciał.",
+  }),
 });
 /** Miejsce przeciwnika (`place` — domyślnie kopalnia). */
 export const foePlace = (id) => FOES[id]?.place || "kopalnia";
@@ -417,7 +511,7 @@ export const MOTH_IDS = Object.freeze(
 );
 export const PLACE_FOES = Object.freeze(
   Object.fromEntries(
-    ["kopalnia", "las", "grota", "lochy"].map((place) => [
+    PLACE_IDS.map((place) => [
       place,
       Object.freeze(Object.keys(FOES).filter((id) => FOES[id].weight > 0 && foePlace(id) === place)),
     ]),
@@ -463,11 +557,27 @@ export const PLACE_BOSS = Object.freeze({
     summon: "mszyca",
     variants: Object.freeze(["Królowa Mszyc", "Królowa Mszyc Różana", "Królowa Mszyc Fiołkowa", "Królowa Mszyc Złota"]),
   }),
+  // Prezes Toster (Neonowo): strzela grzankami, w fazie 2 woła natrętne ciasteczka, w fazie 3 szarżuje na kółkach.
+  // Czeka na każdym poziomie podzielnym przez 5 (`always`) i ma trochę mniej sił (`hp` — mnożnik), bo do Neonowa
+  // schodzi się także na młodej farmie.
+  neonowo: Object.freeze({
+    summon: "ciasteczko",
+    variants: Object.freeze([
+      "Prezes Toster",
+      "Prezes Toster Plus",
+      "Prezes Toster Premium",
+      "Prezes Toster Na Zawsze",
+    ]),
+    always: true,
+    hp: 0.6,
+  }),
 });
 
 // Wydarzenia (rozdz. 5): na poziomach od 3. szansa ok. 1 na 3 (nigdy dwa razy z rzędu to samo). `zones` — tylko
 // w tych strefach, `places` — tylko w tych miejscach wypraw, `weight` — jak często, `spark` — po wydarzeniu Sówka
 // wybiera Iskierkę wyprawy, `las`, `grota`, `lochy` — inna nazwa / napis w tym miejscu (K5b; `eventInfo`).
+// `EARTH` — wszystkie miejsca oprócz Neonowa (tam nie ma pająków, ciem ani tuneli, a Prezesa Tostera nie da się ominąć).
+const EARTH = Object.freeze(["kopalnia", "las", "grota", "lochy"]);
 export const EVENT_FROM = 3;
 export const EVENT_CHANCE = 1 / 3;
 export const EVENTS = Object.freeze({
@@ -479,12 +589,14 @@ export const EVENTS = Object.freeze({
     las: Object.freeze({ name: "Królowa Bielinków", text: "Liście szeleszczą… coś wielkiego pełznie!" }),
     grota: Object.freeze({ name: "Turkuć Olbrzym", text: "Ziemia drży… ktoś wielki ryje tunel!" }),
     lochy: Object.freeze({ name: "Królowa Mszyc", text: "Z ciemnego korytarza słychać dworskie trąbki…" }),
+    neonowo: Object.freeze({ name: "Prezes Toster", text: "Ding! Ktoś wielki właśnie opiekł grzankę…" }),
   }),
   kozka: Object.freeze({
     name: "Obroń kózkę przed pająkami",
     text: "Słychać szelest… pająki!",
     weight: 20,
     seconds: 45,
+    places: EARTH,
   }),
   komnata: Object.freeze({
     name: "Kryształowa komnata",
@@ -502,6 +614,7 @@ export const EVENTS = Object.freeze({
     las: Object.freeze({ name: "Leśne źródełko", text: "Leśne źródełko — łyk leczy serduszka." }),
     grota: Object.freeze({ name: "Górskie źródełko", text: "Górskie źródełko — łyk leczy serduszka." }),
     lochy: Object.freeze({ name: "Zamkowa studnia", text: "Zamkowa studnia — łyk leczy serduszka." }),
+    neonowo: Object.freeze({ name: "Fontanna z napojem", text: "Fontanna z darmową dolewką — łyk leczy serduszka." }),
   }),
   golab: Object.freeze({
     name: "Zgubiony gołąb pocztowy",
@@ -510,6 +623,7 @@ export const EVENTS = Object.freeze({
     las: Object.freeze({ text: "Gołąb z listem zabłądził w lesie." }),
     grota: Object.freeze({ text: "Gołąb z listem zabłądził w grocie." }),
     lochy: Object.freeze({ text: "Gołąb z listem zabłądził w lochach." }),
+    neonowo: Object.freeze({ text: "Gołąb z listem zabłądził. Nawigacja kazała mu zawrócić." }),
   }),
   zagadka: Object.freeze({
     name: "Skrzynia-zagadka",
@@ -518,8 +632,9 @@ export const EVENTS = Object.freeze({
     las: Object.freeze({ text: "Na starym pniu są cztery znaki…" }),
     grota: Object.freeze({ text: "Na skalnej ścianie są cztery znaki…" }),
     lochy: Object.freeze({ text: "Na zamkowym murze są cztery znaki…" }),
+    neonowo: Object.freeze({ text: "Na ekranie są cztery znaki. „Udowodnij, że nie jesteś robotem”…" }),
   }),
-  "zlota-cma": Object.freeze({ name: "Złota ćma", text: "Złota ćma! Szybko, zanim odleci!", weight: 6 }),
+  "zlota-cma": Object.freeze({ name: "Złota ćma", text: "Złota ćma! Szybko, zanim odleci!", weight: 6, places: EARTH }),
   "grzybowy-deszcz": Object.freeze({
     name: "Grzybowy deszcz",
     text: "Z sufitu sypią się świecące grzyby!",
@@ -532,6 +647,7 @@ export const EVENTS = Object.freeze({
     text: "Drabina za kamieniami — prowadzi niżej!",
     weight: 8,
     skip: 2,
+    places: EARTH,
     las: Object.freeze({ name: "Zarośnięta ścieżka", text: "Drabina za krzakami — prowadzi niżej!" }),
     lochy: Object.freeze({ name: "Tajne przejście", text: "Za gruzem jest tajne przejście — prowadzi niżej!" }),
   }),
@@ -542,6 +658,10 @@ export const EVENTS = Object.freeze({
     las: Object.freeze({ name: "Mroczny gąszcz", text: "Tu jest bardzo ciemno… ale krzaki i pniaki dają więcej." }),
     grota: Object.freeze({ name: "Ciemna grota", text: "Tu jest bardzo ciemno… ale skałki dają więcej." }),
     lochy: Object.freeze({ name: "Zgasłe pochodnie", text: "Pochodnie zgasły… ale beczki i kufry dają więcej." }),
+    neonowo: Object.freeze({
+      name: "Awaria prądu",
+      text: "Ktoś włączył czajnik i wysadził korki… ale śmieci dają więcej.",
+    }),
   }),
 });
 export const EVENT_IDS = Object.freeze(Object.keys(EVENTS));
@@ -1208,7 +1328,13 @@ export const GOAT = Object.freeze({ hearts: 3, helperFrom: 5, helperChance: 0.5,
 export const FAINT_KEEP = 0.5;
 
 // Strefy każdego miejsca wypraw.
-const PLACE_ZONES = Object.freeze({ kopalnia: ZONES, las: FOREST_ZONES, grota: GROTTO_ZONES, lochy: DUNGEON_ZONES });
+const PLACE_ZONES = Object.freeze({
+  kopalnia: ZONES,
+  las: FOREST_ZONES,
+  grota: GROTTO_ZONES,
+  lochy: DUNGEON_ZONES,
+  neonowo: NEON_ZONES,
+});
 
 /**
  * Strefa poziomu `level` (1, 2, …) miejsca `place`: { id, name, index, round, place } — „Kamienna II” od poziomu 60,
@@ -1223,10 +1349,59 @@ export function zoneOf(level, place = "kopalnia") {
   return { ...zone, index: block, round, place, label: `${zone.name}${roman[round] ?? ` ${round}`}` };
 }
 
-/** Zdrowie przeciwnika `kind` na poziomie `level` (Tryb Przytulny — boss ma mniej). */
-export function foeHp(kind, level, { cozy = false } = {}) {
+/**
+ * Teksty miejsc wypraw: `go` — przycisk zejścia w Przedsionku, `ladder` — komunikat, gdy po przepędzeniu wszystkich
+ * wysunęła się ukryta drabina, `phase2` i `phase3` — boss („{boss}” to jego nazwa), `away` — co robi pokonany boss,
+ * `hint` — podpowiedź na dole ekranu.
+ */
+export const PLACE_TEXTS = Object.freeze({
+  kopalnia: Object.freeze({
+    go: "Schodzę! ↓",
+    ladder: "Wszystkie ćmy przepędzone — drabina w dół wysunęła się z ziemi!",
+    phase2: "{boss} woła na pomoc ćmy-pyłki!",
+    phase3: "{boss} świeci coraz mocniej — gdy pokaże świecącą strzałkę, zaraz szarżuje. Odleć w bok!",
+    away: "odlatuje do księżyca",
+    hint: "Stuknij ćmę — Sówka atakuje. Świecąca ćma zaraz uderzy — odleć! Kamień — kilof. Drabina w dół — dalej.",
+  }),
+  las: Object.freeze({
+    go: "Idę do lasu! ↓",
+    ladder: "Wszystkie szkodniki przepędzone — drabina w dół wysunęła się spod liści!",
+    phase2: "{boss} woła na pomoc gąsieniczki!",
+    phase3: "{boss} zamienia się w motyla! Gdy pokaże świecącą strzałkę, zaraz szarżuje. Odleć w bok!",
+    away: "odfruwa w korony drzew",
+    hint: "Stuknij szkodnika — Sówka atakuje. Świecący zaraz uderzy — odleć! Krzak, pniak — kilof. Drabina w dół — dalej.",
+  }),
+  grota: Object.freeze({
+    go: "Idę do groty! ↓",
+    ladder: "Wszystkie szkodniki przepędzone — drabina w dół wysunęła się zza skałki!",
+    phase2: "{boss} woła na pomoc małe turkucie — patrz na kopczyki!",
+    phase3: "{boss} ryje coraz szybciej — gdy pokaże świecącą strzałkę, zaraz przekopie się do Sówki. Odleć w bok!",
+    away: "zakopuje się głęboko pod górą",
+    hint: "Stuknij szkodnika — Sówka atakuje. Kopczyk to turkuć pod ziemią — zaraz wyskoczy. Kamień — kilof. Drabina w dół — dalej.",
+  }),
+  lochy: Object.freeze({
+    go: "Schodzę do lochów! ↓",
+    ladder: "Wszystkie szkodniki przepędzone — drabina w dół wysunęła się zza beczki!",
+    phase2: "{boss} woła na pomoc mszyce-dworzanki!",
+    phase3: "{boss} rozkłada skrzydełka! Gdy pokaże świecącą strzałkę, zaraz szarżuje. Odleć w bok!",
+    away: "wraca na tron w zamkowej wieży",
+    hint: "Stuknij szkodnika — Sówka atakuje. Strzałka stonki — zaraz szarża, odleć w bok! Gruz, beczka, kufer — kilof. Drabina w dół — dalej.",
+  }),
+  neonowo: Object.freeze({
+    go: "Zjeżdżam do Neonowa! ↓",
+    ladder: "Wszyscy przegonieni — drabina w dół wysunęła się zza kartonu!",
+    phase2: "{boss} woła na pomoc ciasteczka. Nie akceptuj!",
+    phase3: "{boss} się przegrzewa! Gdy pokaże świecącą strzałkę, zaraz ruszy na kółkach. Odleć w bok!",
+    away: "wypada z gniazdka",
+    hint: "Stuknij przeciwnika — Sówka atakuje. Strzałka odkurzacza — zaraz ruszy, odleć w bok! Karton, kable — kilof. Drabina w dół — dalej.",
+  }),
+});
+
+/** Zdrowie przeciwnika `kind` na poziomie `level` (Tryb Przytulny — boss ma mniej; Neonowo — boss × `PLACE_BOSS.hp`). */
+export function foeHp(kind, level, { cozy = false, place = "kopalnia" } = {}) {
   if (kind === "boss") {
-    const hp = Math.round(BOSS.hp * (1 + FOE_GROWTH * Math.max(0, level - BOSS.every)));
+    const share = PLACE_BOSS[place]?.hp || 1;
+    const hp = Math.round(BOSS.hp * share * (1 + FOE_GROWTH * Math.max(0, level - BOSS.every)));
     return cozy ? Math.round(hp * 0.75) : hp;
   }
   const base = FOES[kind]?.hp ?? 1;

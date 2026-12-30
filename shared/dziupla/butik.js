@@ -38,7 +38,15 @@ import {
   vipLevel,
 } from "../meta/wypluffki.js";
 import { openModal } from "../ui/modal.js";
-import { alchemikSwatch, czarodziejSwatch, ghostSwatch, noirSwatch, owlSwatch } from "../ui/swatch.js";
+import {
+  alchemikSwatch,
+  cyberpunkSwatch,
+  czarodziejSwatch,
+  ghostSwatch,
+  noirSwatch,
+  owlSwatch,
+  postapoSwatch,
+} from "../ui/swatch.js";
 import { SPECIES } from "../world/species.js";
 import { WYPLUFFKA_SVG, vipIcon } from "./art.js";
 import { shopIcon, uiIcon } from "./butik-icons.js";
@@ -292,10 +300,12 @@ export function tileArt(tile) {
   // Skórka „Duszek” — Sówka w prześcieradle (nie samo przekolorowanie).
   if (tile.pattern === "duszek") return ghostSwatch("dz-tile-swatch");
   // Skórki z Sowich Eventów: „Sowa Noir” w kapeluszu i prochowcu, „Sowa Alchemik” w goglach i pelerynie, „Sowa
-  // Czarodziej” w czapce, okularach i szaliku.
+  // Czarodziej” w czapce, okularach i szaliku, „Sowa Cyberpunk” z irokezem i opaską, „Sowa Postapo” z plastrem i chustą.
   if (tile.pattern === "noir") return noirSwatch("dz-tile-swatch");
   if (tile.pattern === "alchemik") return alchemikSwatch("dz-tile-swatch");
   if (tile.pattern === "czarodziej") return czarodziejSwatch("dz-tile-swatch");
+  if (tile.pattern === "cyberpunk") return cyberpunkSwatch("dz-tile-swatch");
+  if (tile.pattern === "postapo") return postapoSwatch("dz-tile-swatch");
   if (tile.colors) return owlSwatch(tile.colors, "dz-tile-swatch");
   return `<span class="dz-tile-icon" aria-hidden="true">${tile.icon || uiIcon("prezent")}</span>`;
 }

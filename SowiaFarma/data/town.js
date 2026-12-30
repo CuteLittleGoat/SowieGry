@@ -105,13 +105,15 @@ export const TOWN = Object.freeze({
   door: Object.freeze([10, 24]),
 });
 
-// Sowie Eventy (Analizy 15, 16 i 18): ta sama ulica z rzeczą eventu na bruku, w wolnym kafelku dolnego rzędu obok Koziego
-// Sklepiku — wskazówka Sowy Noir, skrzynka na listy (Sowa Czarodziej) albo kociołek Sowy Alchemik. Main.js wybiera te
+/** Kafelek rzeczy eventu na ulicy (znajdźka, kociołek albo winda). */
+export const TOWN_THING = Object.freeze({ x: 5, y: 7 });
+// Sowie Eventy (Analizy 15, 16, 18 i 19): ta sama ulica z rzeczą eventu na bruku, w wolnym kafelku dolnego rzędu obok Koziego
+// Sklepiku — wskazówka Sowy Noir, skrzynka na listy (Sowa Czarodziej), kociołek Sowy Alchemik albo winda do Neonowa (Sowa Cyberpunk). Main.js wybiera te
 // sceny tylko wtedy, gdy event działa.
 const townWith = (object) =>
   Object.freeze({
     ...TOWN,
-    objects: Object.freeze([...TOWN.objects, Object.freeze({ x: 5, y: 7, w: 1, h: 1, ...object })]),
+    objects: Object.freeze([...TOWN.objects, Object.freeze({ ...TOWN_THING, w: 1, h: 1, ...object })]),
   });
 // Rzecz do podniesienia nosi nazwę z danych eventu; dla tej samej nazwy to zawsze ta sama scena.
 const CLUE_TOWNS = new Map();
@@ -119,7 +121,12 @@ export function townWithClue(name = "Wskazówka!") {
   if (!CLUE_TOWNS.has(name)) CLUE_TOWNS.set(name, townWith({ id: "wskazowka", kind: "clue", name }));
   return CLUE_TOWNS.get(name);
 }
-export const TOWN_WITH_KETTLE = townWith({ id: "kociolek", kind: "kettle", name: "Kociołek Sowy Alchemik" });
+// Rzecz eventu z postępem zadań (kociołek, winda do Neonowa) — w tym samym miejscu, z nazwą z danych eventu.
+const KETTLE_TOWNS = new Map();
+export function townWithKettle(name = "Kociołek Sowy Alchemik") {
+  if (!KETTLE_TOWNS.has(name)) KETTLE_TOWNS.set(name, townWith({ id: "kociolek", kind: "kettle", name }));
+  return KETTLE_TOWNS.get(name);
+}
 
 // Przyjaciele na ulicy (etap 3, P2; Analiza 9, rozdz. 10.1): sklepikarze stoją na bruku tuż obok drzwi swojego sklepu
 // (kolumna na lewo od drzwi, rząd 5) — stuknięcie budynku otwiera sklep (jak dotąd), stuknięcie postaci — rozmowę.

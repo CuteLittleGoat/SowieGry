@@ -80,12 +80,13 @@ window.SowieNotifications ||= {
 };
 
 let audio = null;
-// Efekt dźwiękowy po odblokowaniu dźwięku pierwszym dotknięciem (brak dźwięku nie przeszkadza).
-function sound(name) {
+// Efekt dźwiękowy po odblokowaniu dźwięku pierwszym dotknięciem (brak dźwięku nie przeszkadza); `options` — głośność
+// i wysokość (shared/engine/audio.js `play`).
+function sound(name, options) {
   if (!audio?.state().unlocked) return;
   audio.preload([name]).then(() => {
     try {
-      audio.play(name);
+      audio.play(name, options);
     } catch (_error) {
       // Brak dźwięku nie przeszkadza w Dziupli.
     }

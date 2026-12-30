@@ -5,6 +5,7 @@
 // z sim/mine.js.
 import { dziupaki, plural, reasonText, usesText } from "../config.js";
 import { itemInfo } from "../data/items.js";
+import { mineOpen } from "../sim/economy.js";
 import { forestOpen } from "../sim/forest.js";
 import {
   BASIC_CLASS_IDS,
@@ -15,6 +16,7 @@ import {
   PREMIUM_CLASS_IDS,
   PLACES,
   PLACE_IDS,
+  PLACE_TEXTS,
   POTIONS,
   PUZZLE_SYMBOLS,
   SLOTS,
@@ -36,9 +38,10 @@ import {
   merchantOffers,
   mineOf,
   owns,
+  nextPlace,
+  openPlaces,
   packedMeal,
   placeBest,
-  placeOpen,
   toggleLook,
   usesLeft,
 } from "../sim/mine.js";
@@ -77,7 +80,7 @@ const premiumLeft = (id, count) =>
 const slotsOf = (cls) => (CLASSES[cls]?.premium ? SLOTS.filter((slot) => slot === "bron" || slot === "amulet") : SLOTS);
 
 /**
- * `ctx`: { sheets, state(), items, refresh(), toast(), play(), onStart(cls), onLeave(), onSurface(), onSpark(id),
+ * `ctx`: { sheets, state(), items, refresh(), toast(), play(), onStart(cls), onLeave(), byLift() (Sówka zjechała windą eventu), onSurface(), onSpark(id),
  * onEquip(), onBuy(key) (zakup u Kreta Wiesława), onPuzzle(order) → wynik `solvePuzzle`, onTree() — arkusz Sowiego
  * Drzewka (P8) }.
  */
@@ -87,16 +90,20 @@ export function createMineSheets(ctx) {
 
   /**
    * Drogowskaz (K5b): karty miejsc wypraw — nazwa, łupy, rekord; zamknięte — kłódka i warunek (rekord w kopalni),
-   * „wkrótce” — jeszcze nie w grze.
+   * „wkrótce” — jeszcze nie w grze. Miejsce eventu (Neonowo) ma kartę tylko wtedy, gdy jest otwarte, a przed otwarciem
+   * kopalni jest jedyną kartą.
    */
-  function placeCards(mine) {
+  function placeCards(state) {
+    const mine = mineOf(state);
     const box = el("div", "farma-mine-places");
     box.append(el("p", "farma-mine-places-title", "Dokąd dziś?"));
     const row = el("div", "farma-mine-place-row");
-    const current = placeOpen(mine, mine.place) ? mine.place : "kopalnia";
+    const current = nextPlace(state);
+    const places = openPlaces(state);
     for (const id of PLACE_IDS) {
       const info = PLACES[id];
-      const open = placeOpen(mine, id);
+      const open = places.includes(id);
+      if (!open && (info.event || !mineOpen(state))) continue;
       const card = button(
         "",
         () => {
@@ -212,7 +219,7 @@ export function createMineSheets(ctx) {
     const mine = mineOf(state);
     // Klasa premium bez wypraw (zapas się skończył) — jak „nie wybrano klasy”.
     const cls = mine.cls && classReady(mine, mine.cls) ? mine.cls : null;
-    const place = placeOpen(mine, mine.place) ? mine.place : "kopalnia";
+    const place = nextPlace(state);
     const content = el("div", "farma-mine-lobby");
     content.append(
       el(
@@ -221,7 +228,7 @@ export function createMineSheets(ctx) {
         `Rekord w kopalni: ${mine.best ? `−${mine.best}` : "jeszcze brak"} · Wypraw: ${mine.runs}. Wybierz miejsce, klasę i ekwipunek ze Skrzyni górniczej, potem „Schodzę!”.`,
       ),
     );
-    content.append(placeCards(mine));
+    content.append(placeCards(state));
     const cards = el("div", "farma-mine-classes");
     for (const id of BASIC_CLASS_IDS) cards.append(classCard(mine, id, cls));
     content.append(cards);
@@ -289,22 +296,14 @@ export function createMineSheets(ctx) {
       content,
       className: "is-mine-lobby",
       actions: [
-        // Wyjście: od listu Wujka o Lesie (L2) kopalnia stoi na pierwszej polanie Lasu — „Do Lasu”.
+        // Wyjście: od listu Wujka o Lesie (L2) kopalnia stoi na pierwszej polanie Lasu — „Do Lasu”; windą — do Sowiogrodu.
         {
-          label: forestOpen(state) ? "Do Lasu" : "Na farmę",
+          label: ctx.byLift?.() ? "Do Sowiogrodu" : forestOpen(state) ? "Do Lasu" : "Na farmę",
           data: { mineLeave: "1" },
           onClick: (done) => (done(), ctx.onLeave()),
         },
         {
-          label: cls
-            ? place === "las"
-              ? "Idę do lasu! ↓"
-              : place === "grota"
-                ? "Idę do groty! ↓"
-                : place === "lochy"
-                  ? "Schodzę do lochów! ↓"
-                  : "Schodzę! ↓"
-            : "Najpierw wybierz klasę",
+          label: cls ? PLACE_TEXTS[place].go : "Najpierw wybierz klasę",
           primary: true,
           disabled: !cls || !check.ok,
           data: { mineGo: "1" },

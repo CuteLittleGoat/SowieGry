@@ -8,31 +8,82 @@
 // grotto.js: skalne strefy, skałki z ziołami, zioła, turkucie (pod ziemią — kopczyk), opuchlaki, chrabąszcze, grudki
 // ziemi i Turkuć Olbrzym; w Lochach pod starym zamkiem (`scene.place === "lochy"`) — z render/art/dungeon.js: posadzka
 // i mury z pochodniami, gruz, beczki, kufry, zbroje, dawne monety, stonki (strzałka przed szarżą), przędziorki
-// (pajęczynki), mączliki, wciornastki, krople spadzi i Królowa Mszyc; w Przedsionku — drogowskaz miejsc wypraw.
+// (pajęczynki), mączliki, wciornastki, krople spadzi i Królowa Mszyc; w Neonowie (event, `scene.place === "neonowo"`) —
+// z render/art/neon.js: chodnik i wieżowce, kartony, kable, neony, latające reklamy, ciasteczka, odkurzacze (strzałka
+// przed szarżą), drony, grzanki i Prezes Toster; w Przedsionku — drogowskaz miejsc wypraw.
 import { PLACES } from "../data/mine.js";
 import { COMBAT } from "../sim/combat.js";
 import * as forest from "./art/forest.js";
 import * as grotto from "./art/grotto.js";
 import * as dungeon from "./art/dungeon.js";
+import * as neon from "./art/neon.js";
 import * as art from "./art/mine.js";
+import { drawPigeon } from "./creatures.js";
 
 // Szkodniki rysowane jako „pełzające” (render/art/forest.js `drawPest`); ćma bukszpanowa — jak ćmy.
 const PESTS = new Set(["mszyca", "slimak", "gasienica"]);
 const GROTTO_PESTS = new Set(grotto.GROTTO_PESTS);
 const DUNGEON_PESTS = new Set(dungeon.DUNGEON_PESTS);
-// Kolory deseczek drogowskazu (kopalnia, las, grota, lochy).
-const SIGN_COLORS = Object.freeze({ kopalnia: "#c9c3d3", las: "#8ed16a", grota: "#8fc3ff", lochy: "#e8a0a0" });
-import { drawPigeon } from "./creatures.js";
+const NEON_FOES = new Set(neon.NEON_FOES);
+// Kolory deseczek drogowskazu (kopalnia, las, grota, lochy, Neonowo).
+const SIGN_COLORS = Object.freeze({
+  kopalnia: "#c9c3d3",
+  las: "#8ed16a",
+  grota: "#8fc3ff",
+  lochy: "#e8a0a0",
+  neonowo: "#ff9ad2",
+});
+
+// Rysunki miejsc wypraw: tło poziomu (i strefa, gdy jej nie podano), przeszkody, rzeczy do zebrania, boss i to, czym
+// rzuca. Nieznane miejsce rysuje się jak kopalnia.
+const PLACE_ART = Object.freeze({
+  kopalnia: {
+    paint: art.paintCave,
+    zone: "kamienna",
+    rock: art.drawRock,
+    pickup: art.drawMushroomPickup,
+    boss: art.drawBossMoth,
+    shot: art.drawDustCloud,
+  },
+  las: {
+    paint: forest.paintForest,
+    zone: "paprocie",
+    rock: forest.drawObstacle,
+    pickup: forest.drawForestPickup,
+    boss: forest.drawQueen,
+    shot: forest.drawLeafShot,
+  },
+  grota: {
+    paint: grotto.paintGrotto,
+    zone: "polki",
+    rock: grotto.drawGrottoRock,
+    pickup: grotto.drawGrottoPickup,
+    boss: grotto.drawGiantMoleCricket,
+    shot: grotto.drawClodShot,
+  },
+  lochy: {
+    paint: dungeon.paintDungeon,
+    zone: "piwnice",
+    rock: dungeon.drawDungeonRock,
+    pickup: dungeon.drawDungeonPickup,
+    boss: dungeon.drawAphidQueen,
+    shot: dungeon.drawHoneyShot,
+  },
+  neonowo: {
+    paint: neon.paintNeon,
+    zone: "aleja",
+    rock: neon.drawNeonRock,
+    pickup: art.drawMushroomPickup,
+    boss: neon.drawToaster,
+    shot: neon.drawToastShot,
+  },
+});
+const placeArt = (scene) => PLACE_ART[scene.place] || PLACE_ART.kopalnia;
 
 /** Tło sceny kopalni (bez stworzeń) — do płótna z pamięci w jednostkach kafelka. */
 export function paintMineScene(context, scene) {
-  const woods = scene.place === "las";
-  const cave = scene.place === "grota";
-  const castle = scene.place === "lochy";
-  if (woods) forest.paintForest(context, scene, scene.zone?.id || "paprocie");
-  else if (cave) grotto.paintGrotto(context, scene, scene.zone?.id || "polki");
-  else if (castle) dungeon.paintDungeon(context, scene, scene.zone?.id || "piwnice");
-  else art.paintCave(context, scene, scene.zone?.id || "kamienna");
+  const look = placeArt(scene);
+  look.paint(context, scene, scene.zone?.id || look.zone);
   for (const web of scene.webs || []) art.drawWeb(context, web.x + 0.5, web.y + 0.5);
   for (const crack of scene.event?.cracks || []) art.drawCrack(context, crack.x + 0.5, crack.y + 0.5);
   art.drawLadderUp(context, scene.start.x + 0.5, scene.start.y + 0.45);
@@ -45,7 +96,10 @@ export function paintMineScene(context, scene) {
         context,
         scene.sign.x + 0.5,
         scene.sign.y + 0.45,
-        Object.keys(PLACES).map((id) => ({ color: SIGN_COLORS[id], open: (scene.open || []).includes(id) })),
+        // Miejsce eventu ma swoją deseczkę tylko wtedy, gdy jest otwarte.
+        Object.keys(PLACES)
+          .map((id) => ({ color: SIGN_COLORS[id], open: (scene.open || []).includes(id), event: PLACES[id].event }))
+          .filter((place) => place.open || !place.event),
       );
     return;
   }
@@ -53,31 +107,14 @@ export function paintMineScene(context, scene) {
   const things = [];
   scene.rocks.forEach((rock) => {
     if (!rock.done)
-      things.push([
-        rock.y,
-        () =>
-          woods
-            ? forest.drawObstacle(context, rock.x + 0.5, rock.y + 0.5, rock.kind, { zone: scene.zone.id })
-            : cave
-              ? grotto.drawGrottoRock(context, rock.x + 0.5, rock.y + 0.5, rock.kind, { zone: scene.zone.id })
-              : castle
-                ? dungeon.drawDungeonRock(context, rock.x + 0.5, rock.y + 0.5, rock.kind, { zone: scene.zone.id })
-                : art.drawRock(context, rock.x + 0.5, rock.y + 0.5, rock.kind, { zone: scene.zone.id }),
-      ]);
+      things.push([rock.y, () => look.rock(context, rock.x + 0.5, rock.y + 0.5, rock.kind, { zone: scene.zone.id })]);
   });
   scene.chests.forEach((chest) =>
     things.push([chest.y, () => art.drawChest(context, chest.x + 0.5, chest.y + 0.5, { open: chest.done })]),
   );
   scene.pickups.forEach((item) => {
     if (item.done) return;
-    const draw = woods
-      ? forest.drawForestPickup
-      : cave
-        ? grotto.drawGrottoPickup
-        : castle
-          ? dungeon.drawDungeonPickup
-          : art.drawMushroomPickup;
-    things.push([item.y, () => draw(context, item.x + 0.5, item.y + 0.5, item.key)]);
+    things.push([item.y, () => look.pickup(context, item.x + 0.5, item.y + 0.5, item.key)]);
   });
   const event = scene.event;
   if (event?.spot) {
@@ -119,27 +156,14 @@ export function drawMineActors(
     art.drawCampfire(context, scene.fire.x + 0.5, scene.fire.y + 0.5, { time: reducedMotion ? 0 : time });
     return;
   }
-  const woods = scene.place === "las";
-  const cave = scene.place === "grota";
-  const castle = scene.place === "lochy";
-  // Boss miejsca: Ćma Księżycowa, Królowa Bielinków, Turkuć Olbrzym, Królowa Mszyc.
-  const drawBoss = woods
-    ? forest.drawQueen
-    : cave
-      ? grotto.drawGiantMoleCricket
-      : castle
-        ? dungeon.drawAphidQueen
-        : art.drawBossMoth;
+  // Boss miejsca: Ćma Księżycowa, Królowa Bielinków, Turkuć Olbrzym, Królowa Mszyc, Prezes Toster — i to, czym rzuca.
+  const look = placeArt(scene);
+  const drawBoss = look.boss;
   // Kamienie (w lesie — przeszkody), w które Sówka już uderzyła — z pęknięciami (na wierzchu tła z pamięci).
   for (const [index, crack] of hits) {
     const rock = scene.rocks[index];
     if (!rock || rock.done) continue;
-    if (woods) forest.drawObstacle(context, rock.x + 0.5, rock.y + 0.5, rock.kind, { zone: scene.zone.id, crack });
-    else if (cave)
-      grotto.drawGrottoRock(context, rock.x + 0.5, rock.y + 0.5, rock.kind, { zone: scene.zone.id, crack });
-    else if (castle)
-      dungeon.drawDungeonRock(context, rock.x + 0.5, rock.y + 0.5, rock.kind, { zone: scene.zone.id, crack });
-    else art.drawRock(context, rock.x + 0.5, rock.y + 0.5, rock.kind, { zone: scene.zone.id, crack });
+    look.rock(context, rock.x + 0.5, rock.y + 0.5, rock.kind, { zone: scene.zone.id, crack });
   }
   const event = scene.event;
   if (event?.kind === "kupiec" && event.spot)
@@ -212,8 +236,8 @@ export function drawMineActors(
           under: Boolean(foe.under) && !foe.gone,
           rush: Math.min(1, (foe.rushT || 0) / 2),
         });
-      else if (DUNGEON_PESTS.has(foe.kind)) {
-        // Stonka celuje: świecąca strzałka pokazuje, którędy zaraz pobiegnie (jak przed szarżą bossa).
+      else if (DUNGEON_PESTS.has(foe.kind) || NEON_FOES.has(foe.kind)) {
+        // Stonka albo odkurzacz celuje: świecąca strzałka pokazuje, którędy zaraz pobiegnie (jak przed szarżą bossa).
         const aim = foe.state === "aim" && !foe.gone;
         if (aim) {
           const reach = COMBAT.dashSpeed * COMBAT.dashTime;
@@ -226,7 +250,8 @@ export function drawMineActors(
             reducedMotion ? 1 : 0.6 + 0.4 * Math.sin(time * 12),
           );
         }
-        dungeon.drawDungeonPest(context, foe.x, foe.y + 0.35, foe.kind, {
+        const draw = NEON_FOES.has(foe.kind) ? neon.drawNeonFoe : dungeon.drawDungeonPest;
+        draw(context, foe.x, foe.y + 0.35, foe.kind, {
           ...options,
           aim,
           dash: foe.state === "dash" && !foe.gone,
@@ -236,14 +261,7 @@ export function drawMineActors(
       if (foe.sleepT > 0 && !foe.gone)
         art.drawSleepMark(context, foe.x + 0.25, foe.y - (foe.kind === "boss" ? 1.4 : 0.45), reducedMotion ? 0 : time);
     }
-    const shot = woods
-      ? forest.drawLeafShot
-      : cave
-        ? grotto.drawClodShot
-        : castle
-          ? dungeon.drawHoneyShot
-          : art.drawDustCloud;
-    for (const cloud of fight.dust) shot(context, cloud.x, cloud.y, { time, reducedMotion });
+    for (const cloud of fight.dust) look.shot(context, cloud.x, cloud.y, { time, reducedMotion });
     // Pociski z dystansu: gwiazdka z różdżki, gwiezdny pył, konfetti, kropla, kapeć (`look`).
     for (const star of fight.stars)
       art.drawStarShot(context, star.x, star.y, star.dx, star.dy, {
@@ -264,6 +282,7 @@ export function drawMineActors(
         });
       else if (DUNGEON_PESTS.has(foe.kind))
         dungeon.drawDungeonPest(context, foe.x + 0.5, foe.y + 0.85, foe.kind, options);
+      else if (NEON_FOES.has(foe.kind)) neon.drawNeonFoe(context, foe.x + 0.5, foe.y + 0.85, foe.kind, options);
       else art.drawMoth(context, foe.x + 0.5, foe.y + 0.85, foe.kind, options);
     });
   }
@@ -290,13 +309,17 @@ export function drawMineEffects(context, fight, owl, { time = 0, reducedMotion =
   if (fight.rain > 0) art.drawRainCloud(context, owl.x, owl.y - 0.2, Math.min(1, fight.rain / 0.3), clock);
 }
 
-/** Ciemność poza „sowimi oczami” — półmrok dalej niż `light` kafelków od Sówki (rozdz. 3.3). */
+/**
+ * Ciemność poza „sowimi oczami” — półmrok dalej niż `light` kafelków od Sówki (rozdz. 3.3). W Neonowie świecą neony,
+ * więc półmrok jest lekki, dopóki nie ma „Awarii prądu”.
+ */
 export function drawMineDarkness(context, scene, owl, rect, light = 3) {
   if (scene.kind === "przedsionek") return;
   const radius = scene.dark ? Math.max(1.5, light - 1.5) : light;
   const gradient = context.createRadialGradient(owl.x, owl.y, radius * 0.6, owl.x, owl.y, radius * 2.2);
   gradient.addColorStop(0, "rgba(20, 14, 28, 0)");
-  gradient.addColorStop(1, scene.dark ? "rgba(20, 14, 28, 0.82)" : "rgba(20, 14, 28, 0.6)");
+  const far = scene.dark ? 0.82 : scene.place === "neonowo" ? 0.28 : 0.6;
+  gradient.addColorStop(1, `rgba(20, 14, 28, ${far})`);
   context.fillStyle = gradient;
   context.fillRect(rect.x - 1, rect.y - 1, rect.w + 2, rect.h + 2);
 }

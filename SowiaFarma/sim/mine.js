@@ -37,6 +37,7 @@ import {
   DUNGEON_CHEST,
   DUNGEON_COIN,
   MOTH_IDS,
+  NEON_CREW,
   PLACES,
   PLACE_BOSS,
   PLACE_FOES,
@@ -54,6 +55,7 @@ import {
   USES_MAX,
   canUse,
   classKey,
+  foePlace,
   rockHits,
   zoneOf,
 } from "../data/mine.js";
@@ -95,6 +97,8 @@ export function defaultMine() {
     bosses: 0,
     goatsSaved: 0,
     mothsShooed: 0,
+    // Przegonieni mieszkańcy miejsca eventu (Neonowo): { reklama: 4, …, boss: 1 } — do zadań eventu.
+    shooed: {},
     earned: 0,
     lastRunDay: 0,
     pick: 0,
@@ -226,6 +230,7 @@ export function normalizeMine(raw) {
     bosses: count(raw.bosses),
     goatsSaved: count(raw.goatsSaved),
     mothsShooed: count(raw.mothsShooed),
+    shooed: normalizeCounts(raw.shooed),
     earned: count(raw.earned),
     lastRunDay: count(raw.lastRunDay),
     pick: Math.min(4, count(raw.pick)),
@@ -417,9 +422,32 @@ export function placeBest(mine, id) {
   return id === "kopalnia" ? mine.best : mine.places?.[id]?.best || 0;
 }
 
-/** Czy miejsce `id` jest otwarte: w grze i rekord kopalni co najmniej `open`. */
+// Miejsce eventu (`PLACES[id].event`, np. Neonowo) otwarte teraz — nie ma go w zapisie; ustawia je main.js.
+let eventPlace = null;
+
+/** Otwiera miejsce działającego eventu (`id` z `PLACES` z polem `event`) albo je zamyka (null). */
+export function setEventPlace(id = null) {
+  eventPlace = PLACES[id]?.event ? id : null;
+}
+
+/** Czy miejsce `id` jest otwarte: w grze i rekord kopalni co najmniej `open`; miejsce eventu — póki trwa event. */
 export function placeOpen(mine, id) {
+  if (PLACES[id]?.event) return eventPlace === id;
   return playable(id) && mine.best >= PLACES[id].open;
+}
+
+/**
+ * Dokąd Sówka może dziś iść: miejsca kopalni (gdy kopalnia jest otwarta) i miejsce eventu — do niego zjeżdża windą
+ * także wcześniej. Pierwsze na liście to miejsce, które zostaje, gdy wybrane jest zamknięte.
+ */
+export const openPlaces = (state) =>
+  Object.keys(PLACES).filter((id) => (PLACES[id].event || mineOpen(state)) && placeOpen(mineOf(state), id));
+
+/** Miejsce następnej wyprawy: wybrane, a gdy jest zamknięte (np. event się skończył) — pierwsze otwarte. */
+export function nextPlace(state) {
+  const open = openPlaces(state);
+  const { place } = mineOf(state);
+  return open.includes(place) ? place : open[0] || "kopalnia";
 }
 
 /** Wybór miejsca dzisiejszej wyprawy (w Przedsionku, przed zejściem). → { ok } albo { ok: false, reason }. */
@@ -427,7 +455,7 @@ export function choosePlace(state, id) {
   const mine = mineOf(state);
   if (!PLACES[id]) return { ok: false, reason: "nic-tu-nie-ma" };
   if (mine.run) return { ok: false, reason: "w-wyprawie" };
-  if (!placeOpen(mine, id)) return { ok: false, reason: "miejsce-zamkniete" };
+  if (!openPlaces(state).includes(id)) return { ok: false, reason: "miejsce-zamkniete" };
   mine.place = id;
   return { ok: true };
 }
@@ -575,10 +603,13 @@ export function heroStats(mine, cls, loadout = mine.loadouts[cls], sparks = [], 
 
 // ---------- Wyprawa ----------
 
-/** Czy można dziś zejść do kopalni: otwarta, bez wyprawy w toku, jedna wyprawa na dzień gry (decyzja z 2026-12-02). */
+/**
+ * Czy można dziś zejść: kopalnia otwarta (albo trwa event z własnym miejscem), bez wyprawy w toku, jedna wyprawa na dzień
+ * gry (decyzja z 2026-12-02).
+ */
 export function canStartRun(state) {
   const mine = mineOf(state);
-  if (!mineOpen(state)) return { ok: false, reason: "kopalnia-zamknieta" };
+  if (!openPlaces(state).length) return { ok: false, reason: "kopalnia-zamknieta" };
   if (mine.run) return { ok: false, reason: "w-wyprawie" };
   if (mine.lastRunDay >= state.day) return { ok: false, reason: "juz-dzis" };
   return { ok: true };
@@ -592,14 +623,15 @@ export const levelKey = (state, run, level = run.level) =>
  * „Schodzę!” — początek wyprawy klasą `cls` z jej zestawem: broń za Wypluffki na wyprawy zużywa jedną wyprawę,
  * zapisuje się dzień (jedna wyprawa dziennie) i Sówka zjeżdża na poziom 1. → { ok, run, level } albo { ok: false }.
  */
-export function startRun(state, cls = mineOf(state).cls, place = mineOf(state).place || "kopalnia") {
+export function startRun(state, cls = mineOf(state).cls, place = nextPlace(state)) {
   const check = canStartRun(state);
   if (!check.ok) return check;
   if (!CLASS_IDS.includes(cls)) return { ok: false, reason: "nie-klasa" };
   const mine = mineOf(state);
-  if (!placeOpen(mine, place)) return { ok: false, reason: "miejsce-zamkniete" };
+  if (!openPlaces(state).includes(place)) return { ok: false, reason: "miejsce-zamkniete" };
   if (!classReady(mine, cls)) return { ok: false, reason: "klasa-w-butiku" };
-  mine.unlocked = true;
+  // Zjazd windą do miejsca eventu nie otwiera kopalni — na nią Sówka dalej czeka na list Wujka.
+  if (!PLACES[place].event) mine.unlocked = true;
   mine.cls = cls;
   mine.place = place;
   const loadout = normalizeLoadout(cls, mine.loadouts[cls]);
@@ -728,8 +760,10 @@ export function grantMineItem(state, id, amount) {
  */
 export function rollEvent(run, level, key) {
   const rng = createRng(`${key}:wydarzenie`);
+  // Neonowo: na poziomie przed Prezesem Tosterem zawsze stoi fontanna (pełne serduszka i Iskierka przed walką).
+  if (PLACE_BOSS[run.place]?.always && (level + 1) % BOSS.every === 0) return { kind: "zrodelko", done: false };
   if (level > 0 && level % BOSS.every === 0) {
-    if (run.boss.misses >= BOSS.pity || rng.chance(BOSS.chance)) {
+    if (PLACE_BOSS[run.place]?.always || run.boss.misses >= BOSS.pity || rng.chance(BOSS.chance)) {
       run.boss.misses = 0;
       return { kind: "boss", done: false };
     }
@@ -904,10 +938,11 @@ export function generateLevel(key, levelNo, event = null, { chest = 1, place: wh
   const forest = where === "las";
   const grotto = where === "grota";
   const dungeon = where === "lochy";
+  const neon = where === "neonowo";
   const zone = zoneOf(levelNo, where);
-  // Przeszkoda w lesie (krzak) i w lochach (gruz) zamiast zwykłego kamienia (drabina pod krzakiem / gruzem, zarośnięta
-  // ścieżka, tajne przejście).
-  const plainRock = forest ? "krzak" : dungeon ? "gruz" : "kamien";
+  // Przeszkoda w lesie (krzak), w lochach (gruz) i w Neonowie (karton) zamiast zwykłego kamienia (drabina pod krzakiem /
+  // gruzem / kartonem, zarośnięta ścieżka, tajne przejście).
+  const plainRock = forest ? "krzak" : dungeon ? "gruz" : neon ? "karton" : "kamien";
   const kind = event?.kind || null;
   let { w, h } = LEVEL_SIZE;
   if (kind !== "boss" && levelNo >= BIG_LEVEL.from && rng.chance(BIG_LEVEL.chance)) ({ w, h } = BIG_LEVEL);
@@ -1011,14 +1046,16 @@ export function generateLevel(key, levelNo, event = null, { chest = 1, place: wh
   if (!["kozka", "komnata", "boss"].includes(kind)) {
     // Najwyżej 12 stworzeń razem z pająkami strefy Grzybowej i złotą ćmą (siostry mszyc dochodzą w walce).
     const reserve = (zone.id === "grzybowa" ? 2 : 0) + (kind === "zlota-cma" ? 1 : 0);
-    const moths = Math.min(MAX_FOES - 2 - reserve, 3 + Math.floor(levelNo / 4));
+    // Neonowo: na każdym poziomie cały stały skład (`NEON_CREW`), głębiej — dalsi losowo.
+    const crew = neon ? [...NEON_CREW] : [];
+    const moths = Math.min(MAX_FOES - 2 - reserve, (crew.length || 3) + Math.floor(levelNo / 4));
     const kinds = Object.fromEntries(
       (where === "kopalnia" ? MOTH_IDS : PLACE_FOES[where] || MOTH_IDS)
         .filter((id) => FOES[id].from <= levelNo)
         .map((id) => [id, FOES[id].weight]),
     );
     while (level.foes.length < moths) {
-      const foe = pickWeighted(rng, kinds);
+      const foe = crew.shift() || pickWeighted(rng, kinds);
       const cell = place(reachFree(4).length ? reachFree(4) : free());
       if (!cell) break;
       level.foes.push({ kind: foe, ...cell });
@@ -1177,6 +1214,7 @@ function castleGoods(zone) {
 /** Najlepsza ruda strefy (do prezentów kózki i skrzyni bossa); w lesie — piórka. */
 function bestOre(zone) {
   if (zone.place === "las") return "las:piorko";
+  if (zone.place === "neonowo") return "ruda:srebro";
   const order = ["teczowa", "zloto", "srebro", "miedz"];
   const id = order.find((rock) => zoneRocks(zone)[rock]) || "miedz";
   return ROCKS[id].drop;
@@ -1191,11 +1229,13 @@ function zoneOre(rng, zone) {
   return ROCKS[pickWeighted(rng, ores) || "miedz"].drop;
 }
 
-/** Kryształ strefy; w lesie — grzyb leśny, w lochach — zamkowy skarb (kryształów tam nie ma). */
+/** Kryształ strefy; w lesie — grzyb leśny, w lochach — zamkowy skarb (kryształów tam nie ma), w Neonowie — szkło neonów. */
 function zoneCrystal(rng, zone) {
   if (zone.place === "las") return rng.pick(FOREST_MUSHROOMS);
   if (zone.place === "lochy") return ROCKS[pickWeighted(rng, castleGoods(zone)) || "beczka"].drop;
-  const crystals = Object.fromEntries(Object.entries(zoneRocks(zone)).filter(([id]) => id.startsWith("krysztal")));
+  const crystals = Object.fromEntries(
+    Object.entries(zoneRocks(zone)).filter(([id]) => ROCKS[id].drop?.startsWith("krysztal:")),
+  );
   return ROCKS[pickWeighted(rng, Object.keys(crystals).length ? crystals : { "krysztal-rozowy": 1 })].drop;
 }
 
@@ -1300,6 +1340,17 @@ export function breakRock(state, index) {
   return { ok: true, drops, ladder: rock.ladder ? true : after.ladder.open && !level.ladder.open };
 }
 
+/**
+ * Licznik dla eventu: ilu mieszkańców miejsca eventu Sówka przegoniła (`mine.shooed.<rodzaj>`, boss — `mine.shooed.boss`).
+ * Main.js woła to też dla ciasteczek przyprowadzonych w walce, których nie ma w układzie poziomu.
+ */
+export function countEventFoe(state, kind) {
+  const place = kind === "boss" ? mineOf(state).run?.place : foePlace(kind);
+  if (!PLACES[place]?.event) return;
+  const shooed = (mineOf(state).shooed ||= {});
+  shooed[kind] = count(shooed[kind]) + 1;
+}
+
 // Przepędzona ćma czasem zostawia rudę strefy.
 const MOTH_ORE = 0.1;
 
@@ -1314,6 +1365,7 @@ export function shooFoe(state, index) {
   const foe = level.foes[index];
   if (!foe || foe.done) return { ok: false, reason: "nic-tu-nie-ma" };
   run.cleared.foes.push(index);
+  countEventFoe(state, foe.kind);
   const rng = createRng(`${level.key}:cma:${index}`);
   const drops = [];
   if (foe.kind === "zlota-cma") drops.push(["pylek:zloty", rng.int(1, 2)], ["dziupaki", 25 * (level.zone.index + 1)]);
@@ -1395,6 +1447,7 @@ export function defeatBoss(state) {
   }
   const variant = bossVariant(state);
   run.bosses += 1;
+  countEventFoe(state, "boss");
   grant(state, run, drops);
   offerSparks(state);
   // Ozdoba z wypraw (F13): kolejne zwycięstwa — Latarenki-ćmy, Księżycowy dywan, Posąg sowy.

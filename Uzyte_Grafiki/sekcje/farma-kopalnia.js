@@ -1,7 +1,7 @@
-// Atlas grafik — dział 15: Sowia Farma — wyprawy (Stara kopalnia, Ciemny Las, Górska Grota, Lochy). Przedsionek
+// Atlas grafik — dział 15: Sowia Farma — wyprawy (Stara kopalnia, Ciemny Las, Górska Grota, Lochy, Neonowo). Przedsionek
 // i poziomy stref (generator poziomów sim/mine.js + prawdziwy renderer świata), a pojedyncze kamienie, przeszkody,
 // rzeczy, znaleziska, przeciwnicy, bossowie i efekty walki — wprost funkcjami gry (render/art/mine.js, forest.js,
-// grotto.js, dungeon.js) na podłodze swojej strefy.
+// grotto.js, dungeon.js, neon.js) na podłodze swojej strefy.
 import {
   BOSS,
   DUNGEON_ZONES,
@@ -10,6 +10,7 @@ import {
   FOREST_ZONES,
   GROTTO_ZONES,
   MUSHROOMS,
+  NEON_ZONES,
   PLACES,
   PLACE_BOSS,
   PUZZLE_SYMBOLS,
@@ -22,6 +23,7 @@ import * as art from "../../SowiaFarma/render/art/mine.js";
 import * as forest from "../../SowiaFarma/render/art/forest.js";
 import * as grotto from "../../SowiaFarma/render/art/grotto.js";
 import * as dungeon from "../../SowiaFarma/render/art/dungeon.js";
+import * as neon from "../../SowiaFarma/render/art/neon.js";
 import { generateLevel } from "../../SowiaFarma/sim/mine.js";
 import { LOBBY, lobbyScene } from "../../SowiaFarma/world/mine-scene.js";
 import { item } from "../kit.js";
@@ -37,8 +39,11 @@ const FLOORS = {
   las: forest.paintForestFloor,
   grota: grotto.paintGrottoFloor,
   lochy: dungeon.paintDungeonFloor,
+  neonowo: neon.paintNeonFloor,
 };
-const FIRST_ZONE = { kopalnia: "kamienna", las: "paprocie", grota: "polki", lochy: "piwnice" };
+const FIRST_ZONE = { kopalnia: "kamienna", las: "paprocie", grota: "polki", lochy: "piwnice", neonowo: "aleja" };
+// Neonowo istnieje tylko w czasie eventu „Bunt Tostera 3000”.
+const W_EVENCIE = " Tylko w czasie eventu „Bunt Tostera 3000”.";
 
 /**
  * Rzecz na podłodze strefy: kafelki podłogi `place` / `zone` wypełniają okienko, `draw(context, cx, cy)` rysuje
@@ -59,7 +64,13 @@ const thing = (key, name, what, when, place, draw, { zone = FIRST_ZONE[place], u
 
 // ---------- Poziomy ----------
 
-const PLACE_ZONES = { kopalnia: ZONES, las: FOREST_ZONES, grota: GROTTO_ZONES, lochy: DUNGEON_ZONES };
+const PLACE_ZONES = {
+  kopalnia: ZONES,
+  las: FOREST_ZONES,
+  grota: GROTTO_ZONES,
+  lochy: DUNGEON_ZONES,
+  neonowo: NEON_ZONES,
+};
 
 /** Scena poziomu z generatora gry (jak world/mine-scene.js → levelScene) i Sówka na starcie. */
 function levelOf(place, levelNo) {
@@ -87,7 +98,7 @@ const levelItem = (place, zone, index) => {
     `farma:wyprawa:${place}:${zone.id}`,
     `${PLACES[place].name}: ${zone.name}`,
     `Poziom strefy „${zone.name}”: ściany i podłoga strefy, kamienie, przeciwnicy i drabina w dół (Sówka na starcie, u dołu).`,
-    `Na wyprawie do miejsca „${PLACES[place].name}”, poziomy ${index * ZONE_LEVELS || 1}–${index * ZONE_LEVELS + ZONE_LEVELS - 1} (i dalej po kolei w kolejnych okrążeniach).`,
+    `Na wyprawie do miejsca „${PLACES[place].name}”, poziomy ${index * ZONE_LEVELS || 1}–${index * ZONE_LEVELS + ZONE_LEVELS - 1} (i dalej po kolei w kolejnych okrążeniach).${place === "neonowo" ? W_EVENCIE : ""}`,
     FARMA,
     (context, w, h) => {
       const scene = levelOf(place, levelNo);
@@ -115,8 +126,18 @@ const ROCK_DRAW = {
   las: forest.drawObstacle,
   grota: grotto.drawGrottoRock,
   lochy: dungeon.drawDungeonRock,
+  neonowo: neon.drawNeonRock,
 };
 const ROCK_WORD = { kopalnia: "Kamień", las: "Przeszkoda", grota: "Skała", lochy: "Przeszkoda" };
+// Rzeczy z ulic Neonowa do rozbicia kilofem.
+const NEON_TEXT = {
+  karton: "Tekturowe pudło z taśmą i dwiema strzałkami.",
+  kable: "Kłębek kolorowych kabli z wtyczką, która ma oczy.",
+  serwer: "Szafka z ekranem i trzema rzędami kolorowych lampek.",
+  "neon-rozowy": "Świecące różowe serce na stojaku.",
+  "neon-blekitny": "Świecąca błękitna gwiazda na stojaku.",
+  antena: "Żółty telewizor z uśmiechniętym ekranem i dwiema gwiazdkami na antenach.",
+};
 
 // Karty kamieni i przeszkód miejsca (rysowane w pierwszej strefie, w której się trafiają).
 const rockItems = (place) =>
@@ -125,11 +146,13 @@ const rockItems = (place) =>
     return thing(
       `farma:wyprawa:kamien:${place}:${kind}`,
       `${ROCKS[kind]?.name || kind}${place === "kopalnia" ? "" : ` (${PLACES[place].name})`}`,
-      `${ROCK_WORD[place]} do rozbicia kilofem: ${(ROCKS[kind]?.name || kind).toLowerCase()}.`,
+      place === "neonowo"
+        ? `${NEON_TEXT[kind]} Można to rozbić kilofem.`
+        : `${ROCK_WORD[place]} do rozbicia kilofem: ${(ROCKS[kind]?.name || kind).toLowerCase()}.`,
       `Na poziomach: ${PLACE_ZONES[place]
         .filter((entry) => entry.rocks?.[kind])
         .map((entry) => entry.name)
-        .join(", ")}.`,
+        .join(", ")}.${place === "neonowo" ? W_EVENCIE : ""}`,
       place,
       (context, cx, cy) => ROCK_DRAW[place](context, cx, cy, kind, { zone }),
       { zone },
@@ -157,6 +180,10 @@ const FOE_TEXT = {
   przedziorek: "Przędziorek — maleńki pajączek, który snuje lepką sieć.",
   maczlik: "Mączlik — biała muszka.",
   wciornastek: "Wciornastek — wąski owad z frędzlowymi skrzydełkami.",
+  reklama: "Latający różowy ekranik ze znakiem „%”, śmigiełkiem i głośnikiem.",
+  ciasteczko: "Okrągłe ciastko z kawałkami czekolady. Trzyma tabliczkę z ptaszkiem i patrzy prosząco.",
+  odkurzacz: "Okrągły odkurzacz ze zmarszczonymi brewkami, który ciągnie za sobą różową skarpetkę.",
+  dron: "Miętowy dron z dwoma śmigłami i paczką z czerwoną wstążką.",
 };
 
 // Przeciwnik rysunkiem gry (jak render/mine.js): pająk, pełzające szkodniki lasu, grota, lochy, reszta — ćmy.
@@ -165,6 +192,7 @@ function drawFoe(context, kind, x, y) {
   if (kind === "pajak") art.drawSpider(context, x, y, options);
   else if (["mszyca", "slimak", "gasienica"].includes(kind)) forest.drawPest(context, x, y, kind, options);
   else if (grotto.GROTTO_PESTS.includes(kind)) grotto.drawGrottoPest(context, x, y, kind, options);
+  else if (neon.NEON_FOES.includes(kind)) neon.drawNeonFoe(context, x, y, kind, options);
   else if (dungeon.DUNGEON_PESTS.includes(kind)) dungeon.drawDungeonPest(context, x, y, kind, options);
   else art.drawMoth(context, x, y, kind, options);
 }
@@ -177,6 +205,7 @@ const BOSS_DRAW = {
   las: forest.drawQueen,
   grota: grotto.drawGiantMoleCricket,
   lochy: dungeon.drawAphidQueen,
+  neonowo: neon.drawToaster,
 };
 const BOSS_TEXT = {
   kopalnia: [
@@ -202,6 +231,12 @@ const BOSS_TEXT = {
     "Wielka różowa mszyca w koronie.",
     "Wielka fioletowa mszyca w koronie.",
     "Wielka złota mszyca w koronie.",
+  ],
+  neonowo: [
+    "Wielki srebrny toster na kółkach, z oczami, czerwonym krawatem i dwiema grzankami. Obok wisi wtyczka.",
+    "Ten sam toster w różowej obudowie, z niebieskim krawatem.",
+    "Ten sam toster w miętowej obudowie, z pomarańczowym krawatem.",
+    "Ten sam toster w złotej obudowie, z fioletowym krawatem.",
   ],
 };
 
@@ -265,9 +300,17 @@ const EFFECTS = [
     (c, x, y) => grotto.drawMound(c, x, y + 0.3, { reducedMotion: true }),
   ],
   [
+    "grzanka",
+    "Grzanka",
+    "Lecąca grzanka z oczami.",
+    "W Neonowie — wyskakuje z Prezesa Tostera w stronę Sówki.",
+    "neonowo",
+    (c, x, y) => neon.drawToastShot(c, x, y, { reducedMotion: true }),
+  ],
+  [
     "szarza",
     "Ostrzeżenie przed szarżą",
-    "Świecąca strzałka — tędy zaraz pobiegnie boss albo stonka.",
+    "Świecąca strzałka — tędy zaraz pobiegnie boss, stonka albo odkurzacz.",
     "Tuż przed szarżą (uciekaj z drogi!).",
     "kopalnia",
     (c, x, y) => art.drawChargeWarning(c, x - 0.9, y, x + 0.9, y, 1),
@@ -412,7 +455,7 @@ export const SECTION = {
   id: "farma-wyprawy",
   title: "Sowia Farma — wyprawy",
   range: [13000, 13999],
-  note: "Stara kopalnia, Ciemny Las, Górska Grota i Lochy. Ikony łupów w plecaku — dział „Sowia Farma — ikony przedmiotów”; stroje Sówki i rzeczy z ekwipunku — dział „Sowia Farma — stroje i rzeczy wypraw”.",
+  note: "Stara kopalnia, Ciemny Las, Górska Grota, Lochy i Neonowo (tylko w czasie eventu „Bunt Tostera 3000”). Ikony łupów w plecaku — dział „Sowia Farma — ikony przedmiotów”; stroje Sówki i rzeczy z ekwipunku — dział „Sowia Farma — stroje i rzeczy wypraw”.",
   groups: [
     {
       title: "Przedsionek",
@@ -474,7 +517,9 @@ export const SECTION = {
       note:
         place === "kopalnia"
           ? "Podglądy rysuje generator poziomów i renderer gry; w grze poza zasięgiem sowich oczu jest ciemniej."
-          : undefined,
+          : place === "neonowo"
+            ? "Zjeżdża się tu windą z Sowiogrodu, dopóki trwa event „Bunt Tostera 3000”."
+            : undefined,
       items: zones.map((zone, index) => levelItem(place, zone, index)),
     })),
     {
@@ -495,6 +540,7 @@ export const SECTION = {
     { title: "Przeszkody Ciemnego Lasu", items: rockItems("las") },
     { title: "Skały Górskiej Groty", items: rockItems("grota") },
     { title: "Przeszkody Lochów", items: rockItems("lochy") },
+    { title: "Rzeczy z ulic Neonowa", items: rockItems("neonowo") },
     {
       title: "Rzeczy na poziomach",
       items: [
@@ -640,7 +686,7 @@ export const SECTION = {
           `farma:wyprawa:przeciwnik:${kind}`,
           FOES[kind]?.name || kind,
           FOE_TEXT[kind],
-          `Na poziomach: ${PLACES[place].name}${kind === "pajak" ? " (wydarzenie z kózką)" : kind === "zlota-cma" ? " (wydarzenie „Złota ćma”)" : ""}.`,
+          `Na poziomach: ${PLACES[place].name}${kind === "pajak" ? " (wydarzenie z kózką)" : kind === "zlota-cma" ? " (wydarzenie „Złota ćma”)" : ""}.${place === "neonowo" ? W_EVENCIE : ""}`,
           place,
           (c, x, y) => drawFoe(c, kind, x, y + 0.35),
           { unit: 90 },
@@ -656,7 +702,7 @@ export const SECTION = {
             `farma:wyprawa:boss:${place}:${variant}`,
             name,
             BOSS_TEXT[place][variant],
-            `Boss miejsca „${PLACES[place].name}”${variant ? ` — ${variant + 1}. odmiana (po kolejnych zwycięstwach)` : ""}.`,
+            `Boss miejsca „${PLACES[place].name}”${variant ? ` — ${variant + 1}. odmiana (po kolejnych zwycięstwach)` : ""}.${place === "neonowo" ? `${W_EVENCIE} Czeka na poziomie 5 i co ${BOSS.every} poziomów.` : ""}`,
             place,
             (c, x, y) => BOSS_DRAW[place](c, x, y + 1.15, { variant, reducedMotion: true, size: 2.4 }),
             { unit: 64, size: BIG },

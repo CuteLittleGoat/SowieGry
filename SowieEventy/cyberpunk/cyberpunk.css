@@ -1,0 +1,202 @@
+/* Event „Bunt Tostera 3000” — wygląd w Sowiej Dziupli i w oknie windy na Farmie: nocny fiolet, różowe i miętowe neony,
+   a w finale cztery migające przyciski hasła. */
+.se-karta[data-event-karta="cyberpunk"] {
+  background: #e4defb;
+}
+
+/* Migający szyld i ramka okna. */
+.se-neon {
+  animation: se-neon 3.2s steps(1) infinite;
+}
+
+@keyframes se-neon {
+  46%,
+  52% {
+    opacity: 0.45;
+  }
+
+  49%,
+  55% {
+    opacity: 1;
+  }
+}
+
+/* Budzik drży, bo jest czwarta rano. */
+.se-budzik {
+  transform-box: fill-box;
+  transform-origin: 50% 80%;
+  animation: se-budzik 0.24s ease-in-out infinite alternate;
+}
+
+@keyframes se-budzik {
+  from {
+    transform: rotate(-4deg);
+  }
+
+  to {
+    transform: rotate(4deg);
+  }
+}
+
+.sowie-reduced-effects .se-neon,
+.sowie-reduced-effects .se-budzik {
+  animation: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .se-neon,
+  .se-budzik {
+    animation: none;
+  }
+}
+
+.se-cyberpunk.se-arkusz {
+  background: linear-gradient(180deg, #2a2450, #5a4a9c);
+}
+
+.se-cyberpunk .se-scena {
+  background: #2a2450;
+}
+
+.se-cyberpunk .se-kwestia,
+.se-cyberpunk .se-postep,
+.se-cyberpunk .se-wybor,
+.se-cyberpunk .se-nagroda,
+.se-cyberpunk .se-dowod {
+  background: #f6f2ff;
+}
+
+.se-cyberpunk .se-dowod:not(.is-znaleziony) {
+  border-style: solid;
+  background: #e4defb;
+}
+
+.se-cyberpunk .se-dowod-obraz {
+  background: none;
+}
+
+.se-cyberpunk .se-dowod-obraz svg {
+  width: 54px;
+  height: 54px;
+}
+
+.se-cyberpunk .se-przycisk {
+  background: #e4defb;
+}
+
+.se-cyberpunk .se-przycisk.is-glowny {
+  background: #6ff2e4;
+}
+
+.se-cyberpunk .se-przycisk:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+/* --- finał: hasło tostera --- */
+.se-haslo-wstep .se-kwestia {
+  min-height: 0;
+  margin-top: 8px;
+}
+
+.se-haslo {
+  display: grid;
+  gap: 8px;
+  justify-items: center;
+}
+
+.se-haslo-prezes svg {
+  display: block;
+  width: min(200px, 48vw);
+  height: auto;
+  max-height: 24vh;
+}
+
+.se-haslo-ekran {
+  min-width: 11ch;
+  padding: 4px 14px;
+  border: 3px solid var(--ink, #3b2f4a);
+  border-radius: 12px;
+  background: #28213f;
+  color: #6ff2e4;
+  font:
+    700 24px/1.3 ui-monospace,
+    "Cascadia Mono",
+    Menlo,
+    monospace;
+  letter-spacing: 2px;
+  text-align: center;
+}
+
+.se-haslo-zdanie {
+  min-height: 2.6em;
+  margin: 0;
+  color: #ffffff;
+  font-weight: 600;
+  text-align: center;
+}
+
+.se-haslo-znaki {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 76px));
+  gap: 10px;
+}
+
+.se-haslo-znak {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1;
+  min-width: 56px;
+  padding: 6px;
+  border: 3px solid var(--ink, #3b2f4a);
+  border-radius: 18px;
+  opacity: 0.6;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.se-haslo-znak:disabled {
+  cursor: default;
+}
+
+[data-haslo="powtorz"] .se-haslo-znak {
+  opacity: 0.9;
+}
+
+.se-haslo-znak svg {
+  width: 100%;
+  height: 100%;
+}
+
+.se-haslo-znak.is-grzanka {
+  background: #ffe066;
+}
+
+.se-haslo-znak.is-serduszko {
+  background: #ff7cc4;
+}
+
+.se-haslo-znak.is-piorun {
+  background: #7cb8ff;
+}
+
+.se-haslo-znak.is-gwiazdka {
+  background: #6fe8a4;
+}
+
+.se-haslo .se-haslo-znak.is-swieci {
+  opacity: 1;
+  transform: scale(1.1);
+  box-shadow:
+    0 0 0 4px #ffffff,
+    0 0 22px 8px rgb(255 255 255 / 75%);
+}
+
+.se-haslo .se-przyciski {
+  margin: 0;
+}
+
+/* Okno windy na Farmie. */
+.se-cyberpunk .se-zbiory {
+  color: #3b2f4a;
+}

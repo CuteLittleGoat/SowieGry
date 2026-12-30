@@ -268,3 +268,106 @@ export function czarodziejTransform() {
   const recolor = paletteTransform(CZARODZIEJ_PALETTE);
   return (file, text) => (file === "sowa/cialo.svg" ? CZARODZIEJ_BODY_SVG : recolor(file, text));
 }
+
+// ---------- Skórka „Sowa Cyberpunk” (nagroda za Sowi Event „Bunt Tostera 3000”, Analiza 19) ----------
+
+// Fioletowa Sówka z przyszłości: różowo-błękitny irokez, świecąca opaska na oczach i kurtka z neonowymi lampasami. Tak
+// jak przy „Sowie Noir” rysunek tułowia jest tutaj; opaska jest pod oczami (oczy to dalsza warstwa), skrzydła (rękawy
+// kurtki) i stopy — paleta.
+export const CYBERPUNK_PALETTE = Object.freeze({
+  dark: "#3a3566", // skrzydła (rękawy kurtki)
+  body: "#8f7fe0",
+  face: "#e8e0ff",
+  belly: "#fff6fb",
+  beak: "#ffb347",
+});
+export const CYBERPUNK_BODY_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128">
+  <g stroke="#3b2f4a" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M36 46 L20 25 Q38 25 52 35 Z" fill="#6a5bc0"/>
+    <path d="M92 46 L108 25 Q90 25 76 35 Z" fill="#6a5bc0"/>
+    <path d="M46 34 L43 13 L54 20 L58 3 L66 17 L76 5 L77 21 L87 15 L83 34 Z" fill="#ff6fbe"/>
+    <path d="M64 26 C92 26 106 46 106 74 C106 102 88 118 64 118 C40 118 22 102 22 74 C22 46 36 26 64 26 Z" fill="#8f7fe0"/>
+  </g>
+  <path d="M50 28 L56 12 L60 27 Z M66 27 L73 14 L75 28 Z" fill="#6ff2e4"/>
+  <path d="M64 44 C58 38 50 36 44 37 C32 39 26 48 26 58 C26 70 36 78 46 78 C54 78 60 74 64 70 C68 74 74 78 82 78 C92 78 102 70 102 58 C102 48 96 39 84 37 C78 36 70 38 64 44 Z" fill="#e8e0ff"/>
+  <path d="M48 84 H80 L78 118 H50 Z" fill="#fff6fb"/>
+  <path d="M56.6 110 V103 C53 100.6 54.6 95 64 95 C73.4 95 75 100.6 71.4 103 V110 Z" fill="#f0c27b" stroke="#b9793c" stroke-width="2.6" stroke-linejoin="round"/>
+  <circle cx="61" cy="103" r="1.4" fill="#3b2f4a"/><circle cx="67" cy="103" r="1.4" fill="#3b2f4a"/>
+  <g stroke="#3b2f4a" stroke-width="3" stroke-linejoin="round">
+    <path d="M23 78 C30 86 40 89 52 90 C48 98 48 109 53 118 C36 116 23 101 23 78 Z" fill="#3a3566"/>
+    <path d="M105 78 C98 86 88 89 76 90 C80 98 80 109 75 118 C92 116 105 101 105 78 Z" fill="#3a3566"/>
+    <path d="M22 72 C32 84 44 88 58 89 L52 99 C38 97 27 91 20 81 Z" fill="#4c4680"/>
+    <path d="M106 72 C96 84 84 88 70 89 L76 99 C90 97 101 91 108 81 Z" fill="#4c4680"/>
+  </g>
+  <path d="M26 82 C33 89 42 92 52 93.4 M102 82 C95 89 86 92 76 93.4" fill="none" stroke="#ff7cc4" stroke-width="2.4" stroke-linecap="round"/>
+  <path d="M47.6 101 Q46.6 109 49.6 115 M80.4 101 Q81.4 109 78.4 115" fill="none" stroke="#6ff2e4" stroke-width="2.6" stroke-linecap="round"/>
+  <path d="M33 101 C29.6 98.6 30 95.4 32 95.6 Q33 95.8 33.2 96.8 Q33.6 95.8 34.6 95.6 C36.6 95.4 37 98.6 33 101 Z" fill="#ff7cc4"/>
+  <rect x="21" y="39" width="86" height="36" rx="18" fill="#28213f" stroke="#3b2f4a" stroke-width="4"/>
+  <rect x="24.4" y="42.4" width="79.2" height="29.2" rx="14.6" fill="none" stroke="#6ff2e4" stroke-width="2.8"/>
+  <circle cx="21.6" cy="57" r="5" fill="#ff7cc4" stroke="#3b2f4a" stroke-width="3"/><circle cx="106.4" cy="57" r="5" fill="#ff7cc4" stroke="#3b2f4a" stroke-width="3"/>
+  <ellipse cx="36" cy="79.6" rx="5.6" ry="2.8" fill="#ff9fd0"/>
+  <ellipse cx="92" cy="79.6" rx="5.6" ry="2.8" fill="#ff9fd0"/>
+  <path d="M57 70 Q64 67 71 70 Q68 77 64 81 Q60 77 57 70 Z" fill="#ffb347" stroke="#3b2f4a" stroke-width="3" stroke-linejoin="round"/>
+</svg>`;
+
+/** Zmiana wyglądu dla atlasu — skórka „Sowa Cyberpunk”: tułów w kurtce, z irokezem i opaską, reszta części w palecie. */
+export function cyberpunkTransform() {
+  const recolor = paletteTransform(CYBERPUNK_PALETTE);
+  return (file, text) => (file === "sowa/cialo.svg" ? CYBERPUNK_BODY_SVG : recolor(file, text));
+}
+
+// ---------- Skórka „Sowa Postapo” (nagroda za Sowi Event „Ostatnia czysta skarpetka”, Analiza 20) ----------
+
+// Zakurzona Sówka z Pustkowia: rozczochrany czub z plastrem, chusta, ładownica ze zwiniętymi skarpetkami i skórzana
+// kurtka bez jednego rękawa (na drugim ramieniu ochraniacz z opony). Lewe skrzydło to skórzany rękaw, prawe — gołe pióra.
+export const POSTAPO_PALETTE = Object.freeze({
+  dark: "#5a4653", // lewe skrzydło (rękaw kurtki)
+  body: "#c99a68",
+  face: "#f7e4c2",
+  belly: "#fff1d6",
+  beak: "#f59e3b",
+});
+// Prawe skrzydło bez rękawa — w kolorze piór.
+export const POSTAPO_WING = "#a97848";
+const SKARPETKA = (x, y, kolor, pasek) =>
+  `<circle cx="${x}" cy="${y}" r="5.6" fill="${kolor}" stroke="#3b2f4a" stroke-width="2.6"/><path d="M${x - 3.4} ${y - 2} Q${x} ${y - 4.6} ${x + 3.4} ${y - 2} M${x - 2.4} ${y + 1.6} Q${x} ${y - 0.4} ${x + 2.4} ${y + 1.6}" fill="none" stroke="${pasek}" stroke-width="1.8" stroke-linecap="round"/>`;
+export const POSTAPO_BODY_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128">
+  <g stroke="#3b2f4a" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M36 46 L20 25 Q38 25 52 35 Z" fill="#a97848"/>
+    <path d="M92 46 L108 25 Q90 25 76 35 Z" fill="#a97848"/>
+    <path d="M50 32 Q42 24 45 14 Q52 16 55 21 Q55 10 64 6 Q67 13 66 19 Q73 11 82 14 Q80 20 76 23 Q84 24 87 30 Q80 34 76 33 Z" fill="#7a5638"/>
+    <path d="M64 26 C92 26 106 46 106 74 C106 102 88 118 64 118 C40 118 22 102 22 74 C22 46 36 26 64 26 Z" fill="#c99a68"/>
+  </g>
+  <path d="M64 44 C58 38 50 36 44 37 C32 39 26 48 26 58 C26 70 36 78 46 78 C54 78 60 74 64 70 C68 74 74 78 82 78 C92 78 102 70 102 58 C102 48 96 39 84 37 C78 36 70 38 64 44 Z" fill="#f7e4c2"/>
+  <path d="M46 84 H82 L80 118 H50 Z" fill="#fff1d6"/>
+  <g stroke="#3b2f4a" stroke-width="3" stroke-linejoin="round">
+    <path d="M22 72 C28 84 40 90 54 92 C48 99 48 109 53 118 C36 116 21 100 22 72 Z" fill="#5a4653"/>
+    <path d="M105 80 C99 87 88 91 75 92 C80 99 80 109 75 118 C92 116 105 101 105 80 Z" fill="#5a4653"/>
+    <path d="M105 80 L99 82.4 L97.6 90 L92.4 86.6 L88.4 94 L83.6 89.6" fill="none"/>
+  </g>
+  <path d="M29 92 Q35 100 45 104 M96 96 Q90 103 82 105" fill="none" stroke="#8a7080" stroke-width="2.4" stroke-linecap="round" stroke-dasharray="3 4"/>
+  <path d="M36 90 L90 114" stroke="#3b2f4a" stroke-width="11" stroke-linecap="round"/><path d="M36 90 L90 114" stroke="#8a5a3b" stroke-width="5.6" stroke-linecap="round"/>
+  ${SKARPETKA(45, 93, "#ff9fb2", "#ffffff")}${SKARPETKA(57, 99.4, "#8fd3ff", "#ffffff")}${SKARPETKA(69, 104.8, "#ffe066", "#e8604a")}${SKARPETKA(81, 110, "#9be08a", "#ffffff")}
+  <g stroke="#3b2f4a" stroke-width="3" stroke-linejoin="round">
+    <path d="M30 78 C42 86 52 88 64 88 C76 88 88 86 99 78 L98 87 C88 94 76 96.6 64 96.6 C52 96.6 40 94 30 87 Z" fill="#e0574a"/>
+    <path d="M86 88 L99 91 L94 95.6 L100 101 L87 97.4 Z" fill="#e0574a"/>
+  </g>
+  <g fill="#fff1d6"><circle cx="42" cy="86.6" r="1.7"/><circle cx="53" cy="90.6" r="1.7"/><circle cx="64" cy="92.4" r="1.7"/><circle cx="75" cy="90.6" r="1.7"/><circle cx="86" cy="86.4" r="1.7"/></g>
+  <path d="M13 78 C12 63 22 53 35 56 C41 58 42 66 39 72 C31 67 25 71 23 82 C19 84 14 82 13 78 Z" fill="#6d6676" stroke="#3b2f4a" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M16.6 73 l6 2.4 M20 65 l5 4.4 M26.6 60 l3 6 M34.4 59.4 l-.4 6" stroke="#cfc8d6" stroke-width="2.6" stroke-linecap="round"/>
+  <g transform="rotate(-24 84 33)"><rect x="74" y="29" width="20" height="8" rx="4" fill="#ffd9b8" stroke="#3b2f4a" stroke-width="2.4"/><path d="M81 31.6 v3 M84 31.6 v3 M87 31.6 v3" stroke="#d69a6a" stroke-width="1.5" stroke-linecap="round"/></g>
+  <ellipse cx="35" cy="75.6" rx="6" ry="3.2" fill="#ff9fb2"/>
+  <ellipse cx="93" cy="75.6" rx="6" ry="3.2" fill="#ff9fb2"/>
+  <path d="M30 70 l5 -2 M31.6 73 l3.6 -1.4" stroke="#b98a5e" stroke-width="2" stroke-linecap="round"/>
+  <path d="M57 70 Q64 67 71 70 Q68 77 64 81 Q60 77 57 70 Z" fill="#f59e3b" stroke="#3b2f4a" stroke-width="3" stroke-linejoin="round"/>
+</svg>`;
+
+/** Zmiana wyglądu dla atlasu — skórka „Sowa Postapo”: tułów w kurtce, lewe skrzydło w rękawie, prawe bez rękawa. */
+export function postapoTransform() {
+  const recolor = paletteTransform(POSTAPO_PALETTE);
+  const bare = paletteTransform({ ...POSTAPO_PALETTE, dark: POSTAPO_WING });
+  return (file, text) => {
+    if (file === "sowa/cialo.svg") return POSTAPO_BODY_SVG;
+    return (file === "sowa/skrzydlo-prawe.svg" ? bare : recolor)(file, text);
+  };
+}

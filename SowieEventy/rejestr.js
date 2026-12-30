@@ -2,10 +2,11 @@
 // wpis tutaj i nagrody (skórka w katalogu shared/meta/wypluffki.js, gra w shared/sowie-platform.js). Importują ją gry (przez silnik/gra.js), Dziupla
 // i panel admina, dlatego plik eventu to tylko dane: identyfikatory, progi i krótkie teksty. Fabuła i rysunki są osobno.
 import { ALCHEMIK } from "./alchemik/event.js";
+import { CYBERPUNK } from "./cyberpunk/event.js";
 import { CZARODZIEJ } from "./czarodziej/event.js";
 import { NOIR } from "./noir/event.js";
 
-export const EVENTY = Object.freeze([NOIR, ALCHEMIK, CZARODZIEJ]);
+export const EVENTY = Object.freeze([NOIR, ALCHEMIK, CZARODZIEJ, CYBERPUNK]);
 
 /** Event po identyfikatorze (null, gdy ta wersja strony go nie zna). */
 export const eventById = (id) => EVENTY.find((event) => event.id === id) || null;

@@ -94,7 +94,12 @@ test("dane eventu Noir: 7 wskazówek, po jednej w każdej grze, progi i teksty",
   assert.doesNotMatch(NOIR.znajdzka.svg, /<(text|image|style)/);
 });
 
-const PIECZATKI = { noir: "ROZWIĄZANE", alchemik: "ELIKSIR GOTOWY", czarodziej: "LISTY DORĘCZONE" };
+const PIECZATKI = {
+  noir: "ROZWIĄZANE",
+  alchemik: "ELIKSIR GOTOWY",
+  czarodziej: "LISTY DORĘCZONE",
+  cyberpunk: "TOSTER ODŁĄCZONY",
+};
 
 test("sceny: każdy event ma fabułę i rysunki do wszystkich zadań, a śledztwo — podejrzanych z jednym winnym", () => {
   for (const event of EVENTY) {

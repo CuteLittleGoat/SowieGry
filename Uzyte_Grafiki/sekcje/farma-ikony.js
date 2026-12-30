@@ -284,6 +284,7 @@ const PLACE_SVG = [
   ["las", "Ciemny Las", "Zielona choinka."],
   ["grota", "Górska Grota", "Góra ze śnieżnymi czubkami i ciemnym wejściem."],
   ["lochy", "Lochy", "Zamek z dwiema wieżami, bramą i flagą."],
+  ["neonowo", "Neonowo", "Trzy nocne wieżowce z kolorowymi oknami."],
 ];
 const ABILITY_SVG = [
   ["huragan", "Huragan", "Szary wir."],

@@ -10,7 +10,13 @@
 // Pierwsze takie rzeczy: ruchy do trybu bez końca w Sowich Trójkach (wspólny zapas „trojki:ruchy”); ten sam mechanizm
 // jest dla nasion i narzędzi Sowiej Farmy (etap W8).
 import { createRng } from "../engine/rng.js";
-import { ALCHEMIK_PALETTE, CZARODZIEJ_PALETTE, NOIR_PALETTE } from "../world/species.js";
+import {
+  ALCHEMIK_PALETTE,
+  CYBERPUNK_PALETTE,
+  CZARODZIEJ_PALETTE,
+  NOIR_PALETTE,
+  POSTAPO_PALETTE,
+} from "../world/species.js";
 
 export const WYPLUFFKI_VERSION = 1;
 
@@ -124,6 +130,24 @@ export const CATALOG = Object.freeze([
     "legendarny",
     "Szata, okrągłe okulary, szalik w paski i czapka, która czasem mruczy. Nagroda za Listy z Wysokiej Dziupli.",
     { colors: CZARODZIEJ_PALETTE, pattern: "czarodziej", event: "czarodziej" },
+  ),
+  // Nagroda za Sowi Event „Bunt Tostera 3000” (Analiza 19) — jak wyżej, nigdy nie jest w sprzedaży.
+  item(
+    "skorka:cyberpunk",
+    "Sowa Cyberpunk",
+    0,
+    "legendarny",
+    "Różowy irokez, świecąca opaska i kurtka, która sama się zapina. Prawie zawsze. Nagroda za Bunt Tostera 3000.",
+    { colors: CYBERPUNK_PALETTE, pattern: "cyberpunk", event: "cyberpunk" },
+  ),
+  // Nagroda za Sowi Event „Ostatnia czysta skarpetka” (Analiza 20) — jak wyżej, nigdy nie jest w sprzedaży.
+  item(
+    "skorka:postapo",
+    "Sowa Postapo",
+    0,
+    "legendarny",
+    "Skórzana kurtka bez jednego rękawa, chusta i skarpetki na każdą okazję. Nagroda za Ostatnią czystą skarpetkę.",
+    { colors: POSTAPO_PALETTE, pattern: "postapo", event: "postapo" },
   ),
   skin(
     "skorka:teczowa",

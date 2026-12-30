@@ -4,8 +4,8 @@
 // `slots`, `buildings`, `objects`, `trees`), a do tego `mine: true`, `tiles` (0 — ściana, 1 — podłoga) i `version`
 // (zmienia się po rozbiciu kamienia, otwarciu skrzynki… — klucz tła z pamięci). `mineSpotAt` mówi, co jest na
 // kafelku — `world/tilemap.js` pyta go dla scen kopalni (lądowanie, droga przeciągnięcia, klawiatura).
-import { PLACES, PLACE_IDS } from "../data/mine.js";
-import { mineOf, currentLevel, placeOpen } from "../sim/mine.js";
+import { PLACES } from "../data/mine.js";
+import { mineOf, currentLevel, openPlaces } from "../sim/mine.js";
 
 // Przedsionek: 9 × 11 kafelków, podłoga w rzędach 1–9 i kolumnach 1–7. Sówka wchodzi po drabinie z góry (od farmy)
 // i staje nad nią; drabina w dół — na środku u góry; drogowskaz miejsc wypraw (K5b) — po lewej, pod Skrzynią górniczą.
@@ -47,7 +47,7 @@ function base(kind, id, w, h, tiles, entry, place = "kopalnia") {
 
 /** Scena Przedsionka (poziom 0); `state` — do drogowskazu (które miejsca wypraw są otwarte). */
 export function lobbyScene(state = null) {
-  const open = state ? PLACE_IDS.filter((id) => placeOpen(mineOf(state), id)) : ["kopalnia"];
+  const open = state ? openPlaces(state) : ["kopalnia"];
   const tiles = new Array(LOBBY.w * LOBBY.h).fill(0);
   for (let y = 1; y <= LOBBY.h - 2; y += 1) for (let x = 1; x <= LOBBY.w - 2; x += 1) tiles[y * LOBBY.w + x] = 1;
   return {

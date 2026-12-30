@@ -21,7 +21,14 @@ import { skinTransform } from "../../shared/meta/shop.js";
 import { CATALOG, itemById, KINDS } from "../../shared/meta/wypluffki.js";
 import { ICONS } from "../../shared/ui/icons.js";
 import { WORLD_ICON_IDS, worldIcon } from "../../shared/ui/world-icons.js";
-import { alchemikSwatch, czarodziejSwatch, ghostSwatch, noirSwatch } from "../../shared/ui/swatch.js";
+import {
+  alchemikSwatch,
+  cyberpunkSwatch,
+  czarodziejSwatch,
+  ghostSwatch,
+  noirSwatch,
+  postapoSwatch,
+} from "../../shared/ui/swatch.js";
 import { SPRITES } from "../../shared/world/catalog.js";
 import { atlasOf, drawSprite, drawSvg, item, worldAtlas } from "../kit.js";
 
@@ -111,6 +118,9 @@ const STROJ_EVENTU = {
   noir: "kapelusz detektywa i prochowiec",
   alchemik: "gogle na czole i pelerynę w gwiazdki",
   czarodziej: "szatę, szalik, okrągłe okulary i spiczastą czapkę",
+  cyberpunk: "świecące gogle, neonową czuprynę i ciemną kurtkę z różowymi paskami",
+  postapo:
+    "skórzaną kurtkę bez jednego rękawa, czerwoną chustę w kropki, oponę na ramieniu, plaster na głowie i pas ze skarpetkami",
 };
 
 // Nazwa i opis rzeczy z Sowiego Butiku: dodatek Sówki, dłuższe kózki albo rzecz za Wypluffki.
@@ -635,6 +645,18 @@ export const SECTION = {
             "Sowa Czarodziej",
             "Brązowa główka sowy w okrągłych okularach, szaliku i czapce z gwiazdką.",
             czarodziejSwatch,
+          ],
+          [
+            "cyberpunk",
+            "Sowa Cyberpunk",
+            "Fioletowa główka sowy w świecących goglach, z różowo-miętową czupryną.",
+            cyberpunkSwatch,
+          ],
+          [
+            "postapo",
+            "Sowa Postapo",
+            "Piaskowa główka sowy z brązową czupryną, plastrem i czerwoną chustą w kropki.",
+            postapoSwatch,
           ],
         ].map(([id, nazwa, co, kafelek]) =>
           item(

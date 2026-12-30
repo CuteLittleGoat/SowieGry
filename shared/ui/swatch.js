@@ -115,3 +115,42 @@ export function czarodziejSwatch(className = "menu-shop-swatch") {
     <path d="m21 5.4 .9 1.8 2 .3 -1.5 1.4 .4 2 -1.8 -1 -1.8 1 .4 -2 -1.5 -1.4 2 -.3 Z" fill="#ffd23f"/>
   </svg>`;
 }
+
+/**
+ * Mała Sowa Cyberpunk — skórka z eventu „Bunt Tostera 3000” (Analiza 19): fioletowa główka z różowym irokezem i świecącą
+ * opaską na oczach — inline SVG 44 × 44.
+ */
+export function cyberpunkSwatch(className = "menu-shop-swatch") {
+  return `<svg class="${className}" viewBox="0 0 44 44" aria-hidden="true">
+    <path d="M13.6 12.6 L12.6 4.6 L17.4 7.2 L19.6 1 L22.8 6.4 L27 1.6 L27.6 7.4 L32 5 L30.4 12.6 Z" fill="#ff6fbe" stroke="#3b2f4a" stroke-width="1.8" stroke-linejoin="round"/>
+    <circle cx="22" cy="25.4" r="16.2" fill="#8f7fe0" stroke="#3b2f4a" stroke-width="2.5"/>
+    <path d="M22 20.4 C17 15.4 9 16.4 9 24.4 C9 31.4 17 33.4 22 29.4 C27 33.4 35 31.4 35 24.4 C35 16.4 27 15.4 22 20.4 Z" fill="#e8e0ff"/>
+    <path d="M7.4 32.4 Q14 37 20 37.4 L18 41.6 Q11 40.4 7.4 32.4 Z M36.6 32.4 Q30 37 24 37.4 L26 41.6 Q33 40.4 36.6 32.4 Z" fill="#4c4680" stroke="#3b2f4a" stroke-width="1.6" stroke-linejoin="round"/>
+    <path d="M10.4 35.4 Q14 38 18 38.8 M33.6 35.4 Q30 38 26 38.8" fill="none" stroke="#ff7cc4" stroke-width="1.4" stroke-linecap="round"/>
+    <rect x="6.6" y="17.4" width="30.8" height="13.4" rx="6.7" fill="#28213f" stroke="#3b2f4a" stroke-width="1.8"/>
+    <rect x="8.2" y="19" width="27.6" height="10.2" rx="5.1" fill="none" stroke="#6ff2e4" stroke-width="1.3"/>
+    <circle cx="16" cy="24.2" r="4.4" fill="#ffffff"/><circle cx="28" cy="24.2" r="4.4" fill="#ffffff"/>
+    <circle cx="16.5" cy="24.6" r="2.4" fill="#3b2f4a"/><circle cx="28.5" cy="24.6" r="2.4" fill="#3b2f4a"/>
+    <circle cx="17.4" cy="23.7" r=".9" fill="#ffffff"/><circle cx="29.4" cy="23.7" r=".9" fill="#ffffff"/>
+    <path d="M20 29.6 L24 29.6 L22 33.2 Z" fill="#ffb347" stroke="#3b2f4a" stroke-width="1.2" stroke-linejoin="round"/>
+  </svg>`;
+}
+
+/**
+ * Mała Sowa Postapo — skórka z eventu „Ostatnia czysta skarpetka” (Analiza 20): rozczochrana główka z plastrem i czerwoną
+ * chustą — inline SVG 44 × 44.
+ */
+export function postapoSwatch(className = "menu-shop-swatch") {
+  return `<svg class="${className}" viewBox="0 0 44 44" aria-hidden="true">
+    <path d="M15 12.4 Q11.4 8.6 13 4.6 Q16.4 5.4 17.8 7.6 Q17.8 2.8 22 1.2 Q23.6 4 23 6.8 Q26.4 3.2 30.4 4.6 Q29.6 7.2 27.8 8.4 Q31.4 8.8 32.4 11.6 Z" fill="#7a5638" stroke="#3b2f4a" stroke-width="1.8" stroke-linejoin="round"/>
+    <circle cx="22" cy="25.4" r="16.2" fill="#c99a68" stroke="#3b2f4a" stroke-width="2.5"/>
+    <path d="M22 20.4 C17 15.4 9 16.4 9 24.4 C9 31.4 17 33.4 22 29.4 C27 33.4 35 31.4 35 24.4 C35 16.4 27 15.4 22 20.4 Z" fill="#f7e4c2"/>
+    <path d="M6.6 32 Q14 36.6 22 36.6 Q30 36.6 37.4 32 L37 36.8 Q30 41.8 22 41.8 Q14 41.8 7 36.8 Z" fill="#e0574a" stroke="#3b2f4a" stroke-width="1.6" stroke-linejoin="round"/>
+    <circle cx="13" cy="36.8" r="1" fill="#fff1d6"/><circle cx="19" cy="38.8" r="1" fill="#fff1d6"/><circle cx="25" cy="38.8" r="1" fill="#fff1d6"/><circle cx="31" cy="36.8" r="1" fill="#fff1d6"/>
+    <circle cx="16" cy="24.4" r="4.6" fill="#ffffff" stroke="#3b2f4a" stroke-width="1.4"/><circle cx="28" cy="24.4" r="4.6" fill="#ffffff" stroke="#3b2f4a" stroke-width="1.4"/>
+    <circle cx="16.5" cy="24.8" r="2.4" fill="#3b2f4a"/><circle cx="28.5" cy="24.8" r="2.4" fill="#3b2f4a"/>
+    <circle cx="17.4" cy="23.9" r=".9" fill="#ffffff"/><circle cx="29.4" cy="23.9" r=".9" fill="#ffffff"/>
+    <path d="M20 29 L24 29 L22 32.6 Z" fill="#f59e3b" stroke="#3b2f4a" stroke-width="1.2" stroke-linejoin="round"/>
+    <g transform="rotate(-22 30 13.6)"><rect x="25.6" y="11.6" width="8.8" height="4" rx="2" fill="#ffd9b8" stroke="#3b2f4a" stroke-width="1.3"/><path d="M29 12.8 v1.6 M31 12.8 v1.6" stroke="#d69a6a" stroke-width=".9"/></g>
+  </svg>`;
+}

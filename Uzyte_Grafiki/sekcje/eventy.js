@@ -1,10 +1,13 @@
 // Atlas grafik — dział „Sowie Eventy” (SowieEventy/). „Kto liże cukierki?”: znajdźka z gier, Sowa Noir w oknie Dziupli,
 // sceny rozmów, podejrzani, dowody i pieczątka. „Eliksir Dobrego Hu-hu”: fiolka, kociołek, Sowa Alchemik w oknie, sceny,
 // pięć esencji i pieczątka. „Listy z Wysokiej Dziupli”: koperta, skrzynka, Sowa Czarodziej w oknie, sceny, adresaci na
-// znaczkach, dziewiąty list i obrazki zaklęć. Stroje-nagrody są w dziale „Dziupla, menu i Butik”, w grupie skórek, a fiolki z finału
+// znaczkach, dziewiąty list i obrazki zaklęć. „Bunt Tostera 3000”: znaczek z grzanką, winda, Sowa Cyberpunk w oknie,
+// sceny, obrazki zadań, prezes i przyciski hasła (walka w Neonowie jest w dziale wypraw Sowiej Farmy). Stroje-nagrody są w dziale „Dziupla, menu i Butik”, w grupie skórek, a fiolki z finału
 // Alchemika w dziale „Sowie Fiolki”. Następny event dostaje tu własne grupy.
 import { ALCHEMIK, FIOLKA_SVG, KOCIOLEK_SVG } from "../../SowieEventy/alchemik/event.js";
 import * as alchemik from "../../SowieEventy/alchemik/grafiki.js";
+import { CYBERPUNK, GRZANKA_SVG, WINDA_SVG } from "../../SowieEventy/cyberpunk/event.js";
+import * as cyberpunk from "../../SowieEventy/cyberpunk/grafiki.js";
 import { SKRZYNKA, obrazekGry } from "../../SowieEventy/czarodziej/adresaci.js";
 import { CZARODZIEJ, KOPERTA_SVG } from "../../SowieEventy/czarodziej/event.js";
 import * as czarodziej from "../../SowieEventy/czarodziej/grafiki.js";
@@ -46,6 +49,70 @@ const rysunek =
     const tekst = typeof svg === "function" ? svg() : svg;
     await drawSvg(context, tekst.includes("<text") ? await zCzcionka(tekst) : tekst, w, h, { pad });
   };
+
+const NOC_NEONOWA = "#5a4a9c";
+const SCENY_CYBERPUNKA = [
+  [
+    "pobudka",
+    "Neonowo: czwarta rano",
+    "Nocne miasto z wieżowcami. Zaspana Sowa Cyberpunk i trzęsący się różowy budzik.",
+    "Pierwsza rozmowa z Sową Cyberpunk (i początek powtórki eventu).",
+  ],
+  [
+    "toster",
+    "Neonowo: nowy prezes",
+    "Sowa Cyberpunk pokazuje toster w krawacie, który stoi na różowym podeście w świetle reflektora.",
+    "Rozmowa o zleceniu, gdy Sowa Cyberpunk opowiada, kto rządzi miastem.",
+  ],
+  [
+    "przemowa",
+    "Neonowo: przemowa Prezesa Tostera",
+    "Zły toster krzyczy, dookoła latają grzanki, a po bokach stoją dwa budziki.",
+    "Rozmowa o zleceniu i ekran przed wpisaniem hasła.",
+  ],
+  [
+    "winda",
+    "Neonowo: winda",
+    "Sowa Cyberpunk pokazuje świecącą windę ze strzałką w dół.",
+    "Koniec rozmowy o zleceniu.",
+  ],
+  [
+    "odlaczony",
+    "Neonowo: toster odłączony",
+    "Smutny toster bez krawata, z łezką. Wtyczka leży na chodniku.",
+    "Ostatnia rozmowa, po wpisaniu trzech haseł.",
+  ],
+  [
+    "spokoj",
+    "Neonowo: dziewiąta rano",
+    "Jasne miasto w słońcu. Uśmiechnięta Sowa Cyberpunk obok śpiącego budzika.",
+    "Ostatnia rozmowa.",
+  ],
+  [
+    "prezent",
+    "Neonowo: prezent",
+    "Sowa Cyberpunk pokazuje świecące pudełko z drugą kurtką i czupryną.",
+    "Koniec ostatniej rozmowy (prezentem jest strój).",
+  ],
+];
+const ZADANIE_NEONOWA = {
+  reklamy: "latający ekranik ze znakiem „%”",
+  ciasteczka: "smutne ciastko z czekoladą i czerwonym krzyżykiem",
+  odkurzacze: "okrągły odkurzacz ze skarpetką",
+  drony: "dron z paczką",
+  toster: "toster w krawacie",
+};
+const MINA_PREZESA = [
+  ["zly", "zły", "Srebrny toster ze zmarszczonymi brwiami i otwartą buzią.", "Gdy czeka na hasło."],
+  ["dumny", "dumny", "Ten sam toster z zadowoloną miną.", "Gdy gracz się pomyli i między hasłami."],
+  ["smutny", "smutny", "Ten sam toster z łezką.", "Po trzecim, dobrym haśle."],
+];
+const PRZYCISK_HASLA = [
+  ["grzanka", "Grzanka", "#ffe066"],
+  ["serduszko", "Serduszko", "#ff7cc4"],
+  ["piorun", "Piorun", "#7cb8ff"],
+  ["gwiazdka", "Gwiazdka", "#6fe8a4"],
+];
 
 const DOWOD = {
   papierek: "Biały papierek po krówce z odciskiem raciczki.",
@@ -214,7 +281,7 @@ export const SECTION = {
   id: "eventy",
   title: "Sowie Eventy",
   range: [18000, 18499],
-  note: "Rysunki eventów: „Kto liże cukierki?” (Sowa Noir), „Eliksir Dobrego Hu-hu” (Sowa Alchemik) i „Listy z Wysokiej Dziupli” (Sowa Czarodziej). Stroje z nagród są w dziale „Dziupla, menu i Butik”: Sowa Noir — numer 2233, Sowa Alchemik — numer 2234, Sowa Czarodziej — numer 2249. Gra z nagrody ma własny dział „Sowie Fiolki”.",
+  note: "Rysunki eventów: „Kto liże cukierki?” (Sowa Noir), „Eliksir Dobrego Hu-hu” (Sowa Alchemik), „Listy z Wysokiej Dziupli” (Sowa Czarodziej) i „Bunt Tostera 3000” (Sowa Cyberpunk). Stroje z nagród są w dziale „Dziupla, menu i Butik”: Sowa Noir — numer 2233, Sowa Alchemik — numer 2234, Sowa Czarodziej — numer 2249, Sowa Cyberpunk — numer 2251. Gra z nagrody ma własny dział „Sowie Fiolki”.",
   groups: [
     {
       title: "Kto liże cukierki? — w grach i w oknie Dziupli",
@@ -497,6 +564,115 @@ export const SECTION = {
             DZIUPLA,
             rysunek(() => naNiebo(czarodziej.OBRAZY[id]), NOC),
             { size: [140, 140] },
+          ),
+        ),
+      ],
+    },
+    {
+      title: "Bunt Tostera 3000 — w grze i w Dziupli",
+      note: "Miasto Neonowo, jego mieszkańcy i Prezes Toster na wyprawie są w dziale „Sowia Farma — wyprawy”.",
+      items: [
+        item(
+          "event:cyberpunk:znaczek",
+          "Znaczek z grzanką",
+          "Uśmiechnięta grzanka w okrągłym, różowym neonie.",
+          "Na karcie eventu i na karcie Sowiej Farmy w Dziupli.",
+          DZIUPLA,
+          rysunek(GRZANKA_SVG, "#e4defb", 28),
+        ),
+        item(
+          "event:cyberpunk:winda",
+          "Winda do Neonowa",
+          "Fioletowa winda z miętowymi drzwiami i różową strzałką w dół.",
+          "Stoi na ulicy w Sowiogrodzie, dopóki trwa event. Sówka zjeżdża nią na wyprawę do Neonowa.",
+          ["Sowia Farma"],
+          rysunek(WINDA_SVG, "#cfe6dd", 20),
+        ),
+        item(
+          "event:cyberpunk:okno",
+          "Sowa Cyberpunk w oknie",
+          "Okrągłe okno w różowej, neonowej ramie: nocne miasto, szyld z grzanką i Sowa Cyberpunk na parapecie.",
+          "Zasłania zwykłe okno w Dziupli, gdy event jest włączony. Szyld i rama migają.",
+          DZIUPLA,
+          rysunek(cyberpunk.oknoGoscia, "#f6e3c5"),
+        ),
+        item(
+          "event:cyberpunk:portret",
+          "Sowa Cyberpunk uśmiechnięta",
+          "Fioletowa sowa ze świecącymi goglami, różowo-miętową czupryną i grzanką na brzuszku. Ma zamknięte oczy.",
+          "Na liście zadań po zakończeniu eventu, obok informacji o nagrodzie.",
+          DZIUPLA,
+          rysunek(() => cyberpunk.portret("zadowolona"), "#f6f2ff"),
+        ),
+        ...[1, 2].map((ile) =>
+          item(
+            `event:cyberpunk:pieczatka-${ile}`,
+            ile === 1 ? "Pieczątka „Toster odłączony”" : "Pieczątka „Toster odłączony ×2”",
+            ile === 1
+              ? "Lekko przekrzywiony, różowo-miętowy neon."
+              : "Ten sam neon z liczbą ukończonych edycji (×2, ×3…).",
+            ile === 1
+              ? "Na górze listy zadań, gdy gracz skończył event."
+              : "Gdy właściciel powtórzył event i gracz skończył go jeszcze raz.",
+            DZIUPLA,
+            rysunek(() => cyberpunk.pieczatka(ile), NOC_NEONOWA),
+            { size: [240, 110] },
+          ),
+        ),
+      ],
+    },
+    {
+      title: "Bunt Tostera 3000 — zadania",
+      note: "Kółko świeci coraz dalej razem z postępem zadania. Tu zadania są skończone.",
+      items: CYBERPUNK.wskazowki.map(({ id, tytul }) =>
+        item(
+          `event:cyberpunk:zadanie:${id}`,
+          tytul,
+          `Ciemne kółko w neonowej obwódce, a w nim ${ZADANIE_NEONOWA[id]}.`,
+          "Na liście zadań w Dziupli i w oknie windy na Farmie.",
+          ["Sowia Dziupla", "Sowia Farma"],
+          rysunek(() => cyberpunk.DOWODY[id](1), "#e4defb", 20),
+          { size: [140, 140] },
+        ),
+      ),
+    },
+    {
+      title: "Bunt Tostera 3000 — sceny rozmów",
+      items: SCENY_CYBERPUNKA.map(([id, nazwa, co, kiedy]) =>
+        item(
+          `event:cyberpunk:scena:${id}`,
+          nazwa,
+          co,
+          kiedy,
+          DZIUPLA,
+          rysunek(() => cyberpunk.scena(id), NOC_NEONOWA, 8),
+          { size: [336, 184] },
+        ),
+      ),
+    },
+    {
+      title: "Bunt Tostera 3000 — finał z hasłem",
+      items: [
+        ...MINA_PREZESA.map(([mina, slowo, co, kiedy]) =>
+          item(
+            `event:cyberpunk:prezes:${mina}`,
+            `Prezes Toster — ${slowo}`,
+            co,
+            `Nad wyświetlaczem z hasłem. ${kiedy}`,
+            DZIUPLA,
+            rysunek(() => cyberpunk.prezes(mina), NOC_NEONOWA),
+            { size: [190, 150] },
+          ),
+        ),
+        ...PRZYCISK_HASLA.map(([id, nazwa, kolor], index) =>
+          item(
+            `event:cyberpunk:haslo:${id}`,
+            `Przycisk hasła: ${nazwa.toLowerCase()}`,
+            `${nazwa} na kolorowym przycisku.`,
+            "W finale: przyciski migają po kolei, a gracz powtarza tę kolejność.",
+            DZIUPLA,
+            rysunek(() => cyberpunk.znak(index), kolor, 24),
+            { size: [120, 120] },
           ),
         ),
       ],

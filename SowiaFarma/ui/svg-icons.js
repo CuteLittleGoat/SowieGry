@@ -640,7 +640,7 @@ export const CLASS_ICON_IDS = Object.freeze(Object.keys(CLASS_ART));
 // Ikonka klasy Sówki.
 export const classIcon = (id, options) => iconSvg(CLASS_ART[id] || CLASS_ART.poszukiwaczka, options);
 
-/** Miejsca wypraw: kilof (kopalnia), choinka (las), góra z grotą (grota), zamek (lochy). */
+/** Miejsca wypraw: kilof (kopalnia), choinka (las), góra z grotą (grota), zamek (lochy), wieżowce (Neonowo). */
 const PLACE_ART = Object.freeze({
   kopalnia: `${rod("M12 35 L21.5 9.5", "#c98d5e", 3.4)}
      <path d="M5.5 15.5 Q18 0.5 35 11 L32 14 Q19.5 6.5 9 18 Z" fill="#b8c2d6" stroke="${K}" stroke-width="2"/>
@@ -658,6 +658,13 @@ const PLACE_ART = Object.freeze({
      <path d="M16 34 V27 Q20 21.5 24 27 V34 Z" fill="#8a5a3b" stroke="${K}" stroke-width="1.6"/>
      <rect x="8" y="17" width="3.6" height="4.6" rx="1.6" fill="#3b2f4a"/><rect x="28.4" y="17" width="3.6" height="4.6" rx="1.6" fill="#3b2f4a"/>
      ${shine(6.4, 26, 1.6, 0.8, -70)}`,
+  neonowo: `<path d="M3.5 35 V17 H13 V35 Z M27 35 V13 H36.5 V35 Z" fill="#7a6fc4" stroke="${K}" stroke-width="2"/>
+     <path d="M11 35 V7 H29 V35 Z" fill="#4c4680" stroke="${K}" stroke-width="2"/><path d="M20 7 V2.5" stroke="${K}" stroke-width="2"/>
+     <circle cx="20" cy="2.8" r="1.8" fill="#ff7cc4" stroke="${K}" stroke-width="1"/>
+     <path d="M14 11.5 H18 M22 11.5 H26 M14 30 H18 M22 26 H26" stroke="#ffe066" stroke-width="2.4"/>
+     <path d="M20 25.4 C14.6 21.8 15 16.6 18 16.8 Q19.6 17 20 18.6 Q20.4 17 22 16.8 C25 16.6 25.4 21.8 20 25.4 Z" fill="#ff7cc4"/>
+     <path d="M6.4 21 H10 M6.4 26 H10 M30 18 H33.6 M30 23 H33.6 M30 28 H33.6" stroke="#6ff2e4" stroke-width="2"/>
+     ${shine(13.4, 9.2, 1.4, 0.6, 0)}`,
 });
 export const PLACE_ICON_IDS = Object.freeze(Object.keys(PLACE_ART));
 // Ikonka miejsca wyprawy.

@@ -6,6 +6,9 @@
 import { FABULA as fabulaAlchemik } from "./alchemik/fabula.js";
 import { FIOLKI as finalAlchemik } from "./alchemik/final.js";
 import * as grafikiAlchemik from "./alchemik/grafiki.js";
+import { FABULA as fabulaCyberpunk } from "./cyberpunk/fabula.js";
+import { HASLO as finalCyberpunk } from "./cyberpunk/final.js";
+import * as grafikiCyberpunk from "./cyberpunk/grafiki.js";
 import { FABULA as fabulaCzarodziej } from "./czarodziej/fabula.js";
 import { ZAKLECIA as finalCzarodziej } from "./czarodziej/final.js";
 import * as grafikiCzarodziej from "./czarodziej/grafiki.js";
@@ -26,6 +29,12 @@ const SCENY = Object.freeze({
     grafiki: grafikiCzarodziej,
     final: finalCzarodziej,
     style: new URL("./czarodziej/czarodziej.css", import.meta.url).href,
+  }),
+  cyberpunk: Object.freeze({
+    fabula: fabulaCyberpunk,
+    grafiki: grafikiCyberpunk,
+    final: finalCyberpunk,
+    style: new URL("./cyberpunk/cyberpunk.css", import.meta.url).href,
   }),
 });
 

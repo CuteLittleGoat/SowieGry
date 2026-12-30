@@ -7,9 +7,11 @@ import {
   SPECIES,
   ghostTransform,
   alchemikTransform,
+  cyberpunkTransform,
   czarodziejTransform,
   noirTransform,
   paletteTransform,
+  postapoTransform,
   speciesById,
   speciesTransform,
 } from "../world/species.js";
@@ -140,7 +142,8 @@ export function reconcileLooks({ cloud, wallet } = {}) {
  * Zmiana wyglądu atlasu dla skórki za Wypluffki (`dayKey` — dzień Mitycznego Puchu): „Duszek” (`pattern: "duszek"`) —
  * prześcieradło zamiast tułowia (`ghostTransform`), „Sowa Noir” (`"noir"`) — kapelusz i prochowiec (`noirTransform`),
  * „Sowa Alchemik” (`"alchemik"`) — gogle i peleryna (`alchemikTransform`), „Sowa Czarodziej” (`"czarodziej"`) — szata,
- * okulary, szalik i czapka (`czarodziejTransform`),
+ * okulary, szalik i czapka (`czarodziejTransform`), „Sowa Cyberpunk” (`"cyberpunk"`) — irokez, świecąca opaska i kurtka
+ * (`cyberpunkTransform`), „Sowa Postapo” (`"postapo"`) — kurtka bez jednego rękawa (`postapoTransform`),
  * inne — przekolorowanie części Sówki paletą skórki.
  */
 export function skinTransform(skin, dayKey = "") {
@@ -148,6 +151,8 @@ export function skinTransform(skin, dayKey = "") {
   if (skin?.pattern === "noir") return noirTransform();
   if (skin?.pattern === "alchemik") return alchemikTransform();
   if (skin?.pattern === "czarodziej") return czarodziejTransform();
+  if (skin?.pattern === "cyberpunk") return cyberpunkTransform();
+  if (skin?.pattern === "postapo") return postapoTransform();
   return paletteTransform(skinColors(skin, dayKey));
 }
 

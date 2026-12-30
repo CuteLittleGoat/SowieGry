@@ -143,7 +143,7 @@ export function createCombat(level, stats, { cozy = false } = {}) {
   // Boss (arena): duża ćma nad środkiem areny.
   const event = level.event;
   if (event?.kind === "boss" && !event.done && event.boss) {
-    const hp = foeHp("boss", level.level, { cozy });
+    const hp = foeHp("boss", level.level, { cozy, place: level.place });
     foes.push({
       index: BOSS_INDEX,
       kind: "boss",
