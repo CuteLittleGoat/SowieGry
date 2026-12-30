@@ -361,8 +361,8 @@ const WIEZA = `<path d="M28 122 V46 H100 V122 Z" fill="#b9bfd0" ${linia(4)}/><pa
 const ZAKAZ = `<circle cx="64" cy="64" r="52" fill="#ffffff" ${linia(4)}/>${wstaw(GLOWKA, 26, 28, 1.58)}<circle cx="64" cy="64" r="46" fill="none" stroke="#e0574a" stroke-width="11"/><path d="M32 32 L96 96" stroke="#e0574a" stroke-width="11"/><circle cx="64" cy="64" r="52" fill="none" ${linia(4)}/>`;
 const GRZADKA = `<path d="M8 92 Q64 80 120 92 V116 Q64 126 8 116 Z" fill="${C.ziemia}" ${linia(4)}/>${wstaw(GLOWKA, 8, 66, 0.86)}${wstaw(GLOWKA, 80, 66, 0.86)}${wstaw(TABLICZKA, 22, 12, 1.14)}`;
 
-/** Wyroki do wyboru (identyfikatory z `fabula.podejrzani`). */
-export const PODEJRZANI = Object.freeze({
+/** Wyroki do wyboru (identyfikatory z `fabula.wyrok.wybor`). */
+export const WYROKI = Object.freeze({
   wieza: obrazek(WIEZA),
   zakaz: obrazek(ZAKAZ),
   grzadka: obrazek(GRZADKA),
