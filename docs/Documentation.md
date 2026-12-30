@@ -2037,7 +2037,7 @@ w `admin.spec.js`. `demo.spec.js` sprawdza też, że w demo `menu.html` przekier
   `300, 100, 50`;
 - spóźniony serwer (od 2026-12-30): odczyty z serwera stoją dłużej niż `CONFIRM_WAIT_MS` i `restoreGate`; gra startuje
   z cofniętej pamięci (`50`), następna rozgrywka czeka w szkicu, a po odpowiedzi serwera top 10 to `300, 100, 50`;
-- karta ginie bez uprzedzenia (od 2026-12-30; awaria karty przez CDP `Page.crash`, bez `pagehide`): zmiana sprzed chwili
+- karta ginie bez uprzedzenia (od 2026-12-30; proces karty kończy adres `chrome://kill`, bez `pagehide`): zmiana sprzed chwili
   i skończona rozgrywka dochodzą przy następnym otwarciu, każda dokładnie raz;
 - tło i zamknięta karta: zmiana dochodzi przy następnym otwarciu, a postęp z drugiego telefonu się nie cofa;
 - na zmianę na dwóch urządzeniach (od 2026-12-30): Sowia Ucieczka zostaje na telefonie w tle, tablet robi 900 pkt i 6 zadań

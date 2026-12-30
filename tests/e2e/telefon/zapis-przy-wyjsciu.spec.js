@@ -265,11 +265,11 @@ test("karta ginie bez uprzedzenia: zmiana sprzed chwili i rozgrywka dochodzą pr
   await seedDoc(project, "sowiegry/meta", { schemaVersion: 1 });
   await seedDoc(project, "sowiegry/profil", { schemaVersion: 1, name: "Sowa", stats: { leaves: 5 } });
   const kontekst = page.context();
-  // Awaria karty: przeglądarka nie wysyła stronie `pagehide` ani `visibilitychange`.
+  // Koniec karty jak przy braku pamięci: przeglądarka zabija jej proces, bez `pagehide` i `visibilitychange`.
+  // (`Page.crash` przez CDP na maszynach GitHuba nie dawał sygnału `crash` nawet po 90 s).
   const zabij = async (strona) => {
-    const cdp = await kontekst.newCDPSession(strona);
-    const padla = strona.waitForEvent("crash");
-    cdp.send("Page.crash").catch(() => {});
+    const padla = strona.waitForEvent("crash", { timeout: 15_000 });
+    strona.goto("chrome://kill").catch(() => {});
     await padla;
     await strona.close();
   };
