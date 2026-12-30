@@ -17,7 +17,9 @@ Ten plik opisuje **tylko obecne zadanie** i służy do wznowienia pracy po przer
 | K35, pilne         | Większy plecak (do 80) i skrzynia (do 300): na `main` od commita `f27df34`, strona sprawdzona | ✅   |
 | K31–K34, etapy 1–6 | Silnik, rysunki, portal, eliksiry, śledztwo, zasadzka, finał, nagrody                         | ✅   |
 | K31–K34, etap 7    | Testy, dokumentacja, instrukcje, Atlas grafik, `gotowy: true`, `sw.js` v32                    | ✅   |
-| K31–K34, etap 8    | Pełne testy commita `c39078b`, wypchnięcie na `main`, sprawdzenie strony z `?cloud=memory`    | 🔶   |
+| K31–K34, etap 8    | Pełne testy, na `main` od commita `e0e84fe`, strona sprawdzona z `?cloud=memory`              | ✅   |
+
+Zostało: wynik testów na GitHubie (od `e0e84fe` w dwóch równoległych częściach `browser`). Event włącza właściciel w panelu.
 
 ## Najważniejsze: gra jest na produkcji i gracz cały czas gra
 
