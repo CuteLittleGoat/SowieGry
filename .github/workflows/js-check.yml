@@ -11,16 +11,51 @@ permissions:
   contents: read
 
 jobs:
-  # Jedno zadanie: składnia, ESLint, Prettier, HTML, testy jednostkowe, reguły Firestore i testy przeglądarkowe
-  # w Chromium (komputer i 5 profili telefonów). Osobne zadanie „webkit” (testy w silniku Safari na profilach
-  # iPhone'ów, krok T0) usunięte 2026-11-29 — decyzja właściciela: bez optymalizacji i testów pod iOS i Safari.
+  # Szybkie sprawdzenia: składnia, ESLint, Prettier, HTML i testy jednostkowe. Osobne zadanie „webkit” (testy w silniku
+  # Safari na profilach iPhone'ów, krok T0) usunięte 2026-11-29 — decyzja właściciela: bez optymalizacji i testów pod iOS
+  # i Safari.
   quality:
     # Ubuntu 24.04 na stałe: od 2026-11-02 „ubuntu-latest” to Ubuntu 26.04, którego Playwright 1.56.1 (przypięty
     # w package.json) nie obsługuje — „npx playwright install --with-deps” kończył się błędem przed testami.
     runs-on: ubuntu-24.04
-    # Ok. 1200 testów w Chromium (komputer i 5 profili telefonów), 2026-12-23: 43 minuty — zapas na nowe testy
-    # i powtórki niestabilnych. Ponad ok. 60 minut: podzielić testy na części (docs/Documentation.md, rozdz. „CI”).
+    timeout-minutes: 15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Install dependencies
+        run: npm install
+
+      - name: Check JavaScript syntax
+        run: npm run syntax
+
+      - name: Run ESLint
+        run: npm run lint
+
+      - name: Check formatting
+        run: npm run format:check
+
+      - name: Validate HTML
+        run: npm run html
+
+      - name: Run unit tests
+        run: npm run test:unit
+
+  # Reguły Firestore i testy przeglądarkowe w Chromium (komputer i 5 profili telefonów). Od 2026-12-30 w dwóch równoległych
+  # częściach, każda z własnym emulatorem: ok. 1500 testów w jednym zadaniu trwało już 66 minut przy limicie 75
+  # (docs/Documentation.md, rozdz. „CI”).
+  browser:
+    runs-on: ubuntu-24.04
     timeout-minutes: 75
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [1, 2]
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -49,30 +84,17 @@ jobs:
       - name: Install Chromium
         run: npx playwright install --with-deps chromium
 
-      - name: Check JavaScript syntax
-        run: npm run syntax
-
-      - name: Run ESLint
-        run: npm run lint
-
-      - name: Check formatting
-        run: npm run format:check
-
-      - name: Validate HTML
-        run: npm run html
-
-      - name: Run unit tests
-        run: npm run test:unit
-
       # Testy reguł i testy przeglądarkowe biegną na emulatorze Firestore (projekt demo-sowiegry), nigdy na produkcji.
       - name: Run rules and browser tests on Firestore emulator
         run: npm run test:e2e
+        env:
+          E2E_SHARD: ${{ matrix.part }}/2
 
       - name: Upload Playwright report
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: playwright-report
+          name: playwright-report-${{ matrix.part }}
           path: playwright-report
           if-no-files-found: ignore
           retention-days: 14
@@ -81,7 +103,7 @@ jobs:
         if: failure()
         uses: actions/upload-artifact@v4
         with:
-          name: test-results
+          name: test-results-${{ matrix.part }}
           path: |
             test-results
             firestore-debug.log

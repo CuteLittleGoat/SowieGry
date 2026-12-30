@@ -30,6 +30,10 @@ const PHONE_PROFILES = [
 const chromiumPath = process.env.CI ? "" : process.env.SOWIE_CHROMIUM || "";
 const chromiumLaunch = chromiumPath ? { launchOptions: { executablePath: chromiumPath } } : {};
 
+// Część testów, np. „1/2” (CI dzieli je na dwa równoległe zadania); bez zmiennej — wszystkie.
+const [part, parts] = (process.env.E2E_SHARD || "").split("/").map(Number);
+const shard = part && parts ? { current: part, total: parts } : null;
+
 const phoneProjects = PHONE_PROFILES.map((profile) => ({
   name: `telefon-${profile.id}-chromium`,
   testDir: "./tests/e2e/telefon",
@@ -42,6 +46,7 @@ module.exports = defineConfig({
   forbidOnly: Boolean(process.env.CI),
   retries: process.env.CI ? 1 : 0,
   workers: process.env.CI ? 2 : undefined,
+  shard,
   reporter: [["list"], ["html", { open: "never" }]],
   use: {
     baseURL: "http://127.0.0.1:4173",
