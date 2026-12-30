@@ -33,7 +33,7 @@ import { createRun } from "./game.js";
 import { TUTORIAL_PATTERNS, tierAt } from "./patterns.js";
 import { createRenderer } from "./render.js";
 import { createTutorial } from "./tutorial.js";
-import { LEVEL_MAX, TASKS_PER_LEVEL, createTaskTracker, describeTasks, normalizeTasks } from "./tasks.js";
+import { LEVEL_MAX, TASKS_PER_LEVEL, createTaskTracker, describeTasks, joinTasks, normalizeTasks } from "./tasks.js";
 
 const cloud = window.SowieCloud;
 const params = new URLSearchParams(location.search);
@@ -467,9 +467,13 @@ function finishRun() {
   // Zadania: ukończone wymieniamy, Sowi mnożnik rośnie co 3 zadania; zapis razem z wynikiem (ten sam zapis zbiorczy).
   const taskList = tracker.list();
   const outcome = tracker.finish();
-  tasksData = outcome.data;
+  // Nowsze zadania z innego urządzenia mogły dojść w trakcie biegu (np. po powrocie do zatrzymanej gry) — łączymy je.
+  const stored = cloud?.game?.(GAME_ID)?.tasks;
+  const current = stored ? normalizeTasks(stored) : tasksData;
+  const changed = JSON.stringify(current) !== JSON.stringify(normalizeTasks(tasksData));
+  tasksData = changed ? joinTasks(tasksData, outcome.data, current) : outcome.data;
   cloud?.updateGame?.(GAME_ID, (doc) => {
-    doc.tasks = structuredClone(outcome.data);
+    doc.tasks = structuredClone(tasksData);
   });
   showTasks();
   const saved = cloud?.submitRun?.(GAME_ID, {
@@ -950,6 +954,15 @@ shell.onChange?.((change) => {
 });
 
 showRecord();
+// Świeże dane z serwera (gracz grał na innym urządzeniu): rekord, rekord dnia i zadania. W trakcie biegu zadania zostają
+// — połączy je finishRun.
+cloud?.onProfileReload?.(showRecord);
+cloud?.onGameReload?.((gameId, doc) => {
+  if (gameId !== GAME_ID || screen === "playing") return;
+  if (doc.tasks) tasksData = normalizeTasks(doc.tasks);
+  showTasks();
+  showRecord();
+});
 cloud?.ready
   ?.then(() => cloud.loadGame(GAME_ID))
   .then(() => {

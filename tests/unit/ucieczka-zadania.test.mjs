@@ -8,6 +8,7 @@ import {
   TASK_SLOTS,
   createTaskTracker,
   describeTasks,
+  joinTasks,
   levelFor,
   normalizeTasks,
   pickTask,
@@ -259,4 +260,19 @@ test("seria liści (Akademia: runnerLeafChain): liście od ostatniego trafienia,
   give();
   assert.equal(game.state.leafChain, 2);
   assert.equal(game.summary().bestChain, 6);
+});
+
+test("joinTasks: zadania z drugiego urządzenia i z tego biegu się łączą, a Sowi mnożnik się nie cofa", () => {
+  const [a, b, c, d, e] = TASKS.map((task) => task.id);
+  const slots = (...list) => list.map(([id, progress]) => ({ id, progress }));
+  const start = { level: levelFor(4), completed: 4, active: slots([a, 1], [b, 2], [c, 0]) };
+  // Ten bieg: zadanie `a` zrobione (w jego miejsce `d`), `b` dalej. Drugie urządzenie: 6 zadań więcej, `c` zrobione.
+  const outcome = { level: levelFor(5), completed: 5, active: slots([d, 0], [b, 7], [c, 0]) };
+  const current = { level: levelFor(10), completed: 10, active: slots([a, 3], [b, 5], [e, 1]) };
+  const joined = joinTasks(start, outcome, current, () => 0);
+  assert.equal(joined.completed, 11);
+  assert.equal(joined.level, levelFor(11));
+  assert.equal(joined.active.length, TASK_SLOTS);
+  assert.deepEqual(joined.active.slice(0, 2), slots([b, 7], [e, 1]));
+  assert.ok(!joined.active.some((slot) => slot.id === a));
 });

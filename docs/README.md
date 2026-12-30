@@ -295,6 +295,10 @@ Cały postęp — profil, kosmetyki, misje, Sowia Akademia, Galeria Sów, rekord
 - **nagłe zamknięcie karty też nie szkodzi** (od 30 grudnia 2026): telefon zapamiętuje zmiany od razu, a nie dopiero przy
   wyjściu. Gdy przeglądarka sama zamknie kartę, bo telefon jest bardzo zajęty, zmiany czekają i dochodzą przy następnym
   otwarciu gry. Przepaść może najwyżej to, co wydarzyło się w ostatniej sekundzie lub dwóch; skończona rozgrywka zostaje,
+- **granie na zmianę na telefonie i tablecie** (od 30 grudnia 2026): gra przy otwarciu i po powrocie z innej aplikacji
+  sprawdza, czy ktoś nie grał w międzyczasie na drugim urządzeniu. Wyniki z obu trafiają na jedną listę 10 najlepszych,
+  a rekord, doświadczenie i Sowi mnożnik się nie cofają. Potrzebny jest do tego internet — po grze na jednym urządzeniu
+  zagraj na drugim dopiero, gdy ma zasięg,
 - SowieGry niczego nie usuwa z pamięci przeglądarki — ani danych innych stron, ani swoich dawnych zapisów sprzed
   chmury (od 2 listopada 2026; telefon trzyma tylko trzy własne wpisy: czy wpisano hasło, zmiany, które
   czekają na wysłanie, i od 30 grudnia 2026 zmiany z otwartej właśnie strony).
@@ -311,7 +315,7 @@ Stare wyniki zapisane w przeglądarce przed przejściem na chmurę zostały skas
 
 W grach zręcznościowych zapisywane są najlepszy wynik (i dystans lub wysokość) dla każdego poziomu trudności, 10 najlepszych rozgrywek, ostatnie gry oraz rekordy wyzwania dnia.
 
-Rekordy ogląda się w menu głównym: zakładka **Sowa** → sekcja **Rekordy** → przycisk **Rekordy** przy grze. W grach zręcznościowych okno pokazuje wybrany poziom (Chill / Arcade / Chaos; w Sowich Torach także **Kampania** / **Nieskończony**): najlepszy wynik, dystans (Sowia Ucieczka) albo wysokość (Sowa w Chmurach), liczbę rozgrywek i 10 najlepszych gier z datami. W grach idle okno pokazuje podsumowanie postępu (np. liście zebrane w całej grze, odnowione pomieszczenia).
+Rekordy ogląda się w menu głównym: zakładka **Sowa** → sekcja **Rekordy** → przycisk **Rekordy** przy grze. W grach zręcznościowych okno pokazuje wybrany poziom (Chill / Arcade / Chaos; w Sowich Torach także **Kampania** / **Nieskończony**): najlepszy wynik, dystans (Sowia Ucieczka) albo wysokość (Sowa w Chmurach), liczbę rozgrywek i 10 najlepszych gier z datami. W grach idle okno pokazuje podsumowanie postępu (np. liście zebrane w całej grze, odnowione pomieszczenia). Lista pokazuje się od razu z pamięci telefonu, a po chwili sama uzupełnia się o gry z drugiego urządzenia.
 
 W samej grze rekord widać na ekranie startowym, a po biegu ekran wyników pokazuje „Nowy rekord!” i miejsce w Twoim top 10.
 

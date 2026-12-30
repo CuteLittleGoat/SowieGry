@@ -177,7 +177,8 @@ Gra kończy się, gdy skończą się życia.
 Z wysokością gałązki są coraz dalej od siebie, a trudnych platform (chmurek, huśtawek, kruchych gałązek) jest
 więcej. Wybrany poziom zapamiętuje się w chmurze. Rekord każdego poziomu (wysokość i punkty) widać na ekranie
 tytułowym, a po locie — na ekranie wyników (z miejscem w top 10). Wyniki pokazują też wysokość, strefę, najlepsze
-combo, idealne lądowania, przebite Pracu, złapane kózki, Niebiański Ocean, trafienia i liczbę ratunków kózki.
+combo, idealne lądowania, przebite Pracu, złapane kózki, Niebiański Ocean, trafienia i liczbę ratunków kózki. Gdy grasz
+na zmianę na telefonie i tablecie (z internetem), wyniki z obu są na jednej liście top 10.
 
 **Tryb Przytulny** (ustawienie w dawnym menu, zakładka Sowa; działa na poziomie Chill): gra płynie wolniej
 i nie kończy się — ostatnie serduszko zostaje. Lot kończysz w menu pauzy („Zakończ lot”).

@@ -95,7 +95,7 @@ Co 1000 m zmienia się okolica: **Łąka → Miasto → Osiedle PRL → Stacja A
 
 ## Po biegu
 
-Ekran wyników pokazuje wynik, rekord („Nowy rekord!”), zebrane liście, miejsce w Twoim top 10, dystans, najlepsze combo, Sowi mnożnik, liczbę „O włos!” i „Idealnie!”, złapane kózki, rejsy na humbaku, postęp zadań biegu (nowo ukończone są wyróżnione) i postęp zadań Sowiej Akademii. **Jeszcze raz** zaczyna nowy bieg na tym samym poziomie, **Menu** wraca do menu. Wynik zapisuje się w chmurze.
+Ekran wyników pokazuje wynik, rekord („Nowy rekord!”), zebrane liście, miejsce w Twoim top 10, dystans, najlepsze combo, Sowi mnożnik, liczbę „O włos!” i „Idealnie!”, złapane kózki, rejsy na humbaku, postęp zadań biegu (nowo ukończone są wyróżnione) i postęp zadań Sowiej Akademii. **Jeszcze raz** zaczyna nowy bieg na tym samym poziomie, **Menu** wraca do menu. Wynik zapisuje się w chmurze. Gdy grasz na zmianę na telefonie i tablecie (z internetem), wyniki z obu są na jednej liście top 10, a rekord i Sowi mnożnik się nie cofają.
 
 ## Przerwy
 

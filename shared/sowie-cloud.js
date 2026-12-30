@@ -91,6 +91,11 @@
   const DRAFT_GAP_MS = 1000;
   const DRAFT_WAIT_MS = 1000;
   const PAGE_LOCK = "sowiegry:strona:";
+  // Granie na zmianę na dwóch urządzeniach (2026-12-30): po starcie i po powrocie do karty strona sprawdza na serwerze
+  // profil i dokumenty gier zręcznościowych (top 10). Jej zapisy czekają na odpowiedź najwyżej FRESH_WAIT_MS; ponowne
+  // sprawdzenie nie wcześniej niż po FRESH_GAP_MS.
+  const FRESH_WAIT_MS = 8000;
+  const FRESH_GAP_MS = 10_000;
   const WRITE_FIELD = "zapisy";
   // Błędy, po których ten sam zapis nigdy nie przejdzie (np. reguły Firestore) — takiej paczki nie ponawiamy.
   const REFUSED = Object.freeze([
@@ -1124,6 +1129,7 @@
     // zamiast pytania „wczytać nowszy postęp?” dostają dokument z bazy (gameId → handler(dokument)).
     const mergeHandlers = new Map();
     const profileListeners = new Set();
+    const gameListeners = new Set();
     const eventListeners = new Set();
     const readyQueue = [];
     const profileCounters = new Set(PROFILE_COUNTERS);
@@ -1178,6 +1184,15 @@
     const guessed = new Set();
     let confirmGate = null;
     let openConfirmGate = () => {};
+    // Świeże dane z serwera (refreshFromServer): `freshGate` — zapisy strony czekają na odpowiedź, `freshAt` — czas
+    // ostatniego sprawdzenia strony, `freshGames` — dokumentu gry, `refreshing` — trwające odczyty dokumentów gier,
+    // `commitCount` — ile paczek strona wysłała (odpowiedź pobrana w czasie zapisu może pokazywać stan sprzed niego).
+    let freshGate = null;
+    let openFreshGate = () => {};
+    let freshAt = 0;
+    let commitCount = 0;
+    const freshGames = new Map();
+    const refreshing = new Map();
     // Szkice: `pageLocked` — strona trzyma swoją blokadę (bez niej szkice nie działają), `drafted` — szkic tej strony
     // jest w localStorage, `draftTimer` — szkic zaplanowany na później, `draftSoon` — zaraz po bieżącym kodzie gry,
     // `draftAt` — czas ostatniego.
@@ -1463,10 +1478,9 @@
       });
       readyResolve(api);
 
-      if (loaded.fromCache) {
-        // Dosyłane zmiany idą przed odświeżeniem profilu — odświeżenie pokaże je już z serwera.
-        if (delivery) delivered.then(refreshProfileFromServer);
-        else refreshProfileFromServer();
+      // Dosyłane zmiany idą przed odświeżeniem — odświeżenie pokaże je już z serwera.
+      if (loaded.fromCache || cacheReads.has(PATHS.game(currentGameId))) {
+        refreshFromServer(delivery && delivered, { profileToo: loaded.fromCache });
       }
       if (currentGameId && gameKinds[currentGameId] === "idle") watchIdleGame(currentGameId);
     }
@@ -1581,6 +1595,79 @@
       return games.get(gameId);
     }
 
+    // Gry zręcznościowe wczytane na tej stronie: ich dokument (top 10) nie ma nasłuchu jak gry idle (watchIdleGame).
+    function arcadeGames() {
+      return [...games.keys()].filter(
+        (id) => gameKinds[id] === "arcade" && GAME_IDS.includes(id) && !unknownGames.has(id),
+      );
+    }
+
+    // Świeże dane z serwera: profil i dokumenty gier zręcznościowych — gracz mógł w międzyczasie grać na innym urządzeniu,
+    // a zapis listy top 10, rekordu albo doświadczenia od starych danych skasowałby tamte. Dlatego zapisy strony czekają
+    // na odpowiedź (`freshGate`), najwyżej FRESH_WAIT_MS; zmiany są wtedy w szkicu, więc bez szkiców (stara przeglądarka)
+    // nie czekają. `after` — dosyłanie poczekalni, które musi skończyć się wcześniej.
+    function refreshFromServer(after = null, { profileToo = true } = {}) {
+      freshAt = now();
+      const ask = () =>
+        Promise.all([
+          profileToo && refreshProfileFromServer(),
+          ...arcadeGames().map((id) => refreshGameFromServer(id)),
+        ]);
+      const work = after ? after.then(ask) : ask();
+      if (!pageLocked || !isOnline()) return;
+      const gate = new Promise((resolve) => {
+        openFreshGate = () => {
+          freshGate = null;
+          resolve();
+        };
+      });
+      freshGate = gate;
+      withLimit(work, FRESH_WAIT_MS)
+        .catch(() => {})
+        .then(() => {
+          if (freshGate === gate) openFreshGate();
+        });
+    }
+
+    // Pełna pamięć telefonu: zmiany nie mają gdzie czekać na serwer, więc idą od razu do kolejki SDK.
+    function stopWaiting() {
+      openConfirmGate();
+      openFreshGate();
+    }
+
+    // Dokument gry zręcznościowej z serwera (jeden odczyt naraz). Odpowiedź pobrana, gdy strona zapisywała, się nie liczy
+    // — po zakończeniu zapisu pytamy jeszcze raz (razem najwyżej 3 razy), jak przy profilu.
+    function refreshGameFromServer(gameId) {
+      if (!refreshing.has(gameId)) {
+        refreshing.set(
+          gameId,
+          askGame(gameId).finally(() => refreshing.delete(gameId)),
+        );
+      }
+      return refreshing.get(gameId);
+    }
+
+    async function askGame(gameId) {
+      const path = PATHS.game(gameId);
+      for (let attempt = 0; attempt < 3; attempt += 1) {
+        const commitsBefore = commitCount;
+        const busy = pendingCommits.size > 0;
+        let fresh = null;
+        try {
+          fresh = await backend.getDoc(path, "server");
+        } catch (_error) {
+          return;
+        }
+        if (writesBlocked || restoredHere) return;
+        if (!busy && commitCount === commitsBefore) {
+          freshGames.set(gameId, now());
+          if (fresh) adoptGame(gameId, withWaiting(path, fresh));
+          return;
+        }
+        await Promise.all([...pendingCommits]);
+      }
+    }
+
     // Profil z serwera po starcie z pamięci telefonu (zmiany z innego urządzenia). Odpowiedź przychodzi z opóźnieniem
     // (wolna sieć) i może pokazywać stan sprzed zapisu z tej strony — np. sprzed zakupu w Sowim Butiku, który już
     // poszedł do bazy. Taka odpowiedź nie może podmienić profilu (uwaga G3: zakup „cofał się” po chwili), więc
@@ -1651,6 +1738,7 @@
       Object.keys(doc).forEach((key) => delete doc[key]);
       Object.assign(doc, next);
       gameBases.set(gameId, clone(fresh));
+      for (const listener of gameListeners) listener(gameId, doc);
     }
 
     // Niepotwierdzone rozgrywki: strona sprawdza w tle ich dokumenty na serwerze (najpierw SDK musi rozliczyć swoją
@@ -1758,6 +1846,7 @@
       }
       if (ops.length) {
         inFlight += 1;
+        commitCount += 1;
         refreshStatus();
         // Numer zapisu profilu w tej paczce (buildEntry) — po zakończeniu zapisu profil przestaje być „w drodze”.
         const profileSeq = ops.some((op) => op.path === PATHS.profile) ? profileWrites : 0;
@@ -1865,10 +1954,10 @@
       dueAt = Infinity;
       if (writesBlocked || restoredHere) return Promise.resolve();
       if (!isReadyFlag || !backend) return ready.then(() => flush());
-      // Brama kopii, sprawdzanie niepotwierdzonej rozgrywki i zmiany z poprzedniej strony idą przed zapisem tej strony —
-      // inaczej starsza zmiana nadpisałaby nowszą. Zmiany czekają wtedy w szkicu — od razu, bez DRAFT_GAP_MS, bo „zapisz
-      // teraz” to np. skończona rozgrywka.
-      const gate = restoreGate || confirmGate || delivery;
+      // Brama kopii, sprawdzanie niepotwierdzonej rozgrywki, zmiany z poprzedniej strony i świeże dane z serwera idą
+      // przed zapisem tej strony — inaczej starsza zmiana nadpisałaby nowszą. Zmiany czekają wtedy w szkicu — od razu,
+      // bez DRAFT_GAP_MS, bo „zapisz teraz” to np. skończona rozgrywka.
+      const gate = restoreGate || confirmGate || delivery || freshGate;
       if (gate) {
         storeDraft();
         return gate.then(() => flush());
@@ -1932,8 +2021,7 @@
       if (!pageLocked || !isReadyFlag || writesBlocked || restoredHere) return;
       const entry = storableEntry(buildEntry({ take: false }));
       if (entry) draftAt = now();
-      // Pełna pamięć telefonu: zmiany nie mają gdzie czekać na serwer, więc idą od razu do kolejki SDK.
-      if (!writeDraft(entry)) openConfirmGate();
+      if (!writeDraft(entry)) stopWaiting();
     }
 
     // Start: blokada tej strony i szkice stron, których już nie ma — trafiają do poczekalni (przed usunięciem szkicu,
@@ -2165,7 +2253,7 @@
         return;
       }
       if (writesBlocked || restoredHere) return;
-      if (closing || restoreGate || confirmGate || delivery) {
+      if (closing || restoreGate || confirmGate || delivery || freshGate) {
         const entry = buildEntry();
         if (entry.ops.length) waiting.push(entry);
       } else {
@@ -2173,13 +2261,17 @@
       }
       const safe = storeEntries();
       if (safe) clearDraft();
-      else openConfirmGate();
+      else stopWaiting();
       if (!safe || !closing) startDelivery();
     }
 
-    // Strona wróciła na ekran albo wróciła sieć: dosyła to, co jeszcze czeka.
+    // Strona wróciła na ekran albo wróciła sieć: dosyła to, co jeszcze czeka, i sprawdza, czy ktoś nie grał na innym
+    // urządzeniu.
     function resume() {
-      startDelivery();
+      const delivered = startDelivery();
+      if (!isReadyFlag || !outboxWorks() || !profileKnown || writesBlocked || restoredHere) return;
+      if (freshGate || !isOnline() || now() - freshAt < FRESH_GAP_MS) return;
+      refreshFromServer(delivered);
     }
 
     // --- profil -----------------------------------------------------------------
@@ -2218,6 +2310,12 @@
     function onProfileReload(listener) {
       profileListeners.add(listener);
       return () => profileListeners.delete(listener);
+    }
+
+    // Odbiorca podmiany dokumentu gry zręcznościowej nowszym z serwera (id gry, dokument); zwraca funkcję odłączenia.
+    function onGameReload(listener) {
+      gameListeners.add(listener);
+      return () => gameListeners.delete(listener);
     }
 
     // --- gry ----------------------------------------------------------------------
@@ -2262,9 +2360,15 @@
       return entry[recordKey(difficulty, mode)] || {};
     }
 
-    // Top 10 poziomu (i trybu) z dokumentu gry.
-    function topRuns(gameId, difficulty = "arcade", mode) {
-      return loadGame(gameId).then((doc) => clone(doc.top10?.[recordKey(difficulty, mode)] || []));
+    // Top 10 poziomu (i trybu) z dokumentu gry. `fresh` — najpierw sprawdza dokument na serwerze (wyniki z innego
+    // urządzenia; najwyżej CONFIRM_WAIT_MS, nie częściej niż co FRESH_GAP_MS); bez odpowiedzi — to, co jest w telefonie.
+    async function topRuns(gameId, difficulty = "arcade", mode, { fresh = false } = {}) {
+      await loadGame(gameId);
+      const known = now() - (freshGames.get(gameId) ?? -Infinity) < FRESH_GAP_MS;
+      if (fresh && !known && outboxWorks() && isOnline() && !unknownGames.has(gameId)) {
+        await withLimit(refreshGameFromServer(gameId), CONFIRM_WAIT_MS).catch(() => {});
+      }
+      return clone(game(gameId).top10?.[recordKey(difficulty, mode)] || []);
     }
 
     // Ostatnie rozgrywki z historii gry (najnowsze najpierw).
@@ -2953,6 +3057,7 @@
         else mergeHandlers.delete(gameId);
       },
       onProfileReload,
+      onGameReload,
       offlineReason: () => fallbackReason,
       backendKind: () => backend?.kind || null,
       deviceId: () => device.deviceId,
@@ -3046,6 +3151,8 @@
     DRAFT_KEY,
     DRAFT_GAP_MS,
     PAGE_LOCK,
+    FRESH_WAIT_MS,
+    FRESH_GAP_MS,
     WRITE_FIELD,
     valuesBefore,
     rebaseWrite,

@@ -22,6 +22,8 @@ const {
   DRAFT_KEY,
   DRAFT_GAP_MS,
   PAGE_LOCK,
+  FRESH_GAP_MS,
+  FRESH_WAIT_MS,
   RESTORE_WAIT_MS,
   WRITE_FIELD,
   rebaseWrite,
@@ -404,9 +406,13 @@ scenario(
     assert.deepEqual(await scores(), [300, 100, 50]);
     assert.equal((await profileOf(memory)).records.runner.runs, 2);
     assert.deepEqual(phone.device().bezPotwierdzenia, {}, "potwierdzona rozgrywka od razu znika z listy");
-    // Zwykły start (wszystko potwierdzone): jak dawniej najpierw pamięć telefonu, bez czekania na serwer.
+    // Zwykły start (wszystko potwierdzone): jak dawniej z pamięci telefonu, bez czekania na serwer (ten nie odpowiada).
     const next = await phone.open({ gameId: "runner", answers: false });
-    assert.equal(next.reads.includes(`server:${game}`), false);
+    assert.equal(next.cloud.isReady(), true);
+    assert.equal(
+      next.reads.find((read) => read.endsWith(game)),
+      `cache:${game}`,
+    );
   },
 );
 
@@ -1048,6 +1054,163 @@ test("spóźniony serwer: odpowiedź z błędem nie otwiera zapisów, strona pyt
   page.net = true;
   await phone.clock.advance(CONFIRM_RETRY_MS);
   assert.deepEqual(await scores(), [300, 100, 50]);
+});
+
+// --- 2026-12-30: granie na zmianę na dwóch urządzeniach -----------------------------------------------------
+
+const addXp = (page, xp) =>
+  page.cloud.updateProfile((profile) => {
+    profile.academy.xp += xp;
+  });
+const top = async (memory, gameId = "runner") =>
+  (await memory.getDoc(PATHS.game(gameId))).top10.arcade.map((row) => row.score);
+
+// Telefon grał dawno (`cache` — jego pamięć SDK), a tablet w międzyczasie: rozgrywka 900 i 100 pkt doświadczenia.
+async function phoneAndTablet() {
+  const memory = await seeded();
+  const phone = makePhone(memory);
+  const old = await phone.open({ gameId: "runner" });
+  old.cloud.submitRun("runner", { score: 500 });
+  await settle();
+  old.leave();
+  const cache = new MemoryBackend();
+  for (const path of [PATHS.meta, PATHS.profile, PATHS.game("runner")]) {
+    await cache.commit([{ type: "set", path, data: await memory.getDoc(path) }]);
+  }
+  const playTablet = async () => {
+    const tablet = await makePhone(memory, { deviceId: "d-tablet", clock: phone.clock }).open({ gameId: "runner" });
+    addXp(tablet, 100);
+    tablet.cloud.submitRun("runner", { score: 900 });
+    await tablet.cloud.flush();
+    tablet.leave();
+  };
+  return { memory, phone, cache, playTablet };
+}
+
+scenario("dwa urządzenia: po grze na tablecie rozgrywka na telefonie nie kasuje jego wyników", async () => {
+  const { memory, phone, cache, playTablet } = await phoneAndTablet();
+  await playTablet();
+  const page = await phone.open({ cache, gameId: "runner" });
+  assert.equal(
+    page.reads.find((read) => read.endsWith(PATHS.game("runner"))),
+    `cache:${PATHS.game("runner")}`,
+  );
+  addXp(page, 10);
+  const run = page.cloud.submitRun("runner", { score: 700 });
+  assert.deepEqual([run.newRecord, run.place, run.best.bestScore], [false, 2, 900]);
+  await page.cloud.flush();
+  assert.deepEqual(await top(memory), [900, 700, 500]);
+  const saved = await profileOf(memory);
+  assert.equal(saved.records.runner.arcade.bestScore, 900);
+  assert.equal(saved.records.runner.runs, 3);
+  assert.equal(saved.academy.xp, 210);
+  assert.equal((await memory.getDoc(PATHS.game("runner"))).historyCount, 3);
+  assert.deepEqual(page.errors, []);
+});
+
+scenario(
+  "dwa urządzenia: gra otwarta w tle na telefonie po powrocie dogania tablet (top 10, rekord, Akademia)",
+  async () => {
+    const { memory, phone, playTablet } = await phoneAndTablet();
+    const page = await phone.open({ gameId: "runner" });
+    const seen = [];
+    page.cloud.onGameReload((gameId, doc) => seen.push([gameId, doc.top10.arcade.length]));
+    addXp(page, 1);
+    page.cloud.suspend();
+    await phone.clock.advance(60_000);
+    await playTablet();
+    await phone.clock.advance(60_000);
+    const doc = page.cloud.game("runner");
+    page.cloud.resume();
+    // Z Web Locks: rozgrywka skończona, zanim przyszła odpowiedź serwera, czeka na nią w szkicu.
+    if (!withLocks) await settle();
+    addXp(page, 10);
+    page.cloud.submitRun("runner", { score: 700 });
+    assert.equal(phone.drafts().length, withLocks ? 1 : 0);
+    await settle();
+    assert.deepEqual(await top(memory), [900, 700, 500]);
+    const saved = await profileOf(memory);
+    assert.equal(saved.records.runner.arcade.bestScore, 900);
+    assert.equal(saved.records.runner.runs, 3);
+    assert.equal(saved.academy.xp, 211);
+    assert.equal(page.cloud.profile().academy.xp, 211);
+    assert.equal(page.cloud.game("runner"), doc, "gra trzyma ten sam obiekt dokumentu");
+    assert.deepEqual(
+      (await page.cloud.topRuns("runner")).map((row) => row.score),
+      [900, 700, 500],
+    );
+    assert.deepEqual(seen, [["runner", withLocks ? 3 : 2]]);
+    assert.deepEqual([phone.drafts(), phone.outbox()], [[], []]);
+  },
+);
+
+test("jedno urządzenie: powrót do karty niczego nie zmienia i nie pyta serwera częściej niż co FRESH_GAP_MS", async () => {
+  const { memory, phone } = await phoneAndTablet();
+  const page = await phone.open({ gameId: "runner" });
+  await page.cloud.flush();
+  let reloads = 0;
+  page.cloud.onProfileReload(() => (reloads += 1));
+  page.cloud.onGameReload(() => (reloads += 1));
+  const asked = () => page.reads.filter((read) => read === `server:${PATHS.profile}`).length;
+  const before = asked();
+  const commits = page.commits.length;
+  page.cloud.suspend();
+  page.cloud.resume();
+  await settle();
+  assert.equal(asked(), before, "szybki powrót bez pytania");
+  await phone.clock.advance(FRESH_GAP_MS);
+  page.cloud.suspend();
+  page.cloud.resume();
+  await settle();
+  assert.equal(asked(), before + 1);
+  assert.equal(reloads, 0);
+  assert.equal(page.commits.length, commits);
+  assert.deepEqual(await top(memory), [500]);
+  // Bez sieci: żadnych pytań i zwykły zapis do kolejki SDK.
+  page.net = false;
+  await phone.clock.advance(FRESH_GAP_MS);
+  page.cloud.resume();
+  page.cloud.submitRun("runner", { score: 100 });
+  await settle();
+  assert.equal(asked(), before + 1);
+  assert.deepEqual(await top(memory), [500, 100]);
+});
+
+test("serwer milczy po starcie: zapis czeka najwyżej FRESH_WAIT_MS, a przy wyjściu niczego nie gubi", async () => {
+  const { memory, phone, cache, playTablet } = await phoneAndTablet();
+  const slow = await phone.open({ cache, gameId: "runner", answers: false });
+  slow.cloud.submitRun("runner", { score: 700 });
+  await phone.clock.advance(FRESH_WAIT_MS - 1);
+  assert.deepEqual(await top(memory), [500]);
+  await phone.clock.advance(1);
+  assert.deepEqual(await top(memory), [700, 500], "dłużej nie czeka");
+  slow.leave();
+
+  await playTablet();
+  for (const end of ["leave", "die"]) {
+    const page = await phone.open({ cache, gameId: "runner", answers: false });
+    page.cloud.submitRun("runner", { score: end === "die" ? 800 : 750 });
+    page[end]();
+  }
+  await phone.open();
+  assert.deepEqual(await top(memory), [900, 800, 750, 700, 500]);
+  assert.equal((await profileOf(memory)).records.runner.runs, 5);
+});
+
+test("Rekordy: `fresh` uzupełnia listę o rozgrywki z drugiego urządzenia, a bez serwera zostaje ta z telefonu", async () => {
+  const { phone, cache, playTablet } = await phoneAndTablet();
+  await playTablet();
+  const scores = async (page, options) =>
+    (await page.cloud.topRuns("runner", "arcade", undefined, options)).map((row) => row.score);
+  const menu = await phone.open({ cache });
+  assert.deepEqual(await scores(menu), [500]);
+  assert.deepEqual(await scores(menu, { fresh: true }), [900, 500]);
+  const reads = menu.reads.length;
+  assert.deepEqual(await scores(menu, { fresh: true }), [900, 500]);
+  assert.equal(menu.reads.length, reads, "świeżej listy nie pobiera drugi raz");
+  menu.leave();
+  const offline = await phone.open({ cache, net: false });
+  assert.deepEqual(await scores(offline, { fresh: true }), [900, 500]);
 });
 
 test("baza w pamięci strony (testy, demo, awaria SDK): poczekalnia nie działa", async () => {

@@ -880,6 +880,7 @@ shell.onChange?.((change) => {
 });
 
 showRecord();
+cloud?.onProfileReload?.(showRecord);
 cloud?.ready
   ?.then(() => cloud.loadGame(GAME_ID))
   .then(() => {

@@ -174,7 +174,8 @@ Amic) — sposób omijania się nie zmienia. Przeszkody pojawiają się z mgły 
 
 Wybrany poziom zapamiętuje się w chmurze. Rekord każdego poziomu widać na ekranie tytułowym, a po biegu —
 na ekranie wyników (z miejscem w top 10). Ekran wyników pokazuje też ukończone plansze, zdobyte gwiazdki (na 12),
-dystans, najlepsze combo, „O włos!”, uniki przed dzikami, złapane kózki i liczbę trafień.
+dystans, najlepsze combo, „O włos!”, uniki przed dzikami, złapane kózki i liczbę trafień. Gdy grasz na zmianę na telefonie
+i tablecie (z internetem), wyniki z obu są na jednej liście top 10.
 
 Sowie Tory posuwają też **misje garderoby** sowy (zakładka Sowa w dawnym menu): liście, „O włos!”, combo ×4, dodatkowe
 życie, a **ukończenie kampanii na poziomie Chaos** daje Kapelusz ogrodnika.

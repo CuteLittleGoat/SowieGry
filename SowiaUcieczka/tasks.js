@@ -207,6 +207,22 @@ export function normalizeTasks(saved, random = Math.random) {
   return { level: levelFor(completed), completed, active };
 }
 
+/**
+ * Zadania po biegu, gdy w międzyczasie doszły nowsze z innego urządzenia: `start` — stan sprzed biegu, `outcome` — po
+ * biegu, `current` — z bazy. Liczba ukończonych się sumuje (Sowi mnożnik się nie cofa), zadania zostają te z bazy bez
+ * zrobionych w tym biegu (w ich miejsce nowe), z lepszym postępem.
+ */
+export function joinTasks(start, outcome, current, random = Math.random) {
+  const after = new Map(outcome.active.map((slot) => [slot.id, slot.progress]));
+  const done = new Set(start.active.map((slot) => slot.id).filter((id) => !after.has(id)));
+  const active = current.active
+    .filter((slot) => !done.has(slot.id))
+    .map((slot) => ({ id: slot.id, progress: Math.max(slot.progress, after.get(slot.id) || 0) }));
+  while (active.length < TASK_SLOTS) active.push(pickTask(active, random, [...done]));
+  const completed = current.completed + Math.max(0, outcome.completed - start.completed);
+  return normalizeTasks({ completed, active }, random);
+}
+
 // Opis zadań do wyświetlenia (ekran tytułowy, wyniki).
 export function describeTasks(data, extra = {}) {
   return data.active.map((slot) => {

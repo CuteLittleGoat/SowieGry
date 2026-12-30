@@ -485,14 +485,19 @@ export function createOwlTab({
         </dl>
         <h3>Top 10 — ${modeLabel ? `${modeLabel}, ` : ""}${DIFFICULTIES.find(([key]) => key === difficulty)[1]}</h3>
         <div data-top><p>Wczytuję…</p></div>`;
+      // Lista z telefonu od razu, a w tle — jeśli jest inna — uzupełniona z serwera o rozgrywki z innego urządzenia.
       const current = (request += 1);
-      let rows = [];
-      try {
-        rows = await cloud.topRuns(gameId, difficulty, mode);
-      } catch (_error) {
-        rows = null;
-      }
+      const read = (options) => cloud.topRuns(gameId, difficulty, mode, options).catch(() => null);
+      const rows = await read();
       if (current !== request) return;
+      showTop(rows);
+      read({ fresh: true }).then((fresh) => {
+        if (current === request && fresh && JSON.stringify(fresh) !== JSON.stringify(rows)) showTop(fresh);
+      });
+    }
+
+    // Lista 10 najlepszych rozgrywek (null — nie udało się wczytać).
+    function showTop(rows) {
       const holder = content.querySelector("[data-top]");
       if (!rows) holder.innerHTML = "<p>Nie udało się wczytać wyników — spróbuj za chwilę.</p>";
       else if (!rows.length) holder.innerHTML = "<p>Brak rozgrywek na tym poziomie. Zagraj, żeby ustanowić rekord!</p>";

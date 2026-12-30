@@ -2,9 +2,10 @@
 // i emulator: strój założony w Szafie tuż przed wejściem do gry, kilka szybkich stron pod rząd, wyjście w chwili zapisu
 // (licznik rozgrywek dokładnie raz), wyjście przed potwierdzeniem z serwera i drugi telefon, który w międzyczasie grał
 // dalej. Od 2026-12-30: karta, która ginie bez uprzedzenia (szkice zmian), i serwer spóźniający się z odpowiedzią
-// o niepotwierdzonej rozgrywce. Testy jednostkowe z awariami: tests/unit/poczekalnia-zapisow.test.mjs.
+// o niepotwierdzonej rozgrywce, oraz granie na zmianę na dwóch urządzeniach (top 10, rekord, zadania biegu, Rekordy).
+// Testy jednostkowe z awariami: tests/unit/poczekalnia-zapisow.test.mjs.
 const http = require("node:http");
-const { test, expect, newDevice, waitForCloud } = require("../fixtures");
+const { test, expect, newDevice, setVisibility, waitForCloud } = require("../fixtures");
 const { cloudUrl, readDoc, seedDoc, uniqueProject } = require("../emulator");
 
 const profil = (project) => readDoc(project, "sowiegry/profil");
@@ -359,4 +360,71 @@ test("tło i zamknięta karta: zmiana z telefonu dochodzi przy następnym otwarc
   expect((await profil(project)).shop.wyglad.skorka).toBe("skorka:burza");
   await expect.poll(() => poczekalnia(powrot)).toEqual([]);
   await expect.poll(() => powrot.evaluate(() => SowieCloud.profile().academy.xp)).toBe(515);
+});
+
+test("na zmianę na dwóch urządzeniach: top 10, rekord i Sowi mnożnik się nie cofają, a Rekordy pokazują obie listy (emulator)", async ({
+  page,
+  browser,
+}, testInfo) => {
+  test.setTimeout(120_000);
+  const project = uniqueProject(testInfo);
+  const zadania = [
+    { id: "x", progress: 0 },
+    { id: "y", progress: 0 },
+  ];
+  await seedDoc(project, "sowiegry/meta", { schemaVersion: 1 });
+  await seedDoc(project, "sowiegry/profil", { schemaVersion: 1, name: "Sowa", academy: { xp: 100, feathers: 10 } });
+  await seedDoc(project, "sowiegry/profil/sowiegry_gry/runner", { tasks: { level: 1, completed: 0, active: zadania } });
+  const rozgrywka = (strona, score) =>
+    strona.evaluate((wynik) => {
+      SowieCloud.submitRun("runner", { score: wynik });
+      return SowieCloud.flush();
+    }, score);
+  const baza = async () => {
+    const zapis = await profil(project);
+    const gra = await readDoc(project, "sowiegry/profil/sowiegry_gry/runner");
+    return [
+      gra.top10.arcade.map((wpis) => wpis.score),
+      zapis.records.runner.arcade.bestScore,
+      zapis.records.runner.runs,
+    ];
+  };
+
+  // Telefon gra, a potem gra zostaje na nim otwarta w tle.
+  await idz(page, "/SowiaUcieczka/", project);
+  await rozgrywka(page, 500);
+  await page.evaluate(() => SowieCloud.flush());
+  await setVisibility(page, "hidden");
+  await page.waitForTimeout(10_500);
+
+  // Tablet: lepsza rozgrywka i 6 ukończonych zadań biegu.
+  const { context } = await newDevice(browser, testInfo.project.use);
+  const tablet = await context.newPage();
+  await idz(tablet, "/SowiaUcieczka/", project);
+  await tablet.evaluate(() =>
+    SowieCloud.updateGame("runner", (dokument) => {
+      dokument.tasks = { ...dokument.tasks, level: 3, completed: 6 };
+    }),
+  );
+  await rozgrywka(tablet, 900);
+  expect(await baza()).toEqual([[900, 500], 900, 2]);
+
+  // Powrót do gry na telefonie i od razu koniec następnej rozgrywki.
+  await setVisibility(page, "visible");
+  await rozgrywka(page, 700);
+  expect(await baza()).toEqual([[900, 700, 500], 900, 3]);
+  expect(await page.evaluate(() => SowiaUcieczka.tasks().level)).toBe(3);
+  await expect(page.locator("[data-multiplier]").first()).toHaveText("×3");
+
+  // Tablet zna tylko dwie rozgrywki, ale okno Rekordów dociąga z serwera wszystkie trzy. Potem gra od nowa.
+  await idz(tablet, "/menu.html", project);
+  await tablet.getByRole("tab", { name: "Sowa" }).tap();
+  await tablet.locator('[data-records="runner"]').tap();
+  const okno = tablet.getByRole("dialog", { name: /Rekordy — Sowia Ucieczka/ });
+  await expect(okno.locator(".menu-top li strong")).toHaveText(["900 pkt", "700 pkt", "500 pkt"]);
+  await rozgrywka(page, 800);
+  await idz(tablet, "/SowiaUcieczka/", project);
+  await rozgrywka(tablet, 600);
+  expect(await baza()).toEqual([[900, 800, 700, 600, 500], 900, 5]);
+  await context.close();
 });

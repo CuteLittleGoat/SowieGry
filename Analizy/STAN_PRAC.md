@@ -4,7 +4,7 @@ Ten plik opisuje **tylko obecne zadanie** i służy do wznowienia pracy po przer
 (razem z commitem etapu). Poprzednie zadania są skończone i opublikowane: Sowie Fiolki, event „Sowa Alchemik” i mapa
 „post-apo” (`git show be5498b:Analizy/STAN_PRAC.md`), „Kto liże cukierki?” (`git show 09c1cca:Analizy/STAN_PRAC.md`).
 
-- Prośby właściciela słowo w słowo: `UWAGI_WLASCICIELA.md`, tabela „Prośby bieżące”, wiersze K18–K24.
+- Prośby właściciela słowo w słowo: `UWAGI_WLASCICIELA.md`, tabela „Prośby bieżące”, wiersze K18–K26.
 - Plan i różnice względem planu: `ANALIZA_17_Sowi_Pupil.md` (rozdz. 14 i 20).
 - Stałe zasady pracy, testy i baza: `../docs/Documentation.md`, rozdz. „Stałe zasady pracy i decyzje”.
 
@@ -42,14 +42,19 @@ Naprawione 2026-12-30 na prośbę właściciela („Napraw luki w zapisie”, uw
    może tylko zmiana z ostatniej sekundy lub dwóch, a skończona rozgrywka zostaje.
 2. **Top 10** — gdy serwer spóźnia się z odpowiedzią o niepotwierdzonej rozgrywce, zapisy strony czekają na porównanie
    z bazą, a listy się łączą.
+3. **Granie na zmianę na dwóch urządzeniach** („Napraw top 10”, uwaga K26; w dokumentacji rozdział o tej samej nazwie) —
+   po starcie i po powrocie do karty strona sprawdza na serwerze profil i dokument gry zręcznościowej, a jej zapisy czekają
+   na odpowiedź najwyżej 8 s. Wcześniej ginęły wyniki z top 10, a gdy gra stała otwarta w tle — także rekord
+   i doświadczenie z drugiego urządzenia. Okno „Rekordy” też uzupełnia listę z serwera.
 
-Znalezione przy okazji, **nienaprawiane bez zgody właściciela** (obie były wcześniej):
+Znane, **nienaprawiane bez zgody właściciela** (wszystkie były wcześniej):
 
-3. **Top 10 na dwóch urządzeniach.** Gra zręcznościowa startuje z listą z pamięci telefonu i nie sprawdza jej na serwerze.
-   Po grze na tablecie następna rozgrywka na telefonie zapisuje listę bez wyników z tabletu. Rekord i historia zostają.
-   Pomysł: odświeżać dokument gry z serwera w tle po starcie, tak jak profil.
 4. **Liczniki (np. zebrane liście) policzone dwa razy.** Gdy strona zniknie między zapisem w bazie a potwierdzeniem, SDK
    Firestore wysyła zapis drugi raz. Rozgrywki są chronione wpisem historii, a sam licznik nie. Nic nie ginie.
+5. **Rozgrywka bez sieci na jednym urządzeniu po grze na drugim.** Strona nie ma jak sprawdzić bazy, więc po powrocie sieci
+   lista top 10 (i rekord, jeśli tamten był wyższy) może się cofnąć. Historia rozgrywek zostaje.
+6. **Dłuższa gra bez sieci.** Zmiany czekające ponad 10 minut mogą doliczyć doświadczenie i piórka dwa razy, na korzyść
+   gracza.
 
 ## Jak testować
 
