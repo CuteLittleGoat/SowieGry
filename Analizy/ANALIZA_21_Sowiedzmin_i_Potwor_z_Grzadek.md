@@ -1,7 +1,7 @@
 # Analiza 21 — event „Sowiedźmin i Potwór z Grządek”
 
 Data: 2026-12-30. Prośba właściciela: `UWAGI_WLASCICIELA.md`, wiersz K31. Właściciel
-przyjął rekomendacje 2026-12-30 (rozdz. 10), wdrożenie w toku. Opis gotowego kodu będzie w
+przyjął rekomendacje 2026-12-30 (rozdz. 10), event wdrożony tego samego dnia. Opis gotowego kodu jest w
 `../SowieEventy/docs/Documentation.md` i w dokumentacji gier.
 
 ## 1. W skrócie
