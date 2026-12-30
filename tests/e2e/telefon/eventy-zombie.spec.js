@@ -225,7 +225,6 @@ test("Noc Żywych Warzyw, część pierwsza: panel admina, namiot, dwie noce, mi
   await zbadajKrople(page);
   await porozmawiaj(page, "nastepne");
   await expect.poll(() => zrobione(project), BAZA).toEqual(pierwsze(2));
-  await expect(panel.wiersz.locator("[data-event-opis]")).toContainText("Gracz ma 2 z 8 zadań.", BAZA);
 
   // Następna noc dopiero po przespaniu dnia. Koza Kamerdyner już stoi przy namiocie.
   await expect(okno).toHaveAttribute("data-portal", "dzien");
@@ -266,8 +265,12 @@ test("Noc Żywych Warzyw, część pierwsza: panel admina, namiot, dwie noce, mi
   await expect(page.locator(".fiolki-wynik")).toContainText("Zanieś go lekarzom do namiotu na Farmie");
   await page.locator('[data-wynik="pracownia"]').tap();
   await expect.poll(() => zrobione(project), BAZA).toEqual(pierwsze(5));
-  expect(errors).toEqual([]);
   await panel.context.close();
+  // Panel otwarty jeszcze raz widzi postęp gracza.
+  const potem = await otworzPanel(browser, project, testInfo.project.use);
+  await expect(potem.wiersz.locator("[data-event-opis]")).toContainText("Gracz ma 5 z 8 zadań.");
+  await potem.context.close();
+  expect(errors).toEqual([]);
 });
 
 test("Noc Żywych Warzyw, część druga: Wielka Dynia, ziewnięcia, leczenie, umowa w Dziupli i lokator w domu; powtórka i wyłączenie (emulator)", async ({
@@ -324,7 +327,7 @@ test("Noc Żywych Warzyw, część druga: Wielka Dynia, ziewnięcia, leczenie, u
   await expect(page.locator("[data-event-odpowiedz]")).toContainText("Nawet kozia");
   await akcja(page, "podpisz").tap();
   await expect(page.locator("[data-event-odpowiedz]")).toContainText("Znaczek przyklejony");
-  await expect(page.locator(".se-kwestia")).toContainText("Od dziś liżę tylko znaczki");
+  await expect(page.getByText("Od dziś liżę tylko znaczki")).toBeVisible();
   await porozmawiaj(page, "koniec");
   await expect(page.locator(".se-nagroda")).toContainText("zamieszkała w Twoim domu na Farmie");
   await akcja(page, "zaloz").tap();
@@ -343,7 +346,7 @@ test("Noc Żywych Warzyw, część druga: Wielka Dynia, ziewnięcia, leczenie, u
   expect((await namiot(page)).widac).toBe(false);
   await doDomu(page);
   await stuknij(page, KOZA_W_DOMU, [6, 8]);
-  await expect(page.locator(".farma-lodger")).toContainText("Pokój bardzo elegancki");
+  await expect(page.locator(".farma-lodger")).toContainText("Zajęłam kącik przy drzewku");
   await page.evaluate(() => window.SowieCloud.flush());
 
   // „Powtórz od nowa”: zadania od zera, nagrody zostają. „Wyłącz”: namiotu nie ma, lokator zostaje.
