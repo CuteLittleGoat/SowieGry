@@ -785,6 +785,10 @@ i miętowe `#9ff0e2`, złoto `#ffc933`, szkło `#d9f2ff`, karton `#c99a68`. Tuł
 chichocze (`se-duch-chichot`), dzwoniący i kichający drży (`se-duch-dzwoni`), złapany maleje i znika w 0,5 s. Przy „Mniej ruchu”
 animacje stoją, a duszki nie bujają się w górę i w dół.
 
+W telefonie trzymanym poziomo (wysokość do 560 px) arkusz w widokach `lowy` i `buurmistrz` ma do 780 px i dwie kolumny: zdanie,
+podpowiedź i przyciski po lewej (`.se-lowy` ma `display: contents`), strych albo słoik po prawej w czterech rzędach. Strych ma
+wtedy szerokość `(100dvh − 84px) × 0,97`, najmniej 200 px, więc razem z przyciskiem mieści się na ekranie bez przewijania.
+
 ## `silnik/panel.js`
 
 - `eventyHtml(cloud)` — wiersz `[data-event-wiersz]` na event: nazwa, plakietka „włączony”, „wyłączony” albo „w

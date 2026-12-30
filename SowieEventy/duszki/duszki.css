@@ -257,6 +257,37 @@
   }
 }
 
+/* Telefon trzymany poziomo: strych (albo słoik) po prawej, zdanie i przyciski po lewej — wszystko widać bez przewijania. */
+@media (orientation: landscape) and (max-height: 560px) {
+  .se-duszki:is([data-widok="lowy"], [data-widok="buurmistrz"]) .dz-topup-sheet {
+    width: min(100%, 780px);
+    max-width: none;
+  }
+
+  .se-duszki:is([data-widok="lowy"], [data-widok="buurmistrz"]) .dz-sheet-body {
+    display: grid;
+    grid-template-rows: repeat(3, auto) 1fr;
+    grid-template-columns: 1fr auto;
+    gap: 10px 14px;
+    align-items: start;
+  }
+
+  .se-duszki .se-lowy {
+    display: contents;
+  }
+
+  .se-duszki :is([data-lowy-strych], .se-sloik) {
+    grid-row: 1 / 5;
+    grid-column: 2;
+  }
+
+  .se-duszki .se-strych {
+    width: calc((100vh - 84px) * 0.97);
+    width: calc((100dvh - 84px) * 0.97);
+    min-width: 200px;
+  }
+}
+
 .sowie-reduced-effects .se-duch-postac {
   animation: none !important;
 }
