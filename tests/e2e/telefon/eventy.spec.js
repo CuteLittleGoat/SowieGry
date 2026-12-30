@@ -17,7 +17,8 @@ async function openPanel(browser, project, options) {
   // Karta portfela (tu: „jeszcze nie istnieje”) dochodzi po chwili nad kartą eventów i spycha przyciski niżej —
   // dopiero potem stukamy.
   await expect(page.locator("[data-admin-create]")).toBeVisible();
-  await expect(page.locator("[data-event-wiersz]")).toHaveCount(5);
+  const ile = await page.evaluate(async () => (await import("/SowieEventy/rejestr.js")).EVENTY.length);
+  await expect(page.locator("[data-event-wiersz]")).toHaveCount(ile);
   // Karta eventów jest na początku zwinięta.
   await expect(wierszEventu(page)).toBeHidden();
   await page.locator("[data-events-box] summary").tap();
