@@ -28,6 +28,17 @@ export function zbiorHtml(zadanie, { zrobione, cel, gotowe }, { DOWODY }) {
 }
 
 /**
+ * Własne okno eventu w grze (pole `okno` w sceny.js) bez listy zbiorów, np. rozmowa przy portalu. `dane` dostaje okno razem
+ * z fabułą i rysunkami. → uchwyt okna albo null.
+ */
+export async function pokazOkno(event, dane) {
+  const sceny = scenyEventu(event.id);
+  if (!sceny?.okno) return null;
+  await Promise.all([dolaczStyle(STYLE), dolaczStyle(sceny.style)]);
+  return sceny.okno({ ...dane, event, fabula: sceny.fabula, grafiki: sceny.grafiki });
+}
+
+/**
  * Okno z postępem zadań w grze. `zbiory` z `createTropy().zbiory()`, `show({ title, content, className, actions })` —
  * okno gry (np. `sheets.show` Farmy). Napisy: `fabula.kociolek`. `zjazd` — co robi dodatkowy przycisk (np. winda do
  * Neonowa); pokazuje się, gdy event ma na niego napis `fabula.kociolek.zjazd`. Event z własnym oknem (pole `okno` w

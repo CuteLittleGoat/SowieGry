@@ -12,6 +12,7 @@ import {
   noirTransform,
   paletteTransform,
   postapoTransform,
+  sowiedzminTransform,
   speciesById,
   speciesTransform,
 } from "../world/species.js";
@@ -143,7 +144,8 @@ export function reconcileLooks({ cloud, wallet } = {}) {
  * prześcieradło zamiast tułowia (`ghostTransform`), „Sowa Noir” (`"noir"`) — kapelusz i prochowiec (`noirTransform`),
  * „Sowa Alchemik” (`"alchemik"`) — gogle i peleryna (`alchemikTransform`), „Sowa Czarodziej” (`"czarodziej"`) — szata,
  * okulary, szalik i czapka (`czarodziejTransform`), „Sowa Cyberpunk” (`"cyberpunk"`) — irokez, świecąca opaska i kurtka
- * (`cyberpunkTransform`), „Sowa Postapo” (`"postapo"`) — kurtka bez jednego rękawa (`postapoTransform`),
+ * (`cyberpunkTransform`), „Sowa Postapo” (`"postapo"`) — kurtka bez jednego rękawa (`postapoTransform`), „Sowiedźmin”
+ * (`"sowiedzmin"`) — biała kitka, kubraczek z ćwiekami, amulet i dwa miecze (`sowiedzminTransform`),
  * inne — przekolorowanie części Sówki paletą skórki.
  */
 export function skinTransform(skin, dayKey = "") {
@@ -153,6 +155,7 @@ export function skinTransform(skin, dayKey = "") {
   if (skin?.pattern === "czarodziej") return czarodziejTransform();
   if (skin?.pattern === "cyberpunk") return cyberpunkTransform();
   if (skin?.pattern === "postapo") return postapoTransform();
+  if (skin?.pattern === "sowiedzmin") return sowiedzminTransform();
   return paletteTransform(skinColors(skin, dayKey));
 }
 

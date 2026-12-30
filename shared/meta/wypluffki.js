@@ -16,6 +16,7 @@ import {
   CZARODZIEJ_PALETTE,
   NOIR_PALETTE,
   POSTAPO_PALETTE,
+  SOWIEDZMIN_PALETTE,
 } from "../world/species.js";
 
 export const WYPLUFFKI_VERSION = 1;
@@ -148,6 +149,15 @@ export const CATALOG = Object.freeze([
     "legendarny",
     "Skórzana kurtka bez jednego rękawa, chusta i skarpetki na każdą okazję. Nagroda za Ostatnią czystą skarpetkę.",
     { colors: POSTAPO_PALETTE, pattern: "postapo", event: "postapo" },
+  ),
+  // Nagroda za Sowi Event „Sowiedźmin i Potwór z Grządek” (Analiza 21) — jak wyżej, nigdy nie jest w sprzedaży.
+  item(
+    "skorka:sowiedzmin",
+    "Sowiedźmin",
+    0,
+    "legendarny",
+    "Biała kitka, dwa miecze, amulet z głową sowy i plasterek. Hu. Nagroda za Sowiedźmina i Potwora z Grządek.",
+    { colors: SOWIEDZMIN_PALETTE, pattern: "sowiedzmin", event: "sowiedzmin" },
   ),
   skin(
     "skorka:teczowa",

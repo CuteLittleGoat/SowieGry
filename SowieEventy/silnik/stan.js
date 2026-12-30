@@ -44,9 +44,13 @@ function wpisz(wezel, pole, klucz, wartosc) {
   wezel[pole][klucz] = wartosc;
 }
 
+/** Czy zadanie jest już otwarte: zrobione wszystkie zadania z jego pola `po` (bez pola — od razu). */
+export const czyOtwarte = (zadanie, postep) => (zadanie.po || []).every((id) => czas(postep.wskazowki[id]));
+
 /**
- * Postęp śledztwa do pokazania: { start, final, znalezione (wskazówki w kolejności eventu), brakuje, ile, wszystkie,
- * komplet }. Nieznane identyfikatory (np. z nowszej wersji) nie są liczone.
+ * Postęp śledztwa do pokazania: { start, final, znalezione (wskazówki w kolejności eventu), brakuje, dostepne (te
+ * z brakujących, które są już otwarte), ile, wszystkie, komplet }. Nieznane identyfikatory (np. z nowszej wersji) nie są
+ * liczone.
  */
 export function stanSprawy(event, profil, edycja) {
   const postep = postepEdycji(profil, event.id, edycja);
@@ -57,6 +61,7 @@ export function stanSprawy(event, profil, edycja) {
     final: postep.final,
     znalezione,
     brakuje,
+    dostepne: brakuje.filter((wskazowka) => czyOtwarte(wskazowka, postep)),
     ile: znalezione.length,
     wszystkie: event.wskazowki.length,
     komplet: !brakuje.length,

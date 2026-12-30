@@ -371,3 +371,61 @@ export function postapoTransform() {
     return (file === "sowa/skrzydlo-prawe.svg" ? bare : recolor)(file, text);
   };
 }
+
+// ---------- Skórka „Sowiedźmin” (nagroda za Sowi Event „Sowiedźmin i Potwór z Grządek”, Analiza 21) ----------
+
+// Sówka ze Szkoły Sowy: białe piórka spięte w kitkę, plasterek na policzku, skórzany kubraczek z ćwiekami, amulet z głową
+// sowy i dwa miecze na plecach. Części tułowia są osobno, bo w evencie Sowiedźmin odzyskuje miecze po kolei
+// (SowieEventy/sowiedzmin/grafiki.js).
+export const SOWIEDZMIN_PALETTE = Object.freeze({
+  dark: "#6b4a3a", // skrzydła (skórzane rękawy)
+  body: "#c9a582",
+  face: "#fbeedb",
+  belly: "#fff4e0",
+  beak: "#f59e3b",
+});
+const REKOJESC = (x, y, obrot, jelec, uchwyt, galka) =>
+  `<g transform="translate(${x} ${y}) rotate(${obrot})" stroke="#3b2f4a" stroke-width="3" stroke-linejoin="round"><rect x="-3.6" y="-25" width="7.2" height="20" rx="2.4" fill="${uchwyt}"/><path d="M-2.4 -19.6 l4.8 2.8 M-2.4 -13.6 l4.8 2.8" stroke-width="1.6"/><rect x="-10" y="-8" width="20" height="6.6" rx="3.2" fill="${jelec}"/><circle cx="0" cy="-27" r="4.6" fill="${galka}"/></g>`;
+/** Rękojeści mieczy wystające zza ramienia: stalowego i srebrnego. */
+export const SOWIEDZMIN_MIECZE = Object.freeze({
+  srebrny: REKOJESC(107, 57, 31, "#eef3ff", "#4d6fb0", "#eef3ff"),
+  stalowy: REKOJESC(95, 35, 15, "#b9bfd0", "#8a4a3a", "#e0b04a"),
+});
+export const SOWIEDZMIN_BODY_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128">
+  ${SOWIEDZMIN_MIECZE.srebrny}
+  <g stroke="#3b2f4a" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M36 46 L21 24 Q38 25 52 35 Z" fill="#e3deef"/>
+    <path d="M92 46 L107 24 Q90 25 76 35 Z" fill="#e3deef"/>
+    <path d="M64 26 C92 26 106 46 106 74 C106 102 88 118 64 118 C40 118 22 102 22 74 C22 46 36 26 64 26 Z" fill="#c9a582"/>
+  </g>
+  ${SOWIEDZMIN_MIECZE.stalowy}
+  <path d="M64 44 C58 38 50 36 44 37 C32 39 26 48 26 58 C26 70 36 78 46 78 C54 78 60 74 64 70 C68 74 74 78 82 78 C92 78 102 70 102 58 C102 48 96 39 84 37 C78 36 70 38 64 44 Z" fill="#fbeedb"/>
+  <g stroke="#3b2f4a" stroke-width="3" stroke-linejoin="round">
+    <path d="M23 78 C34 88 48 92 64 92 C80 92 94 88 105 78 C105 101 90 118 64 118 C38 118 23 101 23 78 Z" fill="#5b4038"/>
+    <path d="M64 92 V118" fill="none"/>
+    <path d="M22 71 C31 82 41 86 51 88 L44 99 C33 96 25 90 20 81 Z M106 71 C97 82 87 86 77 88 L84 99 C95 96 103 90 108 81 Z" fill="#7d5a48"/>
+    <path d="M31 79 C42 86 52 89 64 89 C76 89 86 86 97 79 L95 88 C85 94 75 96 64 96 C53 96 43 94 33 88 Z" fill="#a3324e"/>
+  </g>
+  <g fill="#e6ebf7" stroke="#3b2f4a" stroke-width="1.6">
+    <circle cx="30" cy="85" r="2.3"/><circle cx="37" cy="90" r="2.3"/><circle cx="98" cy="85" r="2.3"/><circle cx="91" cy="90" r="2.3"/>
+    <circle cx="36" cy="103" r="2.1"/><circle cx="44" cy="109" r="2.1"/><circle cx="92" cy="103" r="2.1"/><circle cx="84" cy="109" r="2.1"/>
+  </g>
+  <path d="M49 94 Q54 101 60 103 M79 94 Q74 101 68 103" fill="none" stroke="#3b2f4a" stroke-width="4.4" stroke-linecap="round"/><path d="M49 94 Q54 101 60 103 M79 94 Q74 101 68 103" fill="none" stroke="#e6ebf7" stroke-width="1.8" stroke-linecap="round"/>
+  <path d="M55 101 L54 93.6 L60 97 H68 L74 93.6 L73 101 C76 107 71 114 64 114 C57 114 52 107 55 101 Z" fill="#dfe6f5" stroke="#3b2f4a" stroke-width="2.8" stroke-linejoin="round"/>
+  <circle cx="60.4" cy="103" r="2.5" fill="#ffc933" stroke="#3b2f4a" stroke-width="1.3"/><circle cx="67.6" cy="103" r="2.5" fill="#ffc933" stroke="#3b2f4a" stroke-width="1.3"/><path d="M62.4 106.4 H65.6 L64 109.4 Z" fill="#f59e3b"/>
+  <g stroke="#3b2f4a" stroke-width="3.4" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M50 27 C40 22 36 14 38 5 C43 9 46 9 50 8 C51 3 56 1 61 2 C60 6 62 8 65 9 C73 13 74 21 70 28 Z" fill="#f6f4fc"/>
+    <path d="M21 70 C15 46 32 23 64 23 C96 23 113 46 107 70 C109 78 107 84 104 88 C101 80 101 72 100 63 C98 52 92 43 82 38 C76 36 70 37 64 41 C58 37 52 36 46 38 C36 43 30 52 28 63 C27 72 27 80 24 88 C21 84 19 78 21 70 Z" fill="#f6f4fc"/>
+    <path d="M50 26.6 Q60 30.4 71 26.4 L69.6 20.6 Q60 24 51.6 20.8 Z" fill="#a3324e" stroke-width="2.8"/>
+  </g>
+  <path d="M44 14 Q50 14 54 18 M34 44 Q40 34 52 31 M94 44 Q88 34 76 31 M24.6 62 Q24 70 24.4 77 M103.4 62 Q104 70 103.6 77" fill="none" stroke="#cfc8e0" stroke-width="2.4" stroke-linecap="round"/>
+  <ellipse cx="38" cy="75.4" rx="5.6" ry="3" fill="#ff9fb2"/>
+  <g transform="rotate(-20 81 76.4)"><rect x="72.6" y="73" width="16.8" height="6.8" rx="3.4" fill="#ffd9b8" stroke="#3b2f4a" stroke-width="2.2"/><path d="M78.6 75.2 v2.4 M81 75.2 v2.4 M83.4 75.2 v2.4" stroke="#d69a6a" stroke-width="1.4" stroke-linecap="round"/></g>
+  <path d="M57 70 Q64 67 71 70 Q68 77 64 81 Q60 77 57 70 Z" fill="#f59e3b" stroke="#3b2f4a" stroke-width="3" stroke-linejoin="round"/>
+</svg>`;
+
+/** Zmiana wyglądu dla atlasu — skórka „Sowiedźmin”: tułów w kubraczku, z kitką i mieczami, reszta części w palecie. */
+export function sowiedzminTransform() {
+  const recolor = paletteTransform(SOWIEDZMIN_PALETTE);
+  return (file, text) => (file === "sowa/cialo.svg" ? SOWIEDZMIN_BODY_SVG : recolor(file, text));
+}

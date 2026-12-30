@@ -2,6 +2,7 @@
 // Gdy event nie działa, sprawa nie jest przyjęta albo wskazówka jest już znaleziona, odpowiedzi to `null` i `false`,
 // więc gra wygląda i działa jak zwykle.
 import {
+  czyOtwarte,
   dopiszProbe,
   dopiszWskazowke,
   dzialajacyEvent,
@@ -10,6 +11,7 @@ import {
   postepPrania,
   progBiegu,
   przelicz,
+  przyjmij,
   stanSprawy,
   zapiszLicznik,
   zastosujPodglad,
@@ -45,7 +47,8 @@ export function createTropy({
   function trop(typ = "") {
     const current = sprawa();
     const wskazowka = current?.zadania.find(
-      (entry) => !current.postep.wskazowki[entry.id] && (!typ || entry.typ === typ),
+      (entry) =>
+        !current.postep.wskazowki[entry.id] && (!typ || entry.typ === typ) && czyOtwarte(entry, current.postep),
     );
     return wskazowka ? { ...current, wskazowka } : null;
   }
@@ -59,12 +62,16 @@ export function createTropy({
   function zapisz({ event, edycja, wskazowka }, { pelny, powiadom = true }) {
     cloud.updateProfile((profil) => dopiszWskazowke(profil, event.id, edycja, wskazowka.id, now()), { delayMs: 0 });
     const { komplet } = stanSprawy(event, cloud.profile(), edycja);
-    const koniec = komplet ? ` To już wszystkie! ${event.gosc} czeka w Dziupli.` : "";
-    const tekst = `${event.znajdzka.nazwa} ${wskazowka.tytul}. ${wskazowka.tresc}${koniec}`;
-    toasts?.show?.(pelny ? tekst : event.znajdzka.nazwa, {
+    // Koniec części eventu (`etapy`): zdanie, co dalej.
+    const { wskazowki } = postepEdycji(cloud.profile(), event.id, edycja);
+    const etap = event.etapy?.find(({ po }) => po.includes(wskazowka.id) && po.every((id) => wskazowki[id]));
+    const koniec = komplet ? ` To już wszystkie! ${event.gosc} czeka w Dziupli.` : etap ? ` ${etap.tekst}` : "";
+    const okrzyk = wskazowka.okrzyk || event.znajdzka.nazwa;
+    const tekst = `${okrzyk} ${wskazowka.tytul}. ${wskazowka.tresc}${koniec}`;
+    toasts?.show?.(pelny ? tekst : okrzyk, {
       kind: "reward",
       // Komplet („… czeka w Dziupli”) pokazuje się przed innymi napisami z kolejki.
-      priority: komplet ? 3 : 2,
+      priority: koniec ? 3 : 2,
       duration: pelny ? 6500 : 1800,
     });
     play("rekord");
@@ -123,6 +130,8 @@ export function createTropy({
       const gotowe = [];
       for (const zadanie of zadania) {
         if (zadanie.typ === "bieg" || postep.wskazowki[zadanie.id]) continue;
+        // Zadanie następnej części eventu: jego licznik rusza dopiero, gdy zadanie się otworzy.
+        if (!czyOtwarte(zadanie, postep)) continue;
         // Pranie robi gracz, a z licznika gry bierze się tylko dodatkowe mydło (zapis pod nazwą licznika).
         const licznikId = zadanie.pranie ? zadanie.mydlo : zadanie.id;
         const nazwa = zadanie.pranie ? zadanie.mydlo : zadanie.licznik;
@@ -154,12 +163,17 @@ export function createTropy({
             duration: 3200,
           });
       }
-      // Nowe skrzynki po nocy: jeden napis, nawet gdy spadło ich kilka.
-      const spadla = zmienione.some(
-        ({ zadanie, przed, po }) =>
-          zadanie.typ === "skrzynka" && przed && przed.zrobione < zadanie.cel && po.zrobione >= zadanie.cel,
-      );
-      if (spadla) toasts?.show?.(event.znajdzka.nowa, { kind: "reward", priority: 1, duration: 4200 });
+      // Nowe skrzynki (albo ślady) po nocy: jeden napis, nawet gdy przybyło ich kilka.
+      for (const [typ, napis] of [
+        ["skrzynka", event.znajdzka.nowa],
+        ["slad", event.znajdzka.nowySlad],
+      ]) {
+        const nowe = zmienione.some(
+          ({ zadanie, przed, po }) =>
+            zadanie.typ === typ && przed && przed.zrobione < zadanie.cel && po.zrobione >= zadanie.cel,
+        );
+        if (nowe) toasts?.show?.(napis, { kind: "reward", priority: 1, duration: 4200 });
+      }
       for (const wskazowka of gotowe) zapisz({ event, edycja, wskazowka }, { pelny: true, powiadom: false });
       if (zmienione.length || gotowe.length) zmiana();
       return this.czeka();
@@ -182,18 +196,29 @@ export function createTropy({
       };
     },
 
-    /** Skrzynki, które już leżą w świecie gry i czekają na podniesienie: [{ id, miejsce, kafelek, tytul }]. */
+    /**
+     * Skrzynki, które już leżą w świecie gry i czekają na podniesienie: [{ id, miejsce, kafelek, tytul }]. Rzecz z własnym
+     * rysunkiem ma też `svg`, a ślad ze śledztwa — `slad: true`.
+     */
     skrzynki() {
       const current = sprawa();
       if (!current) return [];
       return current.zadania
         .filter(
           (entry) =>
-            entry.typ === "skrzynka" &&
+            (entry.typ === "skrzynka" || entry.typ === "slad") &&
             !current.postep.wskazowki[entry.id] &&
+            czyOtwarte(entry, current.postep) &&
             current.postep.liczniki[entry.id]?.zrobione >= entry.cel,
         )
-        .map(({ id, miejsce, kafelek, tytul }) => ({ id, miejsce, kafelek, tytul }));
+        .map(({ id, typ, miejsce, kafelek, tytul, svg }) => ({
+          id,
+          miejsce,
+          kafelek,
+          tytul,
+          ...(svg ? { svg } : {}),
+          ...(typ === "slad" ? { slad: true } : {}),
+        }));
     },
 
     /** Podniesienie skrzynki `id`, jeśli już leży w grze. → jej treść albo null. */
@@ -201,6 +226,51 @@ export function createTropy({
       if (!this.skrzynki().some((entry) => entry.id === id)) return null;
       const current = sprawa();
       return zapisz({ ...current, wskazowka: current.zadania.find((entry) => entry.id === id) }, { pelny: true });
+    },
+
+    /**
+     * Zadania rodzaju `typ` w tej grze, także te jeszcze zamknięte: [{ …zadanie, gotowe, otwarte }] albo null (np. eliksiry
+     * dla Sowich Fiolek).
+     */
+    zadania(typ) {
+      const current = sprawa();
+      const zadania = current?.zadania.filter((entry) => entry.typ === typ) || [];
+      if (!zadania.length) return null;
+      return zadania.map((entry) => ({
+        ...entry,
+        gotowe: Boolean(current.postep.wskazowki[entry.id]),
+        otwarte: czyOtwarte(entry, current.postep),
+      }));
+    },
+
+    /** Zadanie, które gracz robi sam (`eliksir`, `zasadzka`): zapis zrobionego, jeśli jest już otwarte. → treść albo null. */
+    zrobione(id, { pelny = true } = {}) {
+      const current = sprawa();
+      const wskazowka = current?.zadania.find(
+        (entry) => entry.id === id && (entry.typ === "eliksir" || entry.typ === "zasadzka"),
+      );
+      if (!wskazowka || current.postep.wskazowki[id] || !czyOtwarte(wskazowka, current.postep)) return null;
+      return zapisz({ ...current, wskazowka }, { pelny });
+    },
+
+    /**
+     * Portal eventu w świecie gry: stoi od włączenia eventu, także przed przyjęciem zlecenia, aż do finału. →
+     * { event, edycja, sprawa (stanSprawy) } albo null (event bez portalu, wyłączony albo rozwiązany).
+     */
+    portal() {
+      const dzialajacy = cloud?.isReady?.() ? dzialajacyEvent(cloud) : null;
+      if (!dzialajacy?.event.portal) return null;
+      const stan = stanSprawy(dzialajacy.event, cloud.profile(), dzialajacy.edycja);
+      return stan.final ? null : { ...dzialajacy, sprawa: stan };
+    },
+
+    /** Przyjęcie zlecenia w grze (przy portalu). */
+    przyjmij() {
+      const portal = this.portal();
+      if (!portal || portal.sprawa.start) return false;
+      cloud.updateProfile((profil) => przyjmij(profil, portal.event.id, portal.edycja, now()), { delayMs: 0 });
+      zmiana();
+      return true;
     },
 
     /** Zadanie `pranie`: { mydlo, uprane, cel, gotowe } (ile kostek mydła i ile czystych ubrań) albo null. */

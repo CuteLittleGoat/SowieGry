@@ -116,6 +116,9 @@ Po szóstym śladzie wszystkie potwory są skreślone. W Księdze zostaje pusta 
 >
 > **Telegram od Sowy Noir:** „Zawsze winny jest kamerdyner. Nawet za drugim razem.”
 
+**Kamerdyner jako jedyny jest czarno-biały** (prośba właściciela), a cała reszta eventu ma kolory. „Czemu ta koza nie ma
+kolorów?” „Jestem z innego filmu.” W evencie „Kto liże cukierki?” nic się nie zmienia.
+
 Kamerdyner dostaje własną grządkę z tabliczką „K.K. Do lizania”, a Leszy pracę marzeń: zostaje strachem na wróble.
 
 ## 7. Nagrody

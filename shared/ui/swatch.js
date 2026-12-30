@@ -154,3 +154,24 @@ export function postapoSwatch(className = "menu-shop-swatch") {
     <g transform="rotate(-22 30 13.6)"><rect x="25.6" y="11.6" width="8.8" height="4" rx="2" fill="#ffd9b8" stroke="#3b2f4a" stroke-width="1.3"/><path d="M29 12.8 v1.6 M31 12.8 v1.6" stroke="#d69a6a" stroke-width=".9"/></g>
   </svg>`;
 }
+
+/**
+ * Mały Sowiedźmin — skórka z eventu „Sowiedźmin i Potwór z Grządek” (Analiza 21): główka z białą kitką, plasterkiem
+ * i rękojeściami dwóch mieczy — inline SVG 44 × 44.
+ */
+export function sowiedzminSwatch(className = "menu-shop-swatch") {
+  return `<svg class="${className}" viewBox="0 0 44 44" aria-hidden="true">
+    <g stroke="#3b2f4a" stroke-width="1.5" stroke-linejoin="round"><g transform="translate(36 16) rotate(31)"><rect x="-1.6" y="-10" width="3.2" height="9" rx="1" fill="#4d6fb0"/><rect x="-4.4" y="-3" width="8.8" height="2.8" rx="1.4" fill="#eef3ff"/><circle cx="0" cy="-11" r="2" fill="#eef3ff"/></g><g transform="translate(32 12.6) rotate(20)"><rect x="-1.6" y="-9" width="3.2" height="8" rx="1" fill="#8a4a3a"/><rect x="-4.4" y="-3" width="8.8" height="2.8" rx="1.4" fill="#b9bfd0"/><circle cx="0" cy="-10" r="2" fill="#e0b04a"/></g></g>
+    <circle cx="22" cy="25.4" r="16.2" fill="#c9a582" stroke="#3b2f4a" stroke-width="2.5"/>
+    <path d="M22 20.4 C17 15.4 9 16.4 9 24.4 C9 31.4 17 33.4 22 29.4 C27 33.4 35 31.4 35 24.4 C35 16.4 27 15.4 22 20.4 Z" fill="#fbeedb"/>
+    <path d="M7.4 32.4 Q14 36.6 22 36.6 Q30 36.6 36.6 32.4 Q33 41.6 22 41.6 Q11 41.6 7.4 32.4 Z" fill="#5b4038" stroke="#3b2f4a" stroke-width="1.6" stroke-linejoin="round"/>
+    <path d="M19.4 37.4 l-.4 -2.4 1.8 1.2 h2.4 l1.8 -1.2 -.4 2.4 q.6 3 -2.6 3 q-3.2 0 -2.6 -3 Z" fill="#dfe6f5" stroke="#3b2f4a" stroke-width="1.1" stroke-linejoin="round"/>
+    <path d="M17 10 C13.6 8 12.6 5 13.2 2 Q15.6 3.4 17.4 3 Q18.4 1 21 1.2 Q21.2 3 23 3.8 C25.8 5.2 25.6 8 24.6 10.4 Z M6.6 26 C5 16 11.4 9 22 9 C32.6 9 39 16 37.4 26 C38 29 37.4 31 36.4 32.4 C35.4 29.4 35.4 26.4 34.6 23.4 C33 19 30.6 16.6 27.8 15.4 Q24.6 14.6 22 16.8 Q19.4 14.6 16.2 15.4 C13.4 16.6 11 19 9.4 23.4 C8.6 26.4 8.6 29.4 7.6 32.4 C6.6 31 6 29 6.6 26 Z" fill="#f6f4fc" stroke="#3b2f4a" stroke-width="1.6" stroke-linejoin="round"/>
+    <path d="M17 9.8 Q21 11.2 24.8 9.8 L24.4 7.4 Q21 8.6 17.4 7.6 Z" fill="#a3324e"/>
+    <circle cx="16" cy="24.4" r="4.6" fill="#ffffff" stroke="#3b2f4a" stroke-width="1.4"/><circle cx="28" cy="24.4" r="4.6" fill="#ffffff" stroke="#3b2f4a" stroke-width="1.4"/>
+    <circle cx="16.5" cy="24.8" r="2.4" fill="#3b2f4a"/><circle cx="28.5" cy="24.8" r="2.4" fill="#3b2f4a"/>
+    <circle cx="17.4" cy="23.9" r=".9" fill="#ffffff"/><circle cx="29.4" cy="23.9" r=".9" fill="#ffffff"/>
+    <path d="M20 29 L24 29 L22 32.6 Z" fill="#f59e3b" stroke="#3b2f4a" stroke-width="1.2" stroke-linejoin="round"/>
+    <g transform="rotate(24 32 30.6)"><rect x="28.4" y="29" width="7.2" height="3.2" rx="1.6" fill="#ffd9b8" stroke="#3b2f4a" stroke-width="1.1"/></g>
+  </svg>`;
+}

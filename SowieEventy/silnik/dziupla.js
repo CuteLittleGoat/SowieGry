@@ -50,6 +50,7 @@ export function createGosc({
   let widok = "";
   let pokazany = "";
   let przywitany = "";
+  let rysowane = "";
   // Sprzątanie po widoku arkusza (np. stojak z fiolkami w finale).
   let sprzatanie = null;
 
@@ -128,9 +129,12 @@ export function createGosc({
     const { event, edycja, sprawa, fabula, grafiki } = teraz;
     if (teraz.style) dolaczStyle(teraz.style);
     rozliczNagrode(teraz);
-    if (okno.dataset.eventOkno !== event.id) {
-      okno.innerHTML = grafiki.oknoGoscia();
+    // Gość rysuje się raz; event, w którym gość się zmienia (np. odzyskuje ekwipunek), podaje `stanOkna`.
+    const stanOkna = `${event.id}:${grafiki.stanOkna?.(sprawa) ?? ""}`;
+    if (rysowane !== stanOkna) {
+      okno.innerHTML = grafiki.oknoGoscia(sprawa);
       okno.dataset.eventOkno = event.id;
+      rysowane = stanOkna;
     }
     okno.classList.toggle("is-nowa", !sprawa.start);
     okno.setAttribute("aria-label", `${event.gosc} — ${event.nazwa}`);
@@ -141,7 +145,7 @@ export function createGosc({
     karta.querySelector("strong").textContent = tytul;
     karta.querySelector("small").textContent = opis;
     if (!karta.isConnected) document.querySelector("[data-dz-tasks]")?.after(karta);
-    oznaczGry(sprawa.start && !sprawa.final ? sprawa.brakuje : [], event.znajdzka.svg, fabula.slowa.znaczek);
+    oznaczGry(sprawa.start && !sprawa.final ? sprawa.dostepne : [], event.znajdzka.svg, fabula.slowa.znaczek);
     if (!sprawa.start && przywitany !== `${event.id}:${edycja}`) {
       przywitany = `${event.id}:${edycja}`;
       bubble(fabula.dymek);
@@ -229,6 +233,21 @@ export function createGosc({
     // Wszystkie zadania w jednej grze: wiersz jak w jej oknie, a „Graj” jest jedno pod listą.
     if (zbior && fabula.slowa.graj) return zbiorHtml(wskazowka, zbior, grafiki);
     const { id, tytul, tresc, podpowiedz } = wskazowka;
+    // Eliksir: „Graj” prowadzi do Sowich Fiolek, gdy gracz ma już przepis; wcześniej podpowiedź mówi, gdzie go szukać.
+    if (wskazowka.typ === "eliksir" && !sprawa.znalezione.includes(wskazowka)) {
+      const otwarty = sprawa.dostepne.includes(wskazowka);
+      const fiolki = gra(wskazowka.gra);
+      return `<li class="se-dowod" data-wskazowka="${id}"><span class="se-dowod-obraz" aria-hidden="true">${otwarty ? grafiki.DOWODY[id] : "?"}</span>
+          <span class="se-dowod-opis"><strong>${tytul}</strong><span>${otwarty ? podpowiedz : wskazowka.najpierw}</span></span>${
+            otwarty
+              ? `<a class="se-graj" href="${fiolki?.path || "./"}" aria-label="Graj — ${fiolki?.name || ""}">Graj</a>`
+              : ""
+          }</li>`;
+    }
+    // Ślad albo zasadzka: co to było, wiadomo dopiero po zbadaniu.
+    if ((wskazowka.typ === "slad" || wskazowka.typ === "zasadzka") && !sprawa.znalezione.includes(wskazowka))
+      return `<li class="se-dowod" data-wskazowka="${id}"><span class="se-dowod-obraz" aria-hidden="true">?</span>
+          <span class="se-dowod-opis"><strong>${fabula.slowa[wskazowka.typ]}</strong><span>${podpowiedz}</span></span></li>`;
     // Skrzynka, której gracz jeszcze nie znalazł: zawartość jest niespodzianką.
     if (wskazowka.typ === "skrzynka" && !sprawa.znalezione.includes(wskazowka))
       return `<li class="se-dowod" data-wskazowka="${id}"><span class="se-dowod-obraz">${teraz.event.znajdzka.svg}</span>
@@ -269,8 +288,20 @@ export function createGosc({
     if (wrocony) arkusz.body.querySelector(`[data-event-list="${wrocony}"]`)?.focus();
   }
 
-  const listaHtml = (teraz) =>
-    `<ul class="se-dowody">${teraz.event.wskazowki.map((wskazowka) => dowodHtml(wskazowka, teraz)).join("")}</ul>`;
+  // Lista zadań; event z częściami (`fabula.rozdzialy`) pokazuje je pod nagłówkami, a część jeszcze zamkniętą — jednym zdaniem.
+  function listaHtml(teraz) {
+    const { event, sprawa, fabula } = teraz;
+    const lista = (wskazowki) =>
+      `<ul class="se-dowody">${wskazowki.map((wskazowka) => dowodHtml(wskazowka, teraz)).join("")}</ul>`;
+    if (!fabula.rozdzialy) return lista(event.wskazowki);
+    return fabula.rozdzialy
+      .map(({ tytul, zadania, czeka }) => {
+        const wskazowki = event.wskazowki.filter((entry) => zadania.includes(entry.id));
+        const otwarty = wskazowki.some((entry) => sprawa.znalezione.includes(entry) || sprawa.dostepne.includes(entry));
+        return `<section class="se-rozdzial" data-rozdzial="${zadania[0]}"><h3>${tytul}</h3>${otwarty ? lista(wskazowki) : `<p>${czeka}</p>`}</section>`;
+      })
+      .join("");
+  }
 
   // Lista zadań: postęp, przy komplecie finał eventu, po rozwiązaniu pieczątka i nagroda. `wrocony` — zadanie, z którego
   // listu gracz właśnie wrócił.
@@ -288,7 +319,9 @@ export function createGosc({
       ? final.wybor(teraz)
       : `<p class="se-postep">${fabula.slowa.postep}: <strong>${sprawa.ile} z ${sprawa.wszystkie}</strong><span>${sprawa.ile ? "" : fabula.poPrzyjeciu}</span></p>`;
     // Gdy wszystkie zadania są w jednej grze — jeden przycisk „Graj” pod listą.
-    const cel = fabula.slowa.graj && !sprawa.komplet ? gra(sprawa.brakuje[0].gra) : null;
+    // (eliksir ma własne „Graj” w swoim wierszu).
+    const nastepne = sprawa.dostepne.find((entry) => entry.typ !== "eliksir");
+    const cel = fabula.slowa.graj && nastepne ? gra(nastepne.gra) : null;
     pokaz("teczka", {
       html: `${gora}${listaHtml(teraz)}`,
       przyciski: cel
@@ -328,8 +361,8 @@ export function createGosc({
     const stroj = event.nagrody.find((nagroda) => nagroda.startsWith("skorka:"));
     const zalozony = lookState(cloud.profile()).skorka === stroj;
     const nowaGra = gra(event.nagrody.find((nagroda) => nagroda.startsWith("gra:"))?.slice(4));
-    // Nowa postać na wyprawy (`klasa:…`) — czeka na Farmie.
-    const farma = event.nagrody.some((nagroda) => nagroda.startsWith("klasa:")) ? gra("farma") : null;
+    // Nowa postać na wyprawy (`klasa:…`) albo nowy strach na wróble (`strach:…`) — czekają na Farmie.
+    const farma = event.nagrody.some((nagroda) => /^(klasa|strach):/.test(nagroda)) ? gra("farma") : null;
     pokaz("teczka", {
       html: `<div class="se-pieczatka" role="img" aria-label="${fabula.slowa.rozwiazane}">${grafiki.pieczatka(ileRozwiazanych(cloud.profile(), event.id))}</div>
         <section class="se-nagroda"><span class="se-nagroda-obraz">${grafiki.portret("zadowolona")}</span>
