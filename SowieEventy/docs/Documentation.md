@@ -1,8 +1,9 @@
 # Sowie Eventy — dokumentacja techniczna
 
 Eventy obejmujące gry SowieGry: „Kto liże cukierki?” z Sową Noir (wskazówki w siedmiu grach) i „Eliksir Dobrego Hu-hu”
-z Sową Alchemik (zbieranie na Farmie, w nagrodę gra Sowie Fiolki). Plany i decyzje: `Analizy/ANALIZA_15_Sowie_Eventy_Sowa_Noir.md`
-i `Analizy/ANALIZA_16_Sowie_Fiolki_Sowa_Alchemik.md`. Instrukcja dla gracza i admina: `README.md`.
+z Sową Alchemik (zbieranie na Farmie, w nagrodę gra Sowie Fiolki) i „Listy z Wysokiej Dziupli” z Sową Czarodziej (osiem
+listów do ośmiu postaci). Plany i decyzje: `Analizy/ANALIZA_15_Sowie_Eventy_Sowa_Noir.md`,
+`Analizy/ANALIZA_16_Sowie_Fiolki_Sowa_Alchemik.md` i `Analizy/ANALIZA_18_Listy_z_Wysokiej_Dziupli.md`. Instrukcja dla gracza i admina: `README.md`.
 
 ## Pliki
 
@@ -27,6 +28,12 @@ SowieEventy/
   alchemik/grafiki.js   rysunki SVG do Dziupli i okna kociołka
   alchemik/final.js     FIOLKI — finał: sortowanie fiolek (moduły gry Sowie Fiolki)
   alchemik/alchemik.css wygląd Księgi receptur i finału
+  czarodziej/event.js       event „Listy z Wysokiej Dziupli”: osiem listów, progi, odpowiedzi adresatów, rysunek koperty
+  czarodziej/adresaci.js    rysunki adresatów i skrzynki — używają ich gry i Dziupla
+  czarodziej/fabula.js      zlecenie, treść listów, zaklęcia, zakończenie, napisy
+  czarodziej/grafiki.js     rysunki SVG do Dziupli
+  czarodziej/final.js       ZAKLECIA — finał: trzy zaklęcia rysowane po gwiazdkach
+  czarodziej/czarodziej.css wygląd torby z listami, czytanego listu i finału
 ```
 
 Gry i Dziupla nie znają szczegółów eventu: pytają silnik, a silnik czyta dane z `rejestr.js`.
@@ -40,12 +47,13 @@ to i panel, i zapis w `SowieCloud.eventy` (`inny-event`). Każde „Powtórz od 
 ```text
 profil.eventy.postep.<event>.e<edycja> = {
   start,                                   czas przyjęcia sprawy (ms)
-  wskazowki: { <wskazówka albo esencja>: czas },
-  liczniki: { <wskazówka albo esencja>: { baza, zrobione } },
+  wskazowki: { <wskazówka, esencja albo list>: czas },
+  liczniki: { <wskazówka, esencja albo list>: { baza, zrobione } },
   proby: { <wskazówka>: liczba },          biegi bez wskazówki (ulga)
   final                                    czas rozwiązania sprawy
 }
-profil.eventy.nagrody = { "skorka:noir": czas, "gra:fiolki": czas, "skorka:alchemik": czas }  na zawsze, poza edycjami
+profil.eventy.nagrody = { "skorka:noir": czas, "gra:fiolki": czas, "skorka:alchemik": czas,
+                          "skorka:czarodziej": czas }  na zawsze, poza edycjami
 ```
 
 Nowa edycja zaczyna od pustego `e<N>`. Starych edycji i nagród nic nie kasuje. Zapis profilu wysyła tylko zmienione pola,
@@ -53,13 +61,17 @@ więc wskazówki z dwóch telefonów się sumują.
 
 ## `noir/event.js` — dane eventu
 
-`NOIR = { id, nazwa, gosc, gotowy, nagrody, piorkaZaPowtorke, znajdzka: { nazwa, svg }, panel, wskazowki }` (te same pola ma
+`NOIR = { id, nazwa, gosc, gotowy, nagrody, piorkaZaPowtorke, znajdzka: { nazwa, czeka, svg }, panel, wskazowki }` (te same pola ma
 każdy event; `przedmiot` i `znajdzka.polowa` — tylko event ze zbieraniem):
+
+- `znajdzka` — `nazwa` („Wskazówka!”) zaczyna napis po znalezieniu, `czeka` („Jest tu wskazówka!”) mówi czytnikowi ekranu,
+  że coś czeka na podniesienie, `svg` to rysunek w grach i znaczek na kartach;
 
 - `nagrody` — lista nagród na zawsze: `"skorka:<id>"` (strój) i `"gra:<id>"` (gra do zdobycia);
 - `panel` — zdania panelu admina: `rozwiazal`, `czego` („wskazówek”), `nieprzyjal`, `zdobyte`, `wylaczenie`, `powtorka`;
 - `wskazowki` — zadania eventu. Zadanie ma `id`, `gra` (identyfikator gry w bazie), `typ`, `tytul`, `tresc`, `podpowiedz`
-  i pola typu:
+  i pola typu. Dwa pola są dla chętnych: `svg` — własny rysunek zadania w grze zamiast `znajdzka.svg`, `wGrze` — nazwa
+  rzeczy czekającej w grze zamiast `znajdzka.nazwa` (skrzynka na ulicy Sowiogrodu):
 
 | `typ`     | Pola                                                      | Znaczenie                                                                                                                                                  |
 | --------- | --------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -105,6 +117,35 @@ i w grze `farma`; każde ma `kolor` — identyfikator koloru z `SowieFiolki/conf
 Farma niczego nie zabiera: liczy to, co gracz i tak robi. Skąd bierze liczniki, opisuje `SowiaFarma/docs/Documentation.md`,
 rozdz. 9zzu.
 
+## `czarodziej/event.js` — „Listy z Wysokiej Dziupli”
+
+`CZARODZIEJ` — gość „Sowa Czarodziej”, `nagrody: ["skorka:czarodziej"]`, `piorkaZaPowtorke: 15`, `gotowy: true`,
+`znajdzka: { nazwa: "List doręczony!", czeka: "Ktoś tu czeka na list!", polowa: "Ktoś już idzie po list!", svg: KOPERTA_SVG }`.
+W każdej grze oprócz Sowich Fiolek (to nagroda innego eventu) jeden adresat czeka na jeden list:
+
+| List       | Adresat i gra                      | Próg                                                         | W grze widać                                    |
+| ---------- | ---------------------------------- | ------------------------------------------------------------ | ----------------------------------------------- |
+| `dymek`    | Pan Dymek, `runner`                | bieg od 1200 m (Miasto), co 300, ulga 200 do 600 (≥ 400 m)   | dymek z twarzą na trasie                        |
+| `dzik`     | Dzik z festiwalu, `sowa3`          | bieg od 1500 m (2. plansza), co 250, ulga 250 do 750 (≥ 500) | głowa dzika na torze                            |
+| `chmurka`  | Chmurka Kapka, `jumper`            | bieg od 300 m, co 60, ulga 50 do 150 (≥ 80 m)                | chmurka z kroplami nad platformą                |
+| `kozka`    | Złota Kózka, `ogrody`              | 1 złapana złota kózka                                        | koperta przy następnej kózce                    |
+| `sasiadki` | Sąsiadki zza ściany, `szklarnia`   | 2 zamówienia                                                 | koperty na kartach zamówień                     |
+| `myszka`   | Myszka spod kafelka, `trojki`      | 2 wygrane plansze                                            | Myszka wygląda spod kafelka                     |
+| `roman`    | Wujek Roman, `farma` (`noce`)      | 2 noce                                                       | „Skrzynka na listy Wujka Romana” w Sowiogrodzie |
+| `babcia`   | Babcia Uszatka, `pupil` (`opieka`) | `zbior`: 4 czynności opieki (karmienie, mycie, zabawa…)      | napis; list zapisuje się sam                    |
+
+`tytul` to imię adresata, `tresc` — jego odpowiedź (napis w grze i wiersz w torbie), a sam list jest w `fabula.listy`.
+`KOPERTA_SVG` 40 × 40 — kremowa koperta z lakową pieczęcią `#a3324e` i gwiazdką, w złotej obwódce `#ffc933`.
+
+Event jest w stylu szkoły magii, ale ma własny świat: nazwy, postacie, zaklęcia i rysunki są nasze. Pilnuje tego test
+(lista cudzych nazw, których nie ma w żadnym pliku folderu).
+
+### `czarodziej/adresaci.js`
+
+`ADRESACI` — osiem rysunków (wnętrze SVG, siatka 64 × 64, kontur `#3b2f4a`), `SKRZYNKA` — niebieska skrzynka z ogonem
+humbaka, chorągiewką i listem w środku, `obrazekGry(rysunek)` — pełny SVG z przestrzenią nazw (gra zamienia go na obrazek).
+Plik jest osobno, bo importuje go i `event.js` (gry), i `grafiki.js` (Dziupla).
+
 ## `silnik/stan.js`
 
 - `kluczEdycji(2)` → `"e2"`; `postepEdycji(profil, id, edycja)` → postęp z wartościami domyślnymi (zły zapis = pusty).
@@ -137,7 +178,9 @@ Gdy event nie działa, sprawa nie jest przyjęta albo wskazówka tej gry jest zn
   z liczników samej gry. `zbiory()` → `{ event, zadania: [{ …zadanie, zrobione, cel, gotowe }] }` albo `null`.
 - `przedmiot()` → `event.przedmiot` (`{ nazwa, svg }`), dopóki event ze zbieraniem jest przyjęty i nieskończony, inaczej
   `null` — rzecz, którą gra stawia w swoim świecie (kociołek w Sowiogrodzie).
-- `rysunek()` — SVG znajdźki, `przypomnienie()` — linijka na ekran startowy, `onZmiana(fn)`.
+- `rysunek()` — SVG do pokazania w grze: własny rysunek zadania (`svg`) albo znajdźka eventu; `napisy()` → `{ nazwa, opis }`
+  — nazwa rzeczy czekającej w grze (`wGrze` albo `znajdzka.nazwa`) i zdanie dla czytnika ekranu (`znajdzka.czeka`); oba
+  bez eventu `null`. `przypomnienie()` — linijka na ekran startowy, `onZmiana(fn)`.
 
 Przy ostatnim zadaniu tekst kończy się „To już wszystkie! Sowa Noir czeka w Dziupli.” (`event.gosc`). Ten napis ma
 priorytet 3, więc wyprzedza inne czekające w kolejce.
@@ -168,7 +211,7 @@ rozdział „Wskazówka Sowiego Eventu”).
 ## `silnik/dziupla.js` — `createGosc({ cloud, platform, academy, sound, bubble, onNagroda, now })`
 
 Wczytuje ją `shared/dziupla/main.js` przez `import()`, dopiero gdy event działa. Zwraca `{ odswiez, otworz(trigger), stan,
-adres }`; `adres()` to nazwa arkusza działającego eventu (`sledztwo`, `receptury`) albo pusty tekst.
+adres }`; `adres()` to nazwa arkusza działającego eventu (`sledztwo`, `receptury`, `poczta`) albo pusty tekst.
 Przy starcie dołącza `eventy.css`, stosuje podgląd z adresu i rysuje stan. Potem odświeża się przy zmianie sterowania
 i przy ponownym wczytaniu profilu. Po dopisaniu nagród do profilu woła `onNagroda()` — Dziupla odkrywa wtedy kartę gry,
 którą gracz właśnie wygrał (`renderCards()` w `shared/dziupla/main.js`).
@@ -196,6 +239,13 @@ którą gracz właśnie wygrał (`renderCards()` w `shared/dziupla/main.js`).
 - Rozliczenie nagród przy każdym odświeżeniu: brakujące nagrody są dopisywane, a gdy wszystkie są starsze niż `final`
   tej edycji, `SowieAcademy.award("event:noir:e2", 0, 15, …)` daje piórka (raz na edycję).
 - Nowa edycja albo wskazówka z drugiego telefonu odświeża otwartą Teczkę; wyłączenie eventu ją zamyka.
+
+**Event z listami** (`fabula.listy`): wiersz zadania od początku pokazuje adresata (rysunek `DOWODY[id]`, imię, pod nim mała
+nazwa gry), a po doręczeniu dostaje przycisk „Czytaj” (`[data-event-list]`). `przeczytaj(id)` otwiera widok `list`: papier
+`.se-list` z nagłówkiem, treścią i podpisem, pod nim odpowiedź adresata (`.se-list-odpowiedz`) i „Wróć do torby”
+(`fabula.slowa.wroc`) — fokus wraca na „Czytaj” tego listu. Listy da się czytać także po rozwiązaniu eventu. Zadanie `zbior`
+w evencie na kilka gier (bez `fabula.slowa.graj`) ma zwykły wiersz z „Graj”, a postęp („2 z 4”, `.se-ile`) jest za
+podpowiedzią.
 
 Deszcz (`.se-deszcz`) spada animacją CSS 1,1 s. Przy `sowie-reduced-effects` i ograniczeniu ruchu w systemie stoi.
 
@@ -231,6 +281,35 @@ Zasady, stojak, ręka samouczka i podpowiedzi są z gry (`SowieFiolki/board.js`,
 Dźwięki: `przelanie` przy strumyku, `korek` przy pełnej fiolce, `rekord` po próbie. Plansze są stałe i nie zapisują się:
 kto wyjdzie w trakcie, zaczyna finał od nowa, a esencje zostają.
 
+### `czarodziej/final.js` — `ZAKLECIA`
+
+Po ośmiu listach w torbie zostaje dziewiąty, bez adresu. Gracz rzuca trzy zaklęcia: łączy gwiazdki na nocnym niebie.
+
+- `PLANSZE` — trzy plansze według `id` z `fabula.zaklecia.lista`: `gwiazdki` (miejsca w procentach nieba), `droga` (kolejne
+  gwiazdki, na końcu znowu pierwsza) i `czeka` (po ilu sekundach bez ruchu mruga następna; 0 — od razu):
+
+| Zaklęcie | Nazwa      | Gwiazdek | Kształt i obrazek   | Koperta po zaklęciu       |
+| -------- | ---------- | -------- | ------------------- | ------------------------- |
+| `swiec`  | Świeć-hu!  | 5        | gwiazda jedną linią | świeci                    |
+| `pokaz`  | Pokaż-hu!  | 6        | oko                 | widać „Do: Sówki”         |
+| `otworz` | Otwórz-hu! | 9        | głowa sowy          | pęknięta pieczęć, otwarta |
+
+- `createZaklecie(plansza)` — postęp bez strony: `cel()`, `zrobione()`, `gotowe()`, `dalej()` i `ruch(a, b)`, które łapie po
+  kolei gwiazdki leżące nie dalej niż `ZASIEG` (9% nieba) od odcinka, który przebył palec (`odOdcinka`). Szybki ruch nic więc
+  nie gubi, a dotknięcie w miejscu łapie najwyżej jedną.
+- `rysuj(niebo, plansza, …)` — niebo `.se-niebo`: SVG z linią (blask, linia, kropki do palca), gwiazdki jako przyciski
+  `.se-gwiazdka` z numerami i różdżka, której czubek jest pod palcem. Oderwanie palca nic nie kasuje. Stuknięcie innej
+  gwiazdki potrząsa nią i mówi „Teraz gwiazdka 3.”. Zdanie `[data-zaklecie-zdanie]` (`role="status"`) liczy „Gwiazdki: 3 z 5”,
+  a po ostatniej prosi o powrót do pierwszej. Klawiatura: kliknięcie przycisku bez wskaźnika (`event.detail === 0`).
+  `touchstart` ma `preventDefault()`, bo po szybko oderwanym palcu Chrome „rozpędza” przewijanie i połyka następne
+  stuknięcie.
+- „Pomóż mi” dorysowuje jedną linię. Po komplecie linie bledną, na niebie zostaje obrazek `OBRAZY[id]`, koperta się zmienia,
+  zdanie pokazuje `po`, a przycisk zamienia się w „Następne zaklęcie”. Po trzecim `zakoncz()` woła się samo po 1,8 s (przy
+  „Mniej ruchu” 0,6 s).
+
+Dźwięki: `hu-hu` na początku, `gwiazdka` przy każdej gwiazdce, `krysztal` po zaklęciu; `szelest` przy otwieraniu listu.
+Zaklęcia nie zapisują się: kto wyjdzie w trakcie, zaczyna finał od nowa, a listy zostają.
+
 ## `noir/grafiki.js`
 
 Same szarości narysowane w SVG (bez filtrów), kontur `#3b2f4a`; złoto `#ffc933` tylko na pieczątce, wieczku słoika
@@ -264,6 +343,28 @@ Kolory: noc `#2b3a7a`, `#54479b`, liliowy `#b59ad6`, `#ece2f8`, papier `#fff6e3`
 fioletowy (gradient `#54479b` → `#8f73bd`) z kremowymi kartkami (`#fff6e3`), niezebrana esencja ma papier w linie, główny
 przycisk jest żółty (`#ffd23f`).
 
+## `czarodziej/grafiki.js` i `czarodziej.css`
+
+Kolory: noc `#28305f`, `#4a5596`, szata `#3a4279`, papier `#fff6e3`, `#ecd5a8`, lak `#a3324e`, złoto `#ffc933`, światło okien
+`#ffdc7a`, mur `#8f88bd`, `#aca5d4`, drewno `#a5774a`, `#c99a68`, kontur `#3b2f4a`. Tułów postaci to `CZARODZIEJ_BODY_SVG` ze skórki
+(`shared/world/species.js`); skrzydła `dol`, `gest` (prawe w górze) i `gora`.
+
+- `oknoGoscia()` 100 × 100 — noc, księżyc, zamek w oddali, dwa krążące listy (`.se-listek`, 4,2 s, stoją przy „Mniej ruchu”),
+  Sowa Czarodziej i torba na parapecie.
+- `portret(mina)` 128 × 128 (`zwykla`, `zdziwiona`, `zadowolona`); `scena(nazwa)` 320 × 168: `torba` (parapet z pełną torbą),
+  `miotla` (miotła odlatuje bez Sowy), `zamek` (szkoła w kształcie sowy), `listy` (osiem krążących kopert), `zaproszenie` (pergamin
+  „Droga Sówko!”), `powrotMiotly` (miotła w słomkowym kapeluszu i pocztówka), `prezent` (szata, szalik, okulary i czapka).
+- `DOWODY` 64 × 64 — adresaci na znaczkach pocztowych; `koperta(etap)` 120 × 84 — dziewiąty list po 0–3 zaklęciach; `rozdzka()`
+  64 × 64 — iskra w lewym górnym rogu; `OBRAZY` — wnętrza SVG 100 × 100 na niebo; `pieczatka(ile)` — „LISTY DORĘCZONE”, od 2
+  z „×N”.
+
+`czarodziej.css`: karta eventu ma kolor pergaminu (`#fff0d2`), arkusz `.se-czarodziej` — nocny gradient `#28305f` → `#4a5596`
+z kremowymi kartkami, list bez doręczenia ma ciemniejszy papier (`#ecd5a8`), nazwa gry i nagłówki są bordowe (`#8c2a43`),
+główny przycisk żółty (`#ffc933`). Niebo to kwadrat o boku najwyżej 52% wysokości ekranu, gwiazdki mają pole dotyku 52 px,
+`touch-action: none`. W telefonie trzymanym poziomo (wysokość do 560 px) arkusz w widoku `zaklecie` ma do 780 px i dwie
+kolumny: opis i przycisk po lewej, niebo po prawej (`100dvh − 84px`), więc nic nie trzeba przewijać. Miganie następnej
+gwiazdki (`se-cel`, 1,1 s), listki i pojawianie się obrazka stoją przy „Mniej ruchu”.
+
 ## `silnik/panel.js`
 
 - `eventyHtml(cloud)` — wiersz `[data-event-wiersz]` na event: nazwa, plakietka „włączony”, „wyłączony” albo „w
@@ -285,6 +386,16 @@ przywróceniu starszej kopii, jeden event naraz (odmowa zapisu bez zmiany meta, 
 przyjęcia zlecenia, połowa i całość z jednym napisem, komplet, „Zacznij od nowa” w trakcie, Noir na Farmie liczy tylko
 noce, nagrody po powtórce i wyłączeniu, zdania panelu, obie plansze finału (poprawne, rozwiązywalne, „Pomóż mi” prowadzi do
 końca), liczniki Farmy (`greens`, `flowers`) i kafelek kociołka.
+
+`tests/unit/eventy-czarodziej.test.mjs`: osiem listów w ośmiu grach (bez Fiolek), treść listów i plansze zaklęć pasujące do
+danych, rysunki bez błędów i każdy inny, żadnych cudzych nazw, własny rysunek adresata w każdej grze i nazwa skrzynki, licznik
+opieki nad Pupilem, strój po powtórce, zdania panelu, zaklęcia (palec prowadzony po linii, pomyłka, szybki ruch).
+Progi biegów (Miasto, festiwal roślin na drugiej planszy) sprawdza `tests/unit/eventy-biegi.test.mjs`.
+
+`tests/e2e/telefon/eventy-czarodziej.spec.js` (emulator): cały event od „Włącz” w panelu, przez list w ośmiu grach
+uruchomionych pierwszy raz, czytanie listu, trzy zaklęcia prawdziwym dotykiem (z oderwaniem palca), strój, „Powtórz” i „Wyłącz”;
+zaklęcia: całe niebo i przycisk na ekranie bez przewijania (pionowo i poziomo), pomyłka, wyjście w połowie, klawiatura,
+„Pomóż mi” do końca, druga edycja z pieczątką „×2” i 15 piórkami.
 
 `tests/e2e/telefon/eventy-alchemik.spec.js` (emulator): cały event od „Włącz” w panelu, przez zlecenie, noce, zbiory, targ
 i Las na Farmie, kociołek z postępem, próbę i eliksir palcem, strój i „Zagraj teraz”, po „Powtórz” i „Wyłącz” (gra i strój

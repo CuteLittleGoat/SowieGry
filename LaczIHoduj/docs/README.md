@@ -96,6 +96,8 @@ Czasem w Sowiej Dziupli siada gość ze sprawą do rozwiązania. Wtedy w tej grz
 
 Kiedy i gdzie szukać, podpowiada Teczka. Nic nie przepada: lupa czeka, aż ją zabierzesz.
 
+W evencie **Listy z Wysokiej Dziupli** oddaj dwa zamówienia. Na następnych kartach pojawi się koperta: oddaj dowolne z nich, a **Sąsiadki zza ściany** dostaną swój list.
+
 ## Pomieszczenia szklarni
 
 Stuknij **liczniki liści i gwiazdek** w prawym górnym rogu — otworzy się okno **Pomieszczenia szklarni**. Odnawiasz je

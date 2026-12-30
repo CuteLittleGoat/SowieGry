@@ -13,8 +13,8 @@ import { BIOME_LENGTH } from "../../SowiaUcieczka/config.js";
 import { createRun as createEscape } from "../../SowiaUcieczka/game.js";
 
 const STEP = 1 / 60;
-const clueOf = (gameId) => {
-  const { od, co, ulga } = eventById("noir").wskazowki.find((entry) => entry.gra === gameId);
+const clueOf = (gameId, event = "noir") => {
+  const { od, co, ulga } = eventById(event).wskazowki.find((entry) => entry.gra === gameId);
   return { od, co, ulga };
 };
 
@@ -23,6 +23,25 @@ test("progi wypadają tam, gdzie mówi Teczka: Osiedle PRL i Blokowisko PRL", ()
   const stage = STAGES[Math.floor(clueOf("sowa3").od / TRACK.stageLength)];
   assert.match(stage.name, /blokowisku z PRL/);
   assert.equal(Math.floor(clueOf("sowa3").od / TRACK.stageLength), 2, "trzecia plansza");
+});
+
+test("Listy z Wysokiej Dziupli: Pan Dymek lata nad Miastem, dzik zwiedza festiwal roślin na drugiej planszy", () => {
+  const biom = (metry) => BIOMES[Math.floor(metry / BIOME_LENGTH)].name;
+  const runner = clueOf("runner", "czarodziej");
+  assert.equal(biom(runner.od), "Miasto");
+  assert.equal(biom(runner.od + runner.co), "Miasto", "przegapiony dymek wraca jeszcze nad Miastem");
+  const tory = clueOf("sowa3", "czarodziej");
+  const plansza = Math.floor(tory.od / TRACK.stageLength);
+  assert.deepEqual([plansza, STAGES[plansza].id], [1, "festiwal"]);
+  for (const seed of ["listy-1", "listy-2", "listy-3"]) {
+    const caught = track({ seed, clue: tory, startStage: 1, chase: true });
+    assert.equal(caught.taken.length, 1, seed);
+    assert.ok(caught.taken[0] >= tory.od - 2 && caught.taken[0] < 2 * TRACK.stageLength, `${seed}: ${caught.taken[0]}`);
+    const missed = track({ seed, clue: tory, startStage: 1, chase: false });
+    assert.ok(missed.clues.length >= 2, `${seed}: przegapiony dzik czeka dalej na tej samej planszy`);
+    const taken = escape({ seed, clue: runner, from: 1000, until: 2000 }).taken;
+    assert.ok(taken.length === 1 && taken[0] >= runner.od, seed);
+  }
 });
 
 // Sowia Ucieczka: bieg bez trafień i bez sterowania od `from` m do `until` m. → { patterns, clues, taken }

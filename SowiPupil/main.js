@@ -2,6 +2,7 @@
 // pętla z upływem czasu, zapis w chmurze, dźwięki, pauza i haki testowe `window.SowiPupil`. Zasady są w czystych
 // modułach (opieka.js, potrzeby.js, dorastanie.js, state.js), a ekrany — w ui/ i zabawy/. Wszystkie korzystają z obiektu
 // `dom` („dom” zwierzątka): stan, scena, dymek, dźwięk i powrót do pokoiku.
+import { createTropy } from "../SowieEventy/silnik/gra.js";
 import { connectAudioSettings, createAudio } from "../shared/engine/audio.js";
 import { guideFor } from "../shared/meta/guides-data.js";
 import { EVENTS, progress } from "../shared/meta/progress.js";
@@ -99,6 +100,16 @@ function sound(name, options) {
   }
 }
 
+// Sowie Eventy (Analiza 18): po kilku czynnościach opieki Babcia Uszatka odbiera list. Licznik „opieka” — wszystkie
+// czynności przy wszystkich zwierzątkach oprócz głaskania. Bez eventu nic nie robi.
+const tropy = createTropy({ gameId: GAME_ID, cloud, toasts, play: (name) => sound(name) });
+function countForEvents() {
+  if (!ready) return;
+  const opieka = Object.values(state.zwierzaki).reduce((sum, pet) => sum + pet.wiez - pet.liczniki.glaskanie, 0);
+  tropy.licznik({ opieka });
+}
+tropy.onZmiana(countForEvents);
+
 // Głosy gatunków: im młodsze zwierzątko, tym wyżej.
 const VOICE_PITCH = [1.5, 1.28, 1.12, 1];
 const VOICES = {
@@ -149,6 +160,7 @@ const dom = {
     const result = afterCare(state, pet, now(), { guziki });
     dom.state = result.state;
     refresh();
+    countForEvents();
     if (result.zadbany)
       later(1.6, () => {
         say("Zadbany dzień! Wszystkie obrazki w górze, a w kieszeni 10 Guzików.");
@@ -812,6 +824,7 @@ window.addEventListener("pagehide", () => ready && dom.pet() && saveNow());
     }
   } else baskets.show();
   ready = true;
+  countForEvents();
   requestAnimationFrame(frame);
 })();
 

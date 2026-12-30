@@ -6,6 +6,9 @@
 import { FABULA as fabulaAlchemik } from "./alchemik/fabula.js";
 import { FIOLKI as finalAlchemik } from "./alchemik/final.js";
 import * as grafikiAlchemik from "./alchemik/grafiki.js";
+import { FABULA as fabulaCzarodziej } from "./czarodziej/fabula.js";
+import { ZAKLECIA as finalCzarodziej } from "./czarodziej/final.js";
+import * as grafikiCzarodziej from "./czarodziej/grafiki.js";
 import { FABULA as fabulaNoir } from "./noir/fabula.js";
 import * as grafikiNoir from "./noir/grafiki.js";
 import { PODEJRZANI as finalNoir } from "./silnik/podejrzani.js";
@@ -17,6 +20,12 @@ const SCENY = Object.freeze({
     grafiki: grafikiAlchemik,
     final: finalAlchemik,
     style: new URL("./alchemik/alchemik.css", import.meta.url).href,
+  }),
+  czarodziej: Object.freeze({
+    fabula: fabulaCzarodziej,
+    grafiki: grafikiCzarodziej,
+    final: finalCzarodziej,
+    style: new URL("./czarodziej/czarodziej.css", import.meta.url).href,
   }),
 });
 

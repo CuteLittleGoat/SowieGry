@@ -129,6 +129,8 @@ Czasem w Sowiej Dziupli siada gość ze sprawą do rozwiązania. Wtedy w tej grz
 
 Kiedy i gdzie szukać, podpowiada Teczka. Nic nie przepada: lupa czeka, aż ją zabierzesz.
 
+W evencie **Listy z Wysokiej Dziupli** złap jedną złotą kózkę. Następna ma przy sobie kopertę — złap i ją, a **Złota Kózka** dostanie swój list.
+
 ## Sowia Akademia i Galeria
 
 Zbierane liście, stuknięcia, zakupy, podlania, przesadzania i ukończone rozdziały liczą się do zadań Sowiej Akademii

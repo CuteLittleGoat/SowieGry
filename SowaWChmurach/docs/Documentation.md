@@ -326,7 +326,7 @@ Bonus z Analizy 2 (rozdz. 3.3) — następca „Humbakowego bonusu” obecnej So
 
 ## Wskazówka Sowiego Eventu (Analiza 15)
 
-Gdy trwa event ze wskazówką w tej grze, na trasie pojawia się znajdźka. Liczby (`od`, `co`, ulga po nieudanych biegach) i teksty są w `SowieEventy/<event>/event.js`; silnik (`SowieEventy/silnik/gra.js`) i rysowanie (`znajdzka.js`) opisuje `SowieEventy/docs/Documentation.md`. Bez eventu gra działa i wygląda jak zwykle.
+Gdy trwa event ze wskazówką w tej grze, na trasie pojawia się znajdźka. Liczby (`od`, `co`, ulga po nieudanych biegach) i teksty są w `SowieEventy/<event>/event.js`; silnik (`SowieEventy/silnik/gra.js`) i rysowanie (`znajdzka.js`) opisuje `SowieEventy/docs/Documentation.md`. Bez eventu gra działa i wygląda jak zwykle. W evencie „Listy z Wysokiej Dziupli” (Analiza 18) zamiast lupy jest Chmurka Kapka, a napis to „List doręczony!”; daje je `tropy.rysunek()`, więc kod gry jest ten sam.
 
 - `config.js`: `CLUE = { height: 1.5, radius: 0.55, size: 1.1 }` — wysokość środka nad platformą, promień zbierania i bok rysunku w metrach.
 - `extras.js` eksportuje `STEADY` (gałązka, balkon, liść).

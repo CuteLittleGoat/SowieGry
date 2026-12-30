@@ -10605,10 +10605,10 @@ pacjenta, druga opinia, kolejka i dyplom, zabieg i jego działanie, ulica i wnę
 `tests/e2e/telefon/farma-przychodnia.spec.js` (zabita deskami — komunikat i zapis bez zmian; cała droga pacjenta z zapisem na
 emulatorze). Przesunięte kolumny: `farma-pralnia`, `farma-wedrowcy`.
 
-## 9zzu. Sowie Eventy na Farmie (Analizy 15 i 16, 2026-12-28 i 2026-12-29)
+## 9zzu. Sowie Eventy na Farmie (Analizy 15, 16 i 18, od 2026-12-28)
 
 Farma podaje silnikowi eventów kilka liczników, a event wybiera swoje. „Kto liże cukierki?” liczy przespane noce i po trzech
-kładzie lupę na ulicy; „Eliksir Dobrego Hu-hu” napełnia pięć esencji tym, co gracz i tak robi, i stawia na ulicy
+kładzie lupę na ulicy; „Listy z Wysokiej Dziupli” liczą dwie noce i stawiają tam skrzynkę na listy Wujka Romana; „Eliksir Dobrego Hu-hu” napełnia pięć esencji tym, co gracz i tak robi, i stawia na ulicy
 kociołek z postępem. Cele i teksty są w `SowieEventy/<event>/event.js`, silnik (`createTropy`) opisuje
 `SowieEventy/docs/Documentation.md`. Bez eventu gra działa i wygląda jak zwykle.
 
@@ -10625,12 +10625,12 @@ Liczniki — `countForEvents()` w `main.js` woła `tropy.licznik({ noce, plony, 
 `greens` i `flowers` są od 2026-12-29 (starszy zapis dostaje 0) i liczą także zbiór prosto do skrzyni. Eventy liczą przyrost
 od przyjęcia zlecenia, więc dawny dorobek Farmy nic nie daje z góry.
 
-- `data/town.js`: `TOWN_WITH_CLUE` — kopia `TOWN` z jednym obiektem więcej: `{ id: "wskazowka", kind: "clue", name:
-"Wskazówka!", x: 5, y: 7, w: 1, h: 1 }` (dolny rząd bruku obok Koziego Sklepiku; nikt tam nie stoi). Kafelek jest zajęty
+- `data/town.js`: `townWithClue(name = "Wskazówka!")` — kopia `TOWN` z jednym obiektem więcej: `{ id: "wskazowka",
+kind: "clue", name, x: 5, y: 7, w: 1, h: 1 }`, dla tej samej nazwy zawsze ten sam obiekt (dolny rząd bruku obok Koziego Sklepiku; nikt tam nie stoi). Kafelek jest zajęty
   jak każdy obiekt, więc Sówka staje obok. `TOWN_WITH_KETTLE` — to samo miejsce, ale `{ id: "kociolek", kind: "kettle",
 name: "Kociołek Sowy Alchemik" }`.
-- `main.js`: `tropy = createTropy({ gameId: GAME_ID, cloud, toasts, play })`; `townScene()` → `TOWN_WITH_CLUE`, gdy
-  `tropy.czeka()`, `TOWN_WITH_KETTLE`, gdy jest `tropy.przedmiot()`, inaczej `TOWN` — przy każdym wejściu na ulicę
+- `main.js`: `tropy = createTropy({ gameId: GAME_ID, cloud, toasts, play })`; `townScene()` →
+  `townWithClue(tropy.napisy().nazwa)` („Wskazówka!” albo „Skrzynka na listy Wujka Romana”), gdy `tropy.czeka()`, `TOWN_WITH_KETTLE`, gdy jest `tropy.przedmiot()`, inaczej `TOWN` — przy każdym wejściu na ulicę
   (`enterScene`, `leaveScene` z pralni). `countForEvents()` — po starcie, w każdym `save()` (czyli po każdej czynności
   i po śnie), w `adoptState()` i przy każdej zmianie eventu — podaje liczniki, a gdy Sówka jest na ulicy, wymienia scenę. „Zacznij od nowa” cofa licznik snu, ale policzone noce zostają (`przelicz` w `silnik/stan.js`).
 - `useObject()`: rodzaj `clue` → `tropy.podnies()` (zapis od razu, dźwięk `rekord`, pełna treść w komunikacie 6,5 s).
@@ -10638,7 +10638,7 @@ name: "Kociołek Sowy Alchemik" }`.
   dopiero wtedy przez `import()` — `pokazZbiory(tropy.zbiory(), { show: sheets.show })`: arkusz „Kociołek Sowy Alchemik”
   z pięcioma fiolkami i licznikami („7 z 12”).
 - `render/world.js`: `createWorldRenderer({ …, clue, kettle })` (oba z `createZnajdzka` w `SowieEventy/silnik/znajdzka.js`);
-  `drawTownPeople()` rysuje je co klatkę: lupa — środek kafelka, bok 0,85; kociołek — 0,2 kafelka wyżej, bok 1,25, pulsuje
+  `drawTownPeople()` rysuje je co klatkę: lupa albo skrzynka (`tropy.rysunek()`) — środek kafelka, bok 0,85; kociołek — 0,2 kafelka wyżej, bok 1,25, pulsuje
   dwa razy wolniej. Przy ograniczonym ruchu stoją.
 - Napisy „Połowa fiolki! …” i „Esencja gotowa! …” pokazuje silnik w zwykłych komunikatach gry.
 

@@ -109,8 +109,8 @@ window.SowieNotifications ||= {
 
 let game = createGame({ state: defaultState() });
 let ready = false;
-// Sowie Eventy (Analiza 15): po kilku oddanych zamówieniach karty zamówień mają lupę, a następne oddane daje
-// wskazówkę. Bez eventu nic nie robi.
+// Sowie Eventy (Analizy 15 i 18): po kilku oddanych zamówieniach karty zamówień mają znaczek eventu (lupa, koperta),
+// a następne oddane daje wskazówkę albo doręcza list. Bez eventu nic nie robi.
 const tropy = createTropy({ gameId: GAME_ID, cloud, toasts, play: (name) => play(name) });
 let clueWaits = false;
 let selected = -1;
@@ -225,7 +225,7 @@ function updateOrders() {
     button.setAttribute(
       "aria-label",
       order
-        ? `${neighbor.name} prosi: ${orderText(order)} (${detail}) — ${ready ? "stuknij, żeby oddać" : "jeszcze brak na półkach"}${clue ? ". Jest tu wskazówka!" : ""}`
+        ? `${neighbor.name} prosi: ${orderText(order)} (${detail}) — ${ready ? "stuknij, żeby oddać" : "jeszcze brak na półkach"}${clue ? `. ${tropy.napisy()?.opis}` : ""}`
         : neighbor.name,
     );
   });

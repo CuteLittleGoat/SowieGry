@@ -221,31 +221,63 @@ export function createGosc({
     ]);
   }
 
-  // Jeden dowód: znaleziony z rysunkiem i treścią albo puste miejsce z podpowiedzią i przyciskiem „Graj”.
+  // Jeden dowód: znaleziony z rysunkiem i treścią albo puste miejsce z podpowiedzią i przyciskiem „Graj”. Event z listami
+  // (`fabula.listy`) od początku pokazuje adresata i nazwę gry, a po doręczeniu — przycisk „Czytaj”.
   function dowodHtml(wskazowka, teraz) {
-    const { grafiki, sprawa, postep } = teraz;
-    if (wskazowka.typ === "zbior") return zbiorHtml(wskazowka, postepZbioru(wskazowka, postep), grafiki);
-    const znaleziony = sprawa.znalezione.includes(wskazowka);
+    const { grafiki, sprawa, postep, fabula } = teraz;
+    const zbior = wskazowka.typ === "zbior" ? postepZbioru(wskazowka, postep) : null;
+    // Wszystkie zadania w jednej grze: wiersz jak w jej oknie, a „Graj” jest jedno pod listą.
+    if (zbior && fabula.slowa.graj) return zbiorHtml(wskazowka, zbior, grafiki);
+    const { id, tytul, tresc, podpowiedz } = wskazowka;
     const game = gra(wskazowka.gra);
-    return znaleziony
-      ? `<li class="se-dowod is-znaleziony" data-wskazowka="${wskazowka.id}"><span class="se-dowod-obraz">${grafiki.DOWODY[wskazowka.id] || ""}</span>
-          <span class="se-dowod-opis"><strong>${wskazowka.tytul}</strong><span>${wskazowka.tresc}</span></span></li>`
-      : `<li class="se-dowod" data-wskazowka="${wskazowka.id}"><span class="se-dowod-obraz" aria-hidden="true">?</span>
-          <span class="se-dowod-opis"><strong>${game?.name || ""}</strong><span>${wskazowka.podpowiedz}</span></span>
+    const { listy } = fabula;
+    if (sprawa.znalezione.includes(wskazowka))
+      return `<li class="se-dowod is-znaleziony" data-wskazowka="${id}"><span class="se-dowod-obraz">${grafiki.DOWODY[id] || ""}</span>
+          <span class="se-dowod-opis"><strong>${tytul}</strong><span>${tresc}</span></span>${
+            listy
+              ? `<button type="button" class="se-graj" data-event-list="${id}" aria-label="${fabula.slowa.czytaj} — ${tytul}">${fabula.slowa.czytaj}</button>`
+              : ""
+          }</li>`;
+    const ile = zbior?.zrobione ? ` <strong class="se-ile">${zbior.zrobione} z ${zbior.cel}</strong>` : "";
+    return `<li class="se-dowod" data-wskazowka="${id}"><span class="se-dowod-obraz" aria-hidden="true">${listy ? grafiki.DOWODY[id] : "?"}</span>
+          <span class="se-dowod-opis"><strong>${listy ? tytul : game?.name || ""}</strong>${listy ? `<small>${game?.name || ""}</small>` : ""}<span>${podpowiedz}${ile}</span></span>
           <a class="se-graj" href="${game?.path || "./"}" aria-label="Graj — ${game?.name || ""}">Graj</a></li>`;
+  }
+
+  // Doręczony list na papierze: nagłówek, treść, podpis i odpowiedź adresata.
+  function przeczytaj(id) {
+    const { event, fabula, grafiki } = dane() || {};
+    const wskazowka = event?.wskazowki.find((entry) => entry.id === id);
+    const list = fabula?.listy?.[id];
+    if (!wskazowka || !list) return;
+    sound("szelest");
+    pokaz("list", {
+      html: `<article class="se-list" data-event-czytany="${id}"><h3>${list.do}</h3><p>${list.tekst}</p><p class="se-list-podpis">${list.od}</p></article>
+        <section class="se-list-odpowiedz"><span class="se-dowod-obraz">${grafiki.DOWODY[id]}</span><p><strong>${wskazowka.tytul}</strong><span>${wskazowka.tresc}</span></p></section>`,
+      przyciski: [{ tekst: fabula.slowa.wroc, glowny: true, akcja: "wroc", klik: () => teczka(id) }],
+    });
+  }
+
+  // Po pokazaniu listy zadań: przyciski „Czytaj” i fokus na liście, z którego gracz wrócił.
+  function podlaczListy(wrocony = "") {
+    for (const button of arkusz.body.querySelectorAll("[data-event-list]"))
+      button.addEventListener("click", () => przeczytaj(button.dataset.eventList));
+    if (wrocony) arkusz.body.querySelector(`[data-event-list="${wrocony}"]`)?.focus();
   }
 
   const listaHtml = (teraz) =>
     `<ul class="se-dowody">${teraz.event.wskazowki.map((wskazowka) => dowodHtml(wskazowka, teraz)).join("")}</ul>`;
 
-  // Lista zadań: postęp, przy komplecie finał eventu, po rozwiązaniu pieczątka i nagroda.
-  function teczka() {
+  // Lista zadań: postęp, przy komplecie finał eventu, po rozwiązaniu pieczątka i nagroda. `wrocony` — zadanie, z którego
+  // listu gracz właśnie wrócił.
+  function teczka(wrocony = "") {
     const teraz = dane();
     if (!teraz || !arkusz) return;
     const { sprawa, fabula, final } = teraz;
     pokazany = klucz(teraz);
     if (sprawa.final) {
       rozwiazana(teraz);
+      podlaczListy(wrocony);
       return;
     }
     const gora = sprawa.komplet
@@ -270,6 +302,7 @@ export function createGosc({
           sprzatanie = akcja;
         },
       });
+    podlaczListy(wrocony);
   }
 
   // Finał udany: najpierw zapis rozwiązania z nagrodami, potem ostatnia rozmowa.

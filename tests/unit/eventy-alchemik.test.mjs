@@ -283,12 +283,12 @@ test("Farma liczy warzywa i owoce osobno, a kwiaty osobno; stary zapis dostaje z
 });
 
 test("Sowiogród: kociołek stoi w tym samym wolnym kafelku co wskazówka Noir i ma do niego dojście", async () => {
-  const { TOWN, TOWN_WITH_CLUE, TOWN_WITH_KETTLE } = await import("../../SowiaFarma/data/town.js");
+  const { TOWN, TOWN_WITH_KETTLE, townWithClue } = await import("../../SowiaFarma/data/town.js");
   const { spotAt, standTile } = await import("../../SowiaFarma/world/tilemap.js");
   const { defaultState } = await import("../../SowiaFarma/state.js");
   const state = defaultState("kociolek");
   const [kociolek] = TOWN_WITH_KETTLE.objects.filter((object) => !TOWN.objects.includes(object));
-  const [lupa] = TOWN_WITH_CLUE.objects.filter((object) => !TOWN.objects.includes(object));
+  const [lupa] = townWithClue().objects.filter((object) => !TOWN.objects.includes(object));
   assert.deepEqual([kociolek.kind, kociolek.x, kociolek.y], ["kettle", lupa.x, lupa.y]);
   assert.equal(spotAt(TOWN_WITH_KETTLE, state, kociolek.x, kociolek.y).object.kind, "kettle");
   const stand = standTile(TOWN_WITH_KETTLE, state, kociolek.x, kociolek.y);

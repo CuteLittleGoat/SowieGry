@@ -477,6 +477,18 @@ test("Sowi Butik: wszystkie ikonki rysowane (SVG w stylu Sowiego Świata), bez e
   assert.deepEqual([alchemik.owned, alchemik.wearable, alchemik.section], [true, true, "skorki"]);
   assert.match(tileArt(alchemik), /^<svg class="dz-tile-swatch" viewBox="0 0 44 44"/);
   assert.notEqual(tileArt(alchemik), tileArt(noir));
+  assert.equal(
+    tiles.find((tile) => tile.id === "skorka:czarodziej"),
+    undefined,
+  );
+  const czarodziej = shopTiles({
+    profile: { eventy: { nagrody: { "skorka:czarodziej": 1 } } },
+    wallet: null,
+    cosmetics: {},
+  }).find((tile) => tile.id === "skorka:czarodziej");
+  assert.deepEqual([czarodziej.owned, czarodziej.wearable, czarodziej.section], [true, true, "skorki"]);
+  assert.match(tileArt(czarodziej), /^<svg class="dz-tile-swatch" viewBox="0 0 44 44"/);
+  assert.notEqual(tileArt(czarodziej), tileArt(alchemik));
   // Packa — siateczka (żółta) i rączka (czerwona) jak w grze, nie mucha 🪰.
   const packa = tiles.find((tile) => tile.id === "farma:packa");
   assert.match(packa.icon, /#f4c542/);

@@ -1,0 +1,372 @@
+/* Event „Listy z Wysokiej Dziupli” — wygląd w Sowiej Dziupli: noc nad zamkiem i pergamin zamiast szarości Noir, czytany
+   list i finał z rysowaniem zaklęć po gwiazdkach (final.js). */
+
+.se-karta[data-event-karta="czarodziej"] {
+  background: #fff0d2;
+}
+
+/* Listy krążące w oknie za gościem. */
+.se-listek {
+  animation: se-listek 4.2s ease-in-out infinite;
+}
+
+.se-listek.is-drugi {
+  animation-delay: -2.1s;
+}
+
+@keyframes se-listek {
+  50% {
+    transform: translate(2px, -4px);
+  }
+}
+
+.se-czarodziej.se-arkusz {
+  background: linear-gradient(180deg, #28305f, #4a5596);
+}
+
+.se-czarodziej .se-scena {
+  background: #28305f;
+}
+
+.se-czarodziej .se-kwestia,
+.se-czarodziej .se-postep,
+.se-czarodziej .se-wybor,
+.se-czarodziej .se-nagroda,
+.se-czarodziej .se-dowod {
+  background: #fff6e3;
+}
+
+/* Adresat, który jeszcze czeka: ciemniejszy papier; znaczek pocztowy zostaje. */
+.se-czarodziej .se-dowod:not(.is-znaleziony) {
+  border-style: solid;
+  background: #ecd5a8;
+}
+
+.se-czarodziej .se-dowod-obraz {
+  background: none;
+}
+
+.se-czarodziej .se-dowod-obraz svg {
+  width: 52px;
+  height: 52px;
+}
+
+.se-czarodziej .se-dowod-opis small {
+  display: block;
+  font-size: 13px;
+  font-weight: 700;
+  color: #8c2a43;
+}
+
+.se-czarodziej .se-dowod-opis .se-ile {
+  display: inline;
+  white-space: nowrap;
+}
+
+.se-czarodziej .se-przycisk {
+  background: #ecd5a8;
+}
+
+.se-czarodziej .se-przycisk.is-glowny {
+  background: #ffc933;
+}
+
+.se-czarodziej .se-przycisk:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.se-czarodziej button.se-graj {
+  padding: 4px 10px;
+  background: #ffffff;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+/* --- czytany list: pergamin i odpowiedź adresata --- */
+.se-list {
+  padding: 18px 18px 14px;
+  border: 3px solid var(--kontur);
+  border-radius: 6px;
+  background: linear-gradient(180deg, #fff6e3, #f7e3bb);
+  color: var(--kontur);
+  font-size: 18px;
+  line-height: 1.5;
+}
+
+.se-list h3 {
+  margin: 0 0 8px;
+  color: #8c2a43;
+  font-size: 20px;
+}
+
+.se-list p {
+  margin: 0;
+}
+
+.se-list .se-list-podpis {
+  margin-top: 12px;
+  font-weight: 700;
+  text-align: right;
+}
+
+.se-list-odpowiedz {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  padding: 8px 12px;
+  border: 2px solid var(--kontur);
+  border-radius: 12px;
+  background: #ffffff;
+  color: var(--kontur);
+}
+
+.se-list-odpowiedz p {
+  margin: 0;
+  font-size: 16px;
+  line-height: 1.4;
+}
+
+.se-list-odpowiedz strong,
+.se-list-odpowiedz p span {
+  display: block;
+}
+
+/* --- finał: trzy zaklęcia --- */
+.se-czary-wstep {
+  display: grid;
+  gap: 8px;
+}
+
+.se-czary-wstep .se-kwestia {
+  min-height: 0;
+}
+
+.se-koperta svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.se-czary-wstep .se-koperta {
+  width: min(100%, 220px);
+  margin: 0 auto;
+}
+
+.se-czary {
+  display: grid;
+  gap: 10px;
+}
+
+.se-czary header {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  min-height: 92px;
+  padding: 6px 12px 6px 8px;
+  border: 2px solid var(--kontur);
+  border-radius: 12px;
+  background: #fff6e3;
+  color: var(--kontur);
+  box-sizing: border-box;
+}
+
+.se-czary header .se-koperta {
+  flex: none;
+  width: 104px;
+}
+
+.se-czary h3,
+.se-czary header p {
+  margin: 0;
+}
+
+.se-czary h3 {
+  color: #8c2a43;
+  font-size: 19px;
+}
+
+.se-czary header p {
+  font-size: 16px;
+  line-height: 1.35;
+}
+
+/* Kwadratowe niebo; w telefonie trzymanym poziomo mieści się w wysokości ekranu. */
+.se-niebo {
+  position: relative;
+  width: min(100%, 52vh);
+  width: min(100%, 52dvh);
+  min-width: min(100%, 260px);
+  aspect-ratio: 1;
+  margin: 0 auto;
+  border: 3px solid var(--kontur);
+  border-radius: 18px;
+  background: radial-gradient(circle at 50% 40%, #4a5596, #28305f 75%);
+  box-sizing: border-box;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.se-niebo > svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.se-niebo [data-zaklecie-obraz] {
+  animation: se-obraz 0.7s ease-out;
+}
+
+@keyframes se-obraz {
+  from {
+    opacity: 0;
+  }
+}
+
+.se-slad {
+  fill: none;
+  stroke: #ffc933;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.se-slad.is-blask {
+  stroke: #fff3c4;
+  stroke-width: 5;
+  opacity: 0.35;
+}
+
+.se-slad.is-palec {
+  stroke: #fff3c4;
+  stroke-width: 1.2;
+  stroke-dasharray: 0.4 2.4;
+}
+
+.se-niebo.is-gotowe .se-slad,
+.se-niebo.is-gotowe .se-gwiazdka,
+.se-niebo.is-gotowe .se-rozdzka {
+  opacity: 0;
+  transition: opacity 0.4s;
+}
+
+.se-gwiazdka {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  margin: -26px 0 0 -26px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: var(--kontur);
+  font:
+    700 16px "Fredoka",
+    system-ui,
+    sans-serif;
+  cursor: pointer;
+}
+
+.se-gwiazdka svg {
+  position: absolute;
+  inset: 2px;
+  width: 48px;
+  height: 48px;
+}
+
+.se-gwiazdka path {
+  fill: #cfd6f4;
+  stroke: var(--kontur);
+  stroke-width: 2.6;
+  stroke-linejoin: round;
+}
+
+.se-gwiazdka span {
+  position: relative;
+  padding-top: 3px;
+}
+
+.se-gwiazdka.is-zapalona path {
+  fill: #ffc933;
+}
+
+/* Następna gwiazdka: jasna obwódka i mruganie. */
+.se-gwiazdka.is-cel {
+  box-shadow:
+    0 0 0 3px #fff3c4,
+    0 0 16px 6px rgba(255, 201, 51, 0.55);
+  animation: se-cel 1.1s ease-in-out infinite;
+}
+
+@keyframes se-cel {
+  50% {
+    transform: scale(1.16);
+  }
+}
+
+.se-gwiazdka:focus-visible {
+  outline: 3px solid #ffffff;
+  outline-offset: 2px;
+}
+
+/* Czubek różdżki (lewy górny róg rysunku) jest pod palcem. */
+.se-rozdzka {
+  position: absolute;
+  width: 74px;
+  height: 74px;
+  margin: -10px 0 0 -10px;
+  pointer-events: none;
+}
+
+.se-rozdzka svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* Telefon trzymany poziomo: niebo po prawej, opis i przycisk po lewej — wszystko widać bez przewijania. */
+@media (orientation: landscape) and (max-height: 560px) {
+  .se-czarodziej[data-widok="zaklecie"] .dz-topup-sheet {
+    width: min(100%, 780px);
+    max-width: none;
+  }
+
+  .se-czarodziej[data-widok="zaklecie"] .dz-sheet-body {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    grid-template-rows: auto 1fr;
+    gap: 10px 14px;
+    align-items: start;
+  }
+
+  .se-czarodziej[data-widok="zaklecie"] .se-czary {
+    display: contents;
+  }
+
+  .se-czarodziej[data-widok="zaklecie"] .se-niebo {
+    grid-area: 1 / 2 / 3 / 3;
+    width: calc(100vh - 84px);
+    width: calc(100dvh - 84px);
+    min-width: 230px;
+  }
+}
+
+.sowie-reduced-effects .se-listek,
+.sowie-reduced-effects .se-gwiazdka.is-cel,
+.sowie-reduced-effects .se-niebo [data-zaklecie-obraz] {
+  animation: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .se-listek,
+  .se-gwiazdka.is-cel,
+  .se-niebo [data-zaklecie-obraz] {
+    animation: none;
+  }
+}

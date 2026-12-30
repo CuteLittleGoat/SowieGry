@@ -93,3 +93,25 @@ export function alchemikSwatch(className = "menu-shop-swatch") {
     <circle cx="27.2" cy="10.8" r="2.9" fill="#8fe8cf" stroke="#3b2f4a" stroke-width="1.2"/>
   </svg>`;
 }
+
+/**
+ * Mała Sowa Czarodziej — skórka z eventu „Listy z Wysokiej Dziupli” (Analiza 18): karmelowa główka w spiczastej czapce
+ * z gwiazdką, okrągłych złotych okularach i szaliku w paski — inline SVG 44 × 44.
+ */
+export function czarodziejSwatch(className = "menu-shop-swatch") {
+  return `<svg class="${className}" viewBox="0 0 44 44" aria-hidden="true">
+    <circle cx="22" cy="25.4" r="16.2" fill="#c98f5c" stroke="#3b2f4a" stroke-width="2.5"/>
+    <path d="M22 20.4 C17 15.4 9 16.4 9 24.4 C9 31.4 17 33.4 22 29.4 C27 33.4 35 31.4 35 24.4 C35 16.4 27 15.4 22 20.4 Z" fill="#f6dfba"/>
+    <path d="M6.6 32 Q14 36.6 22 36.6 Q30 36.6 37.4 32 L38 36.6 Q31 42.4 22 42.4 Q13 42.4 6 36.6 Z" fill="#fff0d2" stroke="#3b2f4a" stroke-width="1.6" stroke-linejoin="round"/>
+    <path d="M9.4 33.8 L14.4 35.7 L13 41 L7.8 38 Z M19 36.5 H25 L25.4 42.2 H18.6 Z M29.6 35.7 L34.6 33.8 L36.2 38 L31 41 Z" fill="#a3324e"/>
+    <circle cx="16" cy="24.4" r="5.2" fill="#ffffff" stroke="#3b2f4a" stroke-width="3.4"/><circle cx="28" cy="24.4" r="5.2" fill="#ffffff" stroke="#3b2f4a" stroke-width="3.4"/>
+    <circle cx="16" cy="24.4" r="5.2" fill="none" stroke="#ffc933" stroke-width="1.6"/><circle cx="28" cy="24.4" r="5.2" fill="none" stroke="#ffc933" stroke-width="1.6"/>
+    <circle cx="16.5" cy="24.8" r="2.2" fill="#3b2f4a"/><circle cx="28.5" cy="24.8" r="2.2" fill="#3b2f4a"/>
+    <circle cx="17.3" cy="24" r=".8" fill="#ffffff"/><circle cx="29.3" cy="24" r=".8" fill="#ffffff"/>
+    <path d="M20 29 L24 29 L22 32.6 Z" fill="#f59e3b" stroke="#3b2f4a" stroke-width="1.2" stroke-linejoin="round"/>
+    <path d="M12.6 14.4 C15 10 17.4 5.6 20.4 3 C23.4 .8 28 .8 31 3.4 C29 3.6 27.8 4.4 27.8 5.4 C29.2 8 30.6 11 31.4 14.4 Z" fill="#3a4279" stroke="#3b2f4a" stroke-width="1.8" stroke-linejoin="round"/>
+    <path d="M13.4 12 Q22 14.8 30.6 12 L31.6 15 H12.4 Z" fill="#a3324e"/>
+    <path d="M3.4 16.4 Q2.6 13.8 6.4 13.6 Q22 19 37.6 13.6 Q41.4 13.8 40.6 16.4 Q32 21 22 20.8 Q12 21 3.4 16.4 Z" fill="#4d579b" stroke="#3b2f4a" stroke-width="1.8" stroke-linejoin="round"/>
+    <path d="m21 5.4 .9 1.8 2 .3 -1.5 1.4 .4 2 -1.8 -1 -1.8 1 .4 -2 -1.5 -1.4 2 -.3 Z" fill="#ffd23f"/>
+  </svg>`;
+}

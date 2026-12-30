@@ -28,6 +28,8 @@ import {
   GHOST_SHEET_SVG,
   ALCHEMIK_BODY_SVG,
   ALCHEMIK_PALETTE,
+  CZARODZIEJ_BODY_SVG,
+  CZARODZIEJ_PALETTE,
   NOIR_BODY_SVG,
   NOIR_PALETTE,
   OWL_PALETTE,
@@ -330,6 +332,18 @@ test("skórka „Sowa Alchemik”: gogle i peleryna, liliowe skrzydła, oczy bez
   assert.equal(look.transform("kozki/koza.svg", "#b07a52"), "#b07a52");
   assert.match(ALCHEMIK_BODY_SVG, /viewBox="0 0 128 128"/);
   assert.doesNotMatch(ALCHEMIK_BODY_SVG, /undefined|NaN|<(text|image|style)/);
+});
+
+test("skórka „Sowa Czarodziej”: szata, okulary i czapka, granatowe rękawy, oczy bez zmian", () => {
+  const look = owlLook({ shop: { wyglad: { skorka: "skorka:czarodziej" } } });
+  assert.equal(look.key, "skorka:skorka:czarodziej:");
+  assert.equal(look.transform("sowa/cialo.svg", svg("sowa/cialo.svg")), CZARODZIEJ_BODY_SVG);
+  const wings = look.transform("sowa/skrzydlo-lewe.svg", svg("sowa/skrzydlo-lewe.svg"));
+  assert.match(wings, new RegExp(CZARODZIEJ_PALETTE.dark));
+  assert.equal(look.transform("sowa/oczy.svg", svg("sowa/oczy.svg")), svg("sowa/oczy.svg"));
+  assert.equal(look.transform("kozki/koza.svg", "#b07a52"), "#b07a52");
+  assert.match(CZARODZIEJ_BODY_SVG, /viewBox="0 0 128 128"/);
+  assert.doesNotMatch(CZARODZIEJ_BODY_SVG, /undefined|NaN|<(text|image|style)/);
 });
 
 test("skórka „Sowa Noir”: kapelusz i prochowiec w szarościach, skrzydła przekolorowane, oczy bez zmian", () => {

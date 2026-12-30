@@ -1,66 +1,44 @@
-# Stan prac — „Sowi Pupil”
+# Stan prac — event „Listy z Wysokiej Dziupli” (Sowa Czarodziej)
 
 Ten plik opisuje **tylko obecne zadanie** i służy do wznowienia pracy po przerwie. Aktualizujemy go po każdym etapie
-(razem z commitem etapu). Poprzednie zadania są skończone i opublikowane: Sowie Fiolki, event „Sowa Alchemik” i mapa
-„post-apo” (`git show be5498b:Analizy/STAN_PRAC.md`), „Kto liże cukierki?” (`git show 09c1cca:Analizy/STAN_PRAC.md`).
+(razem z commitem etapu). Poprzednie zadania są skończone i opublikowane: „Sowi Pupil” i poprawki zapisu
+(`git show c478dc1:Analizy/STAN_PRAC.md`), Sowie Fiolki, event „Sowa Alchemik” i mapa „post-apo”
+(`git show be5498b:Analizy/STAN_PRAC.md`), „Kto liże cukierki?” (`git show 09c1cca:Analizy/STAN_PRAC.md`).
 
-- Prośby właściciela słowo w słowo: `UWAGI_WLASCICIELA.md`, tabela „Prośby bieżące”, wiersze K18–K27.
-- Plan i różnice względem planu: `ANALIZA_17_Sowi_Pupil.md` (rozdz. 14 i 20).
+- Prośba właściciela słowo w słowo: `UWAGI_WLASCICIELA.md`, tabela „Prośby bieżące”, wiersz K28.
+- Plan: `ANALIZA_18_Listy_z_Wysokiej_Dziupli.md`.
 - Stałe zasady pracy, testy i baza: `../docs/Documentation.md`, rozdz. „Stałe zasady pracy i decyzje”.
 
 ## Gdzie jesteśmy
 
-**Na stronie od 2026-12-29 (`be5498b`):** Sowie Fiolki (ukryte do zdobycia nagrody), event „Eliksir Dobrego Hu-hu” (włącza go
-właściciel w panelu admina), mapa „post-apo” w Sowich Ogrodach, blokada dwóch eventów naraz (K23) i Atlas grafik.
+| Etap | Co                                                   | Stan |
+| ---- | ---------------------------------------------------- | ---- |
+| 1    | Plan                                                 | ✅   |
+| 2    | Silnik i dane eventu (`gotowy: false`)               | ✅   |
+| 3    | Rysunki, strój „Sowa Czarodziej”, finał z zaklęciami | ✅   |
+| 4    | Testy i dokumentacja                                 | ✅   |
+| 5    | Pełne testy, `gotowy: true`, publikacja na `main`    | 🔶   |
+| 6    | Atlas grafik (razem z eventem, test go wymaga)       | ✅   |
 
-**Sowi Pupil (K24) jest na stronie od 2026-12-29 (`3a8c86a`)** razem z działem w Atlasie. Zadanie skończone. Decyzje D1–D10 przyjęte według propozycji, bez wersji demo, w Kramiku także zabawki i ubranka.
-
-| Etap | Co                                                                     | Stan |
-| ---- | ---------------------------------------------------------------------- | ---- |
-| 1    | Reguły z `pupil` (publikuje właściciel)                                | ✅   |
-| 2    | Zasady bez grafiki: potrzeby, 72 godziny, dorastanie, zapis, symulator | ✅   |
-| 3    | 12 postaci i ich animacje (przyjęte z góry, bez czekania na oglądanie) | ✅   |
-| 4–7  | Koszyki, pokoik, opieka, 9 zabaw, Wielki dzień, Babcia, Kramik, Album  | ✅   |
-| 8    | Karta gry, zadania, osiągnięcia, „Jak grać?”, Rekordy, dokumentacja    | ✅   |
-| 9    | Pełne testy i publikacja na `main` (`3a8c86a`, `sowiegry-v29`)         | ✅   |
-| 10   | Atlas grafik (osobny commit, ID 18500–18796 i 2242–2248)               | ✅   |
+Etap 5 — zostało: pełne testy, wypchnięcie na `main`, sprawdzenie strony z `?cloud=memory` i wynik testów na GitHubie.
 
 ## Najważniejsze: gra jest na produkcji i gracz cały czas gra
 
-1. Zapis gracza jest najważniejszy: zdobyty strój Sowy Noir i ślad po skończonym śledztwie muszą zostać.
-2. Reguły znają gry `fiolki` i `pupil`; obie są w `GAME_IDS` (`shared/sowie-cloud.js`) i w rejestrze. Fiolki są ukryte do
-   zdobycia nagrody.
-3. Eventy włącza tylko właściciel w panelu admina.
+1. Zapis gracza jest najważniejszy: zdobyte stroje (Noir, Alchemik), Sowie Fiolki i postęp eventów muszą zostać.
+2. Event ma `gotowy: true`, ale nic się nie dzieje, dopóki właściciel go nie włączy. Rules bez zmian.
+3. Eventy włącza tylko właściciel w panelu admina, naraz trwa jeden (K23).
 4. Sprawdzanie tylko na emulatorze Firestore (`demo-sowiegry`) albo z `?cloud=memory`. Nigdy na bazie produkcyjnej.
 
-## Luki w zapisie
-
-Naprawione 2026-12-30 na prośbę właściciela („Napraw luki w zapisie”, uwaga K25; opis w `docs/Documentation.md`, rozdział
-„Poczekalnia zapisów”, „Szkice” i „Rozgrywka bez potwierdzenia”):
-
-1. **Karta zamknięta przez przeglądarkę bez uprzedzenia** — zmiany otwartej strony są od razu w pamięci telefonu. Przepaść
-   może tylko zmiana z ostatniej sekundy lub dwóch, a skończona rozgrywka zostaje.
-2. **Top 10** — gdy serwer spóźnia się z odpowiedzią o niepotwierdzonej rozgrywce, zapisy strony czekają na porównanie
-   z bazą, a listy się łączą.
-3. **Granie na zmianę na dwóch urządzeniach** („Napraw top 10”, uwaga K26; w dokumentacji rozdział o tej samej nazwie) —
-   po starcie i po powrocie do karty strona sprawdza na serwerze profil i dokument gry zręcznościowej, a jej zapisy czekają
-   na odpowiedź najwyżej 8 s. Wcześniej ginęły wyniki z top 10, a gdy gra stała otwarta w tle — także rekord
-   i doświadczenie z drugiego urządzenia. Okno „Rekordy” też uzupełnia listę z serwera. Na stronie od 2026-12-30
-   (`54fa52b`).
+## Znane luki w zapisie
 
 Znane, **nienaprawiane bez zgody właściciela** (wszystkie były wcześniej):
 
-4. **Liczniki (np. zebrane liście) policzone dwa razy.** Gdy strona zniknie między zapisem w bazie a potwierdzeniem, SDK
+1. **Liczniki (np. zebrane liście) policzone dwa razy.** Gdy strona zniknie między zapisem w bazie a potwierdzeniem, SDK
    Firestore wysyła zapis drugi raz. Rozgrywki są chronione wpisem historii, a sam licznik nie. Nic nie ginie.
-5. **Rozgrywka bez sieci na jednym urządzeniu po grze na drugim.** Strona nie ma jak sprawdzić bazy, więc po powrocie sieci
+2. **Rozgrywka bez sieci na jednym urządzeniu po grze na drugim.** Strona nie ma jak sprawdzić bazy, więc po powrocie sieci
    lista top 10 (i rekord, jeśli tamten był wyższy) może się cofnąć. Historia rozgrywek zostaje.
-6. **Dłuższa gra bez sieci.** Zmiany czekające ponad 10 minut mogą doliczyć doświadczenie i piórka dwa razy, na korzyść
+3. **Dłuższa gra bez sieci.** Zmiany czekające ponad 10 minut mogą doliczyć doświadczenie i piórka dwa razy, na korzyść
    gracza.
-
-## Sowie Fiolki — stuknięcie w czasie przelewania
-
-Naprawione 2026-12-30 („Popraw Fiolki”, uwaga K27): w telefonie trzymanym poziomo przelatująca fiolka zasłaniała sąsiednią
-i łapała szybkie stuknięcie. Teraz stuknięcie przechodzi przez nią (`SowieFiolki/stojak.css`). To samo w finale eventu.
 
 ## Jak testować
 

@@ -21,7 +21,7 @@ import { skinTransform } from "../../shared/meta/shop.js";
 import { CATALOG, itemById, KINDS } from "../../shared/meta/wypluffki.js";
 import { ICONS } from "../../shared/ui/icons.js";
 import { WORLD_ICON_IDS, worldIcon } from "../../shared/ui/world-icons.js";
-import { alchemikSwatch, ghostSwatch, noirSwatch } from "../../shared/ui/swatch.js";
+import { alchemikSwatch, czarodziejSwatch, ghostSwatch, noirSwatch } from "../../shared/ui/swatch.js";
 import { SPRITES } from "../../shared/world/catalog.js";
 import { atlasOf, drawSprite, drawSvg, item, worldAtlas } from "../kit.js";
 
@@ -110,6 +110,7 @@ const WYGLAD_KARTY = {
 const STROJ_EVENTU = {
   noir: "kapelusz detektywa i prochowiec",
   alchemik: "gogle na czole i pelerynę w gwiazdki",
+  czarodziej: "szatę, szalik, okrągłe okulary i spiczastą czapkę",
 };
 
 // Nazwa i opis rzeczy z Sowiego Butiku: dodatek Sówki, dłuższe kózki albo rzecz za Wypluffki.
@@ -629,6 +630,12 @@ export const SECTION = {
             noirSwatch,
           ],
           ["alchemik", "Sowa Alchemik", "Fioletowa główka sowy z goglami na czole.", alchemikSwatch],
+          [
+            "czarodziej",
+            "Sowa Czarodziej",
+            "Brązowa główka sowy w okrągłych okularach, szaliku i czapce z gwiazdką.",
+            czarodziejSwatch,
+          ],
         ].map(([id, nazwa, co, kafelek]) =>
           item(
             `dziupla:skorka:${id}:kafelek`,

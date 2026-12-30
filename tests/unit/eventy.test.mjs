@@ -94,6 +94,8 @@ test("dane eventu Noir: 7 wskazówek, po jednej w każdej grze, progi i teksty",
   assert.doesNotMatch(NOIR.znajdzka.svg, /<(text|image|style)/);
 });
 
+const PIECZATKI = { noir: "ROZWIĄZANE", alchemik: "ELIKSIR GOTOWY", czarodziej: "LISTY DORĘCZONE" };
+
 test("sceny: każdy event ma fabułę i rysunki do wszystkich zadań, a śledztwo — podejrzanych z jednym winnym", () => {
   for (const event of EVENTY) {
     const { fabula, grafiki } = scenyEventu(event.id);
@@ -111,7 +113,7 @@ test("sceny: każdy event ma fabułę i rysunki do wszystkich zadań, a śledztw
     }
     for (const svg of [grafiki.oknoGoscia(), grafiki.portret(), grafiki.pieczatka(2)])
       assert.doesNotMatch(svg, /undefined|NaN/);
-    assert.match(grafiki.pieczatka(2), new RegExp(`${event.id === "noir" ? "ROZWIĄZANE" : "ELIKSIR GOTOWY"} ×2`));
+    assert.match(grafiki.pieczatka(2), new RegExp(`${PIECZATKI[event.id]} ×2`));
     assert.doesNotMatch(grafiki.pieczatka(1), /×/);
   }
   assert.equal(scenyEventu("constructor"), null);
@@ -504,11 +506,12 @@ test("podgląd bez bazy: „wskazowki” ustawia przyjętą sprawę i pierwsze d
 });
 
 test("Farma: kafelek z lupą na ulicy Sowiogrodu jest wolny, zajęty przez lupę i dostępny z boku", async () => {
-  const { TOWN, TOWN_WITH_CLUE } = await import("../../SowiaFarma/data/town.js");
+  const { TOWN, townWithClue } = await import("../../SowiaFarma/data/town.js");
   const { spotAt, standTile, walkable } = await import("../../SowiaFarma/world/tilemap.js");
   const { defaultState } = await import("../../SowiaFarma/state.js");
   const state = defaultState("lupa");
-  const extra = TOWN_WITH_CLUE.objects.filter((object) => !TOWN.objects.includes(object));
+  const zLupa = townWithClue();
+  const extra = zLupa.objects.filter((object) => !TOWN.objects.includes(object));
   assert.deepEqual(
     extra.map((object) => object.kind),
     ["clue"],
@@ -517,8 +520,17 @@ test("Farma: kafelek z lupą na ulicy Sowiogrodu jest wolny, zajęty przez lupę
   // Przez cały rok nikt tam nie stoi: ani mieszkańcy, ani kózki dnia, ani wędrowny gość.
   for (let day = 1; day <= 112; day += 1) {
     assert.equal(walkable(TOWN, { ...state, day }, x, y), true, `dzień ${day}`);
-    assert.equal(spotAt(TOWN_WITH_CLUE, { ...state, day }, x, y).object.kind, "clue");
+    assert.equal(spotAt(zLupa, { ...state, day }, x, y).object.kind, "clue");
   }
-  const stand = standTile(TOWN_WITH_CLUE, state, x, y);
+  const stand = standTile(zLupa, state, x, y);
   assert.equal(Math.max(Math.abs(stand.x - x), Math.abs(stand.y - y)), 1);
+  // Inna nazwa rzeczy — ten sam kafelek; ta sama nazwa — ten sam obiekt ulicy (świat nie rysuje się od nowa).
+  const skrzynka = townWithClue("Skrzynka");
+  assert.equal(townWithClue("Skrzynka"), skrzynka);
+  assert.deepEqual(
+    skrzynka.objects
+      .filter((object) => !TOWN.objects.includes(object))
+      .map((object) => [object.name, object.x, object.y]),
+    [["Skrzynka", x, y]],
+  );
 });

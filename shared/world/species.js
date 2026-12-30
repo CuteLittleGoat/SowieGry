@@ -213,3 +213,58 @@ export function alchemikTransform() {
   const recolor = paletteTransform(ALCHEMIK_PALETTE);
   return (file, text) => (file === "sowa/cialo.svg" ? ALCHEMIK_BODY_SVG : recolor(file, text));
 }
+
+// Skórka „Sowa Czarodziej” (nagroda za event „Listy z Wysokiej Dziupli”, Analiza 18): karmelowa sowa w granatowej szacie
+// z gwiazdką-klamrą, w okrągłych złotych okularach, szaliku w bordowo-kremowe paski i spiczastej, trochę zgiętej czapce.
+// Tak jak przy „Sowie Noir” rysunek tułowia jest tutaj; oprawki okularów wystają zza oczu (oczy to dalsza warstwa),
+// skrzydła (rękawy szaty) i stopy — paleta.
+export const CZARODZIEJ_PALETTE = Object.freeze({
+  dark: "#3a4279", // skrzydła (rękawy szaty)
+  body: "#c98f5c",
+  face: "#f6dfba",
+  belly: "#fff3dc",
+  beak: "#f59e3b",
+});
+export const CZARODZIEJ_BODY_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128">
+  <g stroke="#3b2f4a" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M36 46 L20 25 Q38 25 52 35 Z" fill="#9a6238"/>
+    <path d="M92 46 L108 25 Q90 25 76 35 Z" fill="#9a6238"/>
+    <path d="M64 26 C92 26 106 46 106 74 C106 102 88 118 64 118 C40 118 22 102 22 74 C22 46 36 26 64 26 Z" fill="#c98f5c"/>
+  </g>
+  <path d="M64 44 C58 38 50 36 44 37 C32 39 26 48 26 58 C26 70 36 78 46 78 C54 78 60 74 64 70 C68 74 74 78 82 78 C92 78 102 70 102 58 C102 48 96 39 84 37 C78 36 70 38 64 44 Z" fill="#f6dfba"/>
+  <path d="M52 88 H76 L72 118 H56 Z" fill="#fff3dc"/>
+  <g stroke="#3b2f4a" stroke-width="3" stroke-linejoin="round">
+    <path d="M23 78 C31 86 44 90 58 90 C53 98 53 108 57 118 C38 117 23 102 23 78 Z" fill="#3a4279"/>
+    <path d="M105 78 C97 86 84 90 70 90 C75 98 75 108 71 118 C90 117 105 102 105 78 Z" fill="#3a4279"/>
+  </g>
+  <path d="M34 100 l1.3 2.6 2.9 .4 -2.1 2 .5 2.9 -2.6 -1.4 -2.6 1.4 .5 -2.9 -2.1 -2 2.9 -.4 Z M94 96 l1.3 2.6 2.9 .4 -2.1 2 .5 2.9 -2.6 -1.4 -2.6 1.4 .5 -2.9 -2.1 -2 2.9 -.4 Z" fill="#ffd23f"/>
+  <circle cx="46" cy="110" r="1.8" fill="#ffd23f"/><circle cx="84" cy="110.6" r="1.8" fill="#ffd23f"/>
+  <g stroke="#3b2f4a" stroke-width="3" stroke-linejoin="round">
+    <path d="M70 90 L88 88 L91 112 L75 114 Z" fill="#fff0d2"/>
+    <path d="M71.2 95.6 L88.8 93.6 L89.6 100 L72.4 102 Z M73.6 107.4 L90.4 105.6 L91 112 L75 114 Z" fill="#a3324e" stroke="none"/>
+    <path d="M70 90 L88 88 L91 112 L75 114 Z" fill="none"/>
+    <path d="M22 74 C34 86 50 90 64 90 C78 90 94 86 106 74 L107 85 C95 97 79 101 64 101 C49 101 33 97 21 85 Z" fill="#fff0d2"/>
+    <path d="M30.4 80.6 C34 83.4 38.4 85.6 43 87.2 L40 97 C34.6 95.2 29.6 92.4 25.4 89 Z M55 89.7 C61 90.1 67 90.1 73 89.7 L73.6 100.6 C67.2 101.2 60.8 101.2 54.4 100.6 Z M85 87.2 C89.6 85.6 94 83.4 97.6 80.6 L102.6 89 C98.4 92.4 93.4 95.2 88 97 Z" fill="#a3324e" stroke="none"/>
+    <path d="M22 74 C34 86 50 90 64 90 C78 90 94 86 106 74 L107 85 C95 97 79 101 64 101 C49 101 33 97 21 85 Z" fill="none"/>
+  </g>
+  <g fill="none">
+    <circle cx="46" cy="57" r="18" stroke="#3b2f4a" stroke-width="8.4"/><circle cx="82" cy="57" r="18" stroke="#3b2f4a" stroke-width="8.4"/>
+    <circle cx="46" cy="57" r="18" stroke="#ffc933" stroke-width="3.6"/><circle cx="82" cy="57" r="18" stroke="#ffc933" stroke-width="3.6"/>
+  </g>
+  <ellipse cx="35" cy="79.4" rx="6" ry="3.2" fill="#ff9fb2"/>
+  <ellipse cx="93" cy="79.4" rx="6" ry="3.2" fill="#ff9fb2"/>
+  <path d="M57 70 Q64 67 71 70 Q68 77 64 81 Q60 77 57 70 Z" fill="#f59e3b" stroke="#3b2f4a" stroke-width="3" stroke-linejoin="round"/>
+  <g stroke="#3b2f4a" stroke-width="4" stroke-linejoin="round">
+    <path d="M38 33 C44 24 50 14 58 7 C66 1 80 1 90 9 C84 9.6 80 12 80 15 C84 21 88 27 90 33 Z" fill="#3a4279"/>
+    <path d="M40.6 29 Q64 36 87.6 28.4 L90 35 Q64 42.6 38 35.4 Z" fill="#a3324e"/>
+    <path d="M12 38 Q9 31.6 20 31 Q64 45 108 31 Q119 31.6 116 38 Q93 49 64 48.4 Q35 49 12 38 Z" fill="#4d579b"/>
+  </g>
+  <path d="M59 14 l1.7 3.4 3.8 .6 -2.8 2.6 .7 3.8 -3.4 -1.8 -3.4 1.8 .7 -3.8 -2.8 -2.6 3.8 -.6 Z" fill="#ffd23f"/>
+  <circle cx="74" cy="22" r="1.9" fill="#ffd23f"/><circle cx="72" cy="10" r="1.6" fill="#ffd23f"/>
+</svg>`;
+
+/** Zmiana wyglądu dla atlasu — skórka „Sowa Czarodziej”: tułów w szacie, okularach i czapce, reszta części w palecie. */
+export function czarodziejTransform() {
+  const recolor = paletteTransform(CZARODZIEJ_PALETTE);
+  return (file, text) => (file === "sowa/cialo.svg" ? CZARODZIEJ_BODY_SVG : recolor(file, text));
+}

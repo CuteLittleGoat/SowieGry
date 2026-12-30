@@ -131,7 +131,7 @@ import {
 } from "./sim/forest.js";
 import { forageAt, forageTileOf, impTile, impsNear, truffleTile } from "./world/forest-scene.js";
 import { ROOM_W, sceneFor } from "./data/scenes.js";
-import { TOWN, TOWN_WITH_CLUE, TOWN_WITH_KETTLE, clinicBuilding, laundryBuilding } from "./data/town.js";
+import { TOWN, TOWN_WITH_KETTLE, clinicBuilding, laundryBuilding, townWithClue } from "./data/town.js";
 import { plantById } from "./data/plants.js";
 import { createCropPainter } from "./render/crops.js";
 import { createItemPainter } from "./render/items.js";
@@ -343,11 +343,12 @@ let sleeping = false;
 // Kolejka komunikatów: najwyżej 3; przy nadmiarze odpada najstarszy o najniższym priorytecie (`overflow: "oldest"` —
 // najnowszy to zwykle odpowiedź na ruch gracza, np. „…— na pasie” po zakupie u Kreta).
 const toasts = createToasts({ root, isInGame: () => true, overflow: "oldest" });
-// Sowie Eventy: Sowa Noir (Analiza 15) — po kilku nocach na ulicy w Sowiogrodzie leży lupa; Sowa Alchemik (Analiza 16) —
-// esencje napełniają się z tego, co gracz i tak robi, a na ulicy stoi kociołek z postępem. Bez eventu nic nie robi.
+// Sowie Eventy: Sowa Noir (Analiza 15) — po kilku nocach na ulicy w Sowiogrodzie leży lupa; Sowa Czarodziej (Analiza 18)
+// — w tym samym miejscu staje skrzynka na listy; Sowa Alchemik (Analiza 16) — esencje napełniają się z tego, co gracz
+// i tak robi, a na ulicy stoi kociołek z postępem. Bez eventu nic nie robi.
 const tropy = createTropy({ gameId: GAME_ID, cloud, toasts, play: (name) => play(name) });
 const townScene = () => {
-  if (tropy.czeka()) return TOWN_WITH_CLUE;
+  if (tropy.czeka()) return townWithClue(tropy.napisy().nazwa);
   return tropy.przedmiot() ? TOWN_WITH_KETTLE : TOWN;
 };
 // Liczniki dla eventów (każdy event wybiera swoje): przespane noce, warzywa i owoce, kwiaty, skarby lasu, sprzedane

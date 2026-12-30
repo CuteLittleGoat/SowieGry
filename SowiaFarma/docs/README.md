@@ -1136,6 +1136,8 @@ Czasem w Sowiej Dziupli siada gość ze sprawą do rozwiązania. Wtedy w tej grz
 
 Kiedy i gdzie szukać, podpowiada Teczka. Nic nie przepada: lupa czeka, aż ją zabierzesz.
 
+W evencie **Listy z Wysokiej Dziupli** prześpij dwie noce. Na ulicy w Sowiogrodzie stanie **skrzynka na listy Wujka Romana** — stuknij ją, a list popłynie do Wujka.
+
 ## Eliksir Sowy Alchemik
 
 Gdy przyjmiesz zlecenie Sowy Alchemik w Dziupli, na ulicy Sowiogrodu stanie **kociołek**. Graj jak zwykle: warzywa i owoce,

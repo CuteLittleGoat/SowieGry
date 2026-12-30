@@ -197,6 +197,8 @@ Czasem w Sowiej Dziupli siada gość ze sprawą do rozwiązania. Wtedy na trasie
 
 Gdzie szukać, podpowiada Teczka w Dziupli i linijka „Śledztwo: …” na ekranie startowym gry. Jeśli wskazówka przejdzie Ci koło skrzydła, za chwilę pojawi się następna. A gdy kilka razy nie uda się do niej dotrzeć, zacznie się pojawiać bliżej.
 
+W evencie **Listy z Wysokiej Dziupli** zamiast lupy na torze czeka **Dzik z festiwalu** — na drugiej planszy, festiwalu roślin. Wbiegnij na jego tor, a dostanie swój list.
+
 ## Tryb diagnostyczny
 
 Dopisz do adresu `?debug=1` — w prawym dolnym rogu pojawi się panel z liczbą klatek na sekundę, prędkością,

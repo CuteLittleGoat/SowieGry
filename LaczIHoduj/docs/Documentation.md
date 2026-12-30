@@ -511,12 +511,13 @@ Stałe: `PROGRESS_EVERY = 5` (s gry — raport do Sowiej Akademii), `SAVE_EVERY 
 Gdy trwa event ze wskazówką w tej grze, gra liczy oddane zamówienia od startu edycji i po `cel` powtórzeniach pokazuje lupę. Liczba
 `cel` i teksty są w `SowieEventy/<event>/event.js`, silnik (`createTropy`) opisuje `SowieEventy/docs/Documentation.md`.
 Zapis gry się nie zmienia, a bez eventu gra działa i wygląda jak zwykle.
+W evencie „Listy z Wysokiej Dziupli” (Analiza 18) zamiast lupy jest koperta na kartach, a napis to „List doręczony!”; daje je `tropy.rysunek()`, więc kod gry jest ten sam.
 
 - `main.js`: `tropy = createTropy({ gameId: GAME_ID, cloud, toasts, play })` i `clueWaits` (czy wskazówka czeka).
   `countOrders()` — po wczytaniu zapisu, po każdym zamówieniu i przy każdej zmianie eventu (`tropy.onZmiana`) — podaje
   `state.stats.orders`, odświeża `clueWaits` i karty.
 - Gdy `clueWaits`, `updateOrders()` dokłada na każdej karcie z zamówieniem `<span class="lacz-order-clue">` z SVG
-  `tropy.rysunek()`, a do opisu karty „. Jest tu wskazówka!”. Styl: 24 × 24 px, `top` i `left` −5 px (lewy górny róg;
+  `tropy.rysunek()`, a do opisu karty zdanie z `tropy.napisy().opis` („. Jest tu wskazówka!” albo „. Ktoś tu czeka na list!”). Styl: 24 × 24 px, `top` i `left` −5 px (lewy górny róg;
   ptaszek gotowości jest w prawym), okrągła poświata od `rgba(255, 243, 196, 1)` 35% przez `rgba(255, 201, 51, 0.7)` 60%
   do przezroczystej 74%, `pointer-events: none`.
 - Zdarzenie `order`: po zapisie gry `tropy.podnies()` — gdy lupa była na kartach, to zamówienie daje wskazówkę (zapis od

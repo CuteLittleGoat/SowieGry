@@ -8,11 +8,11 @@
 // SowiaFarma/render/art/frost.js; od v25 — 2026-12-21, zadanie 6.12 — rysowane ikonki Sowiego Świata zamiast emoji
 // shared/ui/world-icons.js; od v26 — 2026-12-28 — Sowie Eventy SowieEventy/; od v27 — 2026-12-29 — obrazki instrukcji
 // Sowich Fiolek assets/svg/fiolki/; od v28 — 2026-12-29 — event Sowa Alchemik SowieEventy/alchemik/ i to, czego używa
-// jego finał z gry Sowie Fiolki; od v29 — 2026-12-29 — karta i obrazki instrukcji Sowiego Pupila assets/svg/pupil/),
-// a dawne menu — jako menu.html. Pliki gier trafiają do pamięci przy pierwszym wejściu
-// do gry.
+// jego finał z gry Sowie Fiolki; od v29 — 2026-12-29 — karta i obrazki instrukcji Sowiego Pupila assets/svg/pupil/;
+// od v30 — 2026-12-30 — event Sowa Czarodziej SowieEventy/czarodziej/), a dawne menu — jako menu.html. Pliki gier
+// trafiają do pamięci przy pierwszym wejściu do gry.
 // Nie obsługuje żądań do Firestore (firestore.googleapis.com) — zapisami offline zajmuje się SDK (IndexedDB).
-const VERSION = "sowiegry-v29";
+const VERSION = "sowiegry-v30";
 const SHELL = [
   "./",
   "index.html",
@@ -105,6 +105,12 @@ const SHELL = [
   "SowieEventy/alchemik/fabula.js",
   "SowieEventy/alchemik/final.js",
   "SowieEventy/alchemik/grafiki.js",
+  "SowieEventy/czarodziej/adresaci.js",
+  "SowieEventy/czarodziej/czarodziej.css",
+  "SowieEventy/czarodziej/event.js",
+  "SowieEventy/czarodziej/fabula.js",
+  "SowieEventy/czarodziej/final.js",
+  "SowieEventy/czarodziej/grafiki.js",
   "SowieEventy/rejestr.js",
   "SowieEventy/sceny.js",
   "SowieEventy/noir/event.js",
@@ -125,6 +131,9 @@ const SHELL = [
   "assets/audio/sfx/rekord.mp3",
   "assets/audio/sfx/przelanie.mp3",
   "assets/audio/sfx/korek.mp3",
+  "assets/audio/sfx/szelest.mp3",
+  "assets/audio/sfx/gwiazdka.mp3",
+  "assets/audio/sfx/krysztal.mp3",
   "assets/svg/amic/barierka.svg",
   "assets/svg/amic/cysterna.svg",
   "assets/svg/amic/dystrybutor.svg",

@@ -954,6 +954,7 @@ stagesDone, bought, goals, board }` albo `null`), `finishEndless()`,
 Gdy trwa event ze wskazówką w tej grze, gra liczy wygrane od startu edycji i po `cel` powtórzeniach pokazuje lupę. Liczba
 `cel` i teksty są w `SowieEventy/<event>/event.js`, silnik (`createTropy`) opisuje `SowieEventy/docs/Documentation.md`.
 Zapis gry się nie zmienia, a bez eventu gra działa i wygląda jak zwykle.
+W evencie „Listy z Wysokiej Dziupli” (Analiza 18) zamiast lupy jest Myszka spod kafelka, a napis to „List doręczony!”; daje je `tropy.rysunek()`, więc kod gry jest ten sam.
 
 - `main.js`: `tropy = createTropy({ gameId: GAME_ID, cloud, toasts, play })` zaraz po `createToasts`.
 - `countWins()` podaje licznik: `stats.wins + endless.stages`, a w trwającej wędrówce jeszcze `run.state.stagesDone`

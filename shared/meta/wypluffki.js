@@ -10,7 +10,7 @@
 // Pierwsze takie rzeczy: ruchy do trybu bez końca w Sowich Trójkach (wspólny zapas „trojki:ruchy”); ten sam mechanizm
 // jest dla nasion i narzędzi Sowiej Farmy (etap W8).
 import { createRng } from "../engine/rng.js";
-import { ALCHEMIK_PALETTE, NOIR_PALETTE } from "../world/species.js";
+import { ALCHEMIK_PALETTE, CZARODZIEJ_PALETTE, NOIR_PALETTE } from "../world/species.js";
 
 export const WYPLUFFKI_VERSION = 1;
 
@@ -115,6 +115,15 @@ export const CATALOG = Object.freeze([
     "legendarny",
     "Gogle, peleryna w gwiazdki i plamy, których nic nie dopiera. Nagroda za Eliksir Dobrego Hu-hu.",
     { colors: ALCHEMIK_PALETTE, pattern: "alchemik", event: "alchemik" },
+  ),
+  // Nagroda za Sowi Event „Listy z Wysokiej Dziupli” (Analiza 18) — jak wyżej, nigdy nie jest w sprzedaży.
+  item(
+    "skorka:czarodziej",
+    "Sowa Czarodziej",
+    0,
+    "legendarny",
+    "Szata, okrągłe okulary, szalik w paski i czapka, która czasem mruczy. Nagroda za Listy z Wysokiej Dziupli.",
+    { colors: CZARODZIEJ_PALETTE, pattern: "czarodziej", event: "czarodziej" },
   ),
   skin(
     "skorka:teczowa",

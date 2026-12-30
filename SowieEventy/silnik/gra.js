@@ -182,8 +182,22 @@ export function createTropy({
       return this.czeka() ? zapisz(trop("licznik"), { pelny: true }) : null;
     },
 
-    /** Rysunek znajdźki działającego eventu (tekst SVG) albo null. */
-    rysunek: () => dzialajacyEvent(cloud)?.event.znajdzka.svg || null,
+    /** Rysunek do pokazania w grze (tekst SVG): własny rysunek zadania (`svg`) albo znajdźka działającego eventu; null. */
+    rysunek() {
+      const event = dzialajacyEvent(cloud)?.event;
+      return event ? (bieg || trop())?.wskazowka.svg || event.znajdzka.svg : null;
+    },
+
+    /**
+     * Napisy do rzeczy czekającej w grze: { nazwa, opis } — nazwa (np. skrzynki na ulicy Sowiogrodu) i zdanie dla czytnika
+     * („Jest tu wskazówka!”); bez eventu null.
+     */
+    napisy() {
+      const event = dzialajacyEvent(cloud)?.event;
+      return event
+        ? { nazwa: trop()?.wskazowka.wGrze || event.znajdzka.nazwa, opis: event.znajdzka.czeka || "" }
+        : null;
+    },
 
     /** Linijka na ekran startowy gry zręcznościowej („Śledztwo: …”) albo pusty tekst. */
     przypomnienie: () => trop()?.wskazowka.przypomnienie || "",

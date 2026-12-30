@@ -186,6 +186,15 @@ lozko-przod, balagan, gra-przod, efekty` i noc. `layout` — jednostka = min(sze
 skip(ms), step(s), petAt, game, finishGame, clinicStep, washing, stars, tutorial, freeze, settings, music, params`.
   Podgląd bez bazy: `SowiPupil/?cloud=memory`.
 
+### Sowie Eventy (Analiza 18)
+
+`tropy = createTropy({ gameId: GAME_ID, cloud, toasts, play })` (`SowieEventy/silnik/gra.js`). `countForEvents()` podaje licznik
+`opieka` = suma `wiez − liczniki.glaskanie` wszystkich zwierzątek, czyli każda czynność opieki poza głaskaniem (karmienie, mycie,
+zabawa, zabawka, sztuczka, bałagan, Apteczka). Wołane po wczytaniu zapisu, po każdej czynności (`dom.care`) i przy każdej
+zmianie eventu (`tropy.onZmiana`). Event „Listy z Wysokiej Dziupli” liczy cztery takie czynności od przyjęcia torby: po dwóch napis
+„Ktoś już idzie po list! Babcia Uszatka: 2 z 4.”, po czterech „List doręczony! …”. Zapis gry się nie zmienia, a bez eventu gra
+działa i wygląda jak zwykle.
+
 ## Ekrany (`ui/`)
 
 - `szuflada.js`: `createDrawer({ root, buttons })` → `open({ id, title, content, tall, done, onClose })`, `close`, `id`;

@@ -115,6 +115,8 @@ Czasem w Sowiej Dziupli siada gość ze sprawą do rozwiązania. Wtedy na trasie
 
 Gdzie szukać, podpowiada Teczka w Dziupli i linijka „Śledztwo: …” na ekranie startowym gry. Jeśli wskazówka przejdzie Ci koło skrzydła, za chwilę pojawi się następna. A gdy kilka razy nie uda się do niej dotrzeć, zacznie się pojawiać bliżej.
 
+W evencie **Listy z Wysokiej Dziupli** zamiast lupy na trasie czeka **Pan Dymek**. Lata nad Miastem, około 1200 m od startu. Dotknij go, a odda pokwitowanie: „List doręczony!”.
+
 ## Garderoba
 
 Dodatek wybrany w garderobie (menu pauzy albo zakładka **Sowa** w dawnym menu) sowa nosi w biegu. **Ślad bąbelków** zostawia za sową unoszące się bąbelki (nie przy włączonym ograniczeniu ruchu).

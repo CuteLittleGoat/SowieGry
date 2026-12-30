@@ -100,6 +100,11 @@ test("service worker: menu działa bez zasięgu — moduły, czcionki, grafiki p
   for (const file of fs.readdirSync("SowieEventy", { recursive: true, encoding: "utf8" }))
     if (/\.(js|css)$/.test(file))
       assert.ok(shell.includes(`SowieEventy/${file}`), `SowieEventy/${file} nie jest w SHELL`);
+  // Dźwięki rozmów i finałów eventów w Dziupli.
+  for (const file of fs.readdirSync("SowieEventy", { recursive: true, encoding: "utf8" }))
+    if (/(final|dziupla|podejrzani)\.js$/.test(file))
+      for (const [, name] of read(`SowieEventy/${file}`).matchAll(/\bsound\("([^"]+)"\)/g))
+        assert.ok(shell.includes(`assets/audio/sfx/${name}.mp3`), `dźwięk eventu ${name} nie jest w SHELL`);
   // Finał eventu Sowa Alchemik używa modułów i stylów gry Sowie Fiolki.
   for (const file of moduleGraph("SowieEventy/silnik/dziupla.js"))
     assert.ok(shell.includes(file), `moduł eventu ${file} nie jest w SHELL`);

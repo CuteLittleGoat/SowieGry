@@ -32,7 +32,7 @@ export const NOIR = Object.freeze({
   nagrody: Object.freeze(["skorka:noir"]),
   // Nagroda za rozwiązanie sprawy w kolejnej edycji, gdy strój już jest (piórka Sowiej Akademii).
   piorkaZaPowtorke: 15,
-  znajdzka: Object.freeze({ nazwa: "Wskazówka!", svg: LUPA_SVG }),
+  znajdzka: Object.freeze({ nazwa: "Wskazówka!", czeka: "Jest tu wskazówka!", svg: LUPA_SVG }),
   // Zdania panelu admina o tym evencie.
   panel: Object.freeze({
     rozwiazal: "Gracz rozwiązał sprawę",

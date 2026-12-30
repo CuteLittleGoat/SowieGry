@@ -222,6 +222,8 @@ Czasem w Sowiej Dziupli siada gość ze sprawą do rozwiązania. Wtedy w tej grz
 
 Kiedy i gdzie szukać, podpowiada Teczka. Nic nie przepada: lupa czeka, aż ją zabierzesz.
 
+W evencie **Listy z Wysokiej Dziupli** wygraj dwie plansze. Na następnej spod kafelka wyjrzy **Myszka**. Zbij ten kafelek, a dostanie swój list.
+
 ## Tryb Przytulny
 
 W pauzie → **Ustawienia** włączysz **Tryb Przytulny**. Wtedy **nie da się przegrać**: gdy skończą się ruchy,

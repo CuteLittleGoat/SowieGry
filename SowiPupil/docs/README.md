@@ -86,6 +86,12 @@ Czasem trafi się przeziębienie, zadarta raciczka albo zatkany nosek. Stuknij *
 stuknij, przytrzymaj albo pocieraj. Nic nie goni, a dolegliwość nigdy się nie pogarsza. Za opiekę jest naklejka „Dzielny
 pacjent”.
 
+## List dla Babci Uszatki
+
+W evencie **Listy z Wysokiej Dziupli** (gość w oknie Sowiej Dziupli) jeden list jest dla Babci Uszatki. Babcia zagląda do
+zadbanych pupili: nakarm swojego, umyj go i pobaw się z nim, razem cztery razy. List odbierze sama, a na ekranie pojawi się
+„List doręczony!”. Głaskanie jest zawsze miłe, ale tutaj się nie liczy.
+
 ## Album i Domownicy
 
 - **Album**: zdjęcia z każdego etapu, poznane smaki, sztuczki, naklejki, pocztówki i dwanaście dorosłych wersji.

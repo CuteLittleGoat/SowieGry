@@ -105,14 +105,20 @@ export const TOWN = Object.freeze({
   door: Object.freeze([10, 24]),
 });
 
-// Sowie Eventy (Analizy 15 i 16): ta sama ulica z rzeczą eventu na bruku, w wolnym kafelku dolnego rzędu obok Koziego
-// Sklepiku — wskazówka Sowy Noir albo kociołek Sowy Alchemik. Main.js wybiera te sceny tylko wtedy, gdy event działa.
+// Sowie Eventy (Analizy 15, 16 i 18): ta sama ulica z rzeczą eventu na bruku, w wolnym kafelku dolnego rzędu obok Koziego
+// Sklepiku — wskazówka Sowy Noir, skrzynka na listy (Sowa Czarodziej) albo kociołek Sowy Alchemik. Main.js wybiera te
+// sceny tylko wtedy, gdy event działa.
 const townWith = (object) =>
   Object.freeze({
     ...TOWN,
     objects: Object.freeze([...TOWN.objects, Object.freeze({ x: 5, y: 7, w: 1, h: 1, ...object })]),
   });
-export const TOWN_WITH_CLUE = townWith({ id: "wskazowka", kind: "clue", name: "Wskazówka!" });
+// Rzecz do podniesienia nosi nazwę z danych eventu; dla tej samej nazwy to zawsze ta sama scena.
+const CLUE_TOWNS = new Map();
+export function townWithClue(name = "Wskazówka!") {
+  if (!CLUE_TOWNS.has(name)) CLUE_TOWNS.set(name, townWith({ id: "wskazowka", kind: "clue", name }));
+  return CLUE_TOWNS.get(name);
+}
 export const TOWN_WITH_KETTLE = townWith({ id: "kociolek", kind: "kettle", name: "Kociołek Sowy Alchemik" });
 
 // Przyjaciele na ulicy (etap 3, P2; Analiza 9, rozdz. 10.1): sklepikarze stoją na bruku tuż obok drzwi swojego sklepu
