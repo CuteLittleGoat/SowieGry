@@ -3,6 +3,9 @@
 const { test, expect, newDevice, waitForCloud, watchErrors } = require("../fixtures");
 const { cloudUrl, readDoc, seedDoc, uniqueProject } = require("../emulator");
 
+// Zapis czeka na świeże dane z serwera do 8 s (FRESH_WAIT_MS w shared/sowie-cloud.js), więc sprawdzanie bazy też czeka.
+const BAZA = { timeout: 15_000 };
+
 const profil = (project) => readDoc(project, "sowiegry/profil");
 
 async function otworzPanel(browser, project, options) {
@@ -126,11 +129,11 @@ test("Eliksir Dobrego Hu-hu: od panelu admina do nowej gry; powtórka zostawia g
       window.SowiaFarma.closeSheet();
     }
   });
-  await expect.poll(() => esencje(project)).toEqual(["granatowa"]);
+  await expect.poll(() => esencje(project), BAZA).toEqual(["granatowa"]);
   await zbierz(page, "pole", 12, "rzodkiewka", 6);
   await zbierz(page, "pole", 13, "marchew", 9);
   await zbierz(page, "ogrod", 0, "tulipan", 5);
-  await expect.poll(() => esencje(project)).toEqual(["granatowa", "rozowa", "zielona"]);
+  await expect.poll(() => esencje(project), BAZA).toEqual(["granatowa", "rozowa", "zielona"]);
 
   // Kociołek w Sowiogrodzie pokazuje, czego brakuje.
   await farma(page, () => {
@@ -158,7 +161,7 @@ test("Eliksir Dobrego Hu-hu: od panelu admina do nowej gry; powtórka zostawia g
   await page.mouse.click(swiat.x + punkt.x, swiat.y + punkt.y);
   await farma(page, () => window.SowiaFarma.settle());
   await page.getByRole("button", { name: "Sprzedaj wszystkie plony" }).tap();
-  await expect.poll(() => esencje(project)).toEqual(["granatowa", "rozowa", "zielona", "zlota"]);
+  await expect.poll(() => esencje(project), BAZA).toEqual(["granatowa", "rozowa", "zielona", "zlota"]);
   await farma(page, () => {
     window.SowiaFarma.closeSheet();
     window.SowiaFarma.leave();
@@ -183,7 +186,7 @@ test("Eliksir Dobrego Hu-hu: od panelu admina do nowej gry; powtórka zostawia g
   });
   expect(znalezione).toBeGreaterThanOrEqual(8);
   await expect(page.getByText("Sowa Alchemik czeka w Dziupli.").first()).toBeVisible({ timeout: 15_000 });
-  await expect.poll(() => esencje(project)).toEqual(["bursztynowa", "granatowa", "rozowa", "zielona", "zlota"]);
+  await expect.poll(() => esencje(project), BAZA).toEqual(["bursztynowa", "granatowa", "rozowa", "zielona", "zlota"]);
 
   // Finał: próba, cofanie, eliksir.
   await doDziupli(page, project);
@@ -305,7 +308,7 @@ test("Eliksir Dobrego Hu-hu, Farma: połowa fiolki i gotowa esencja mówią raz,
   await expect(page.getByText("Połowa fiolki! Kwiatowy rumieniec: 3 z 5.")).toBeVisible({ timeout: 10_000 });
   await zbierz(page, "ogrod", 0, "tulipan", 2);
   await expect(page.getByText(/^Esencja gotowa! Kwiatowy rumieniec\./)).toBeVisible({ timeout: 10_000 });
-  await expect.poll(() => esencje(project)).toEqual(["rozowa"]);
+  await expect.poll(() => esencje(project), BAZA).toEqual(["rozowa"]);
   await seedDoc(project, "sowiegry/meta", { eventy: { aktywny: null, edycje: { alchemik: 1 } } });
   await expect.poll(kociolek, { timeout: 15_000 }).toBe(false);
   expect(errors).toEqual([]);

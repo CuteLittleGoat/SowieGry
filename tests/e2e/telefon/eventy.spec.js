@@ -31,6 +31,9 @@ async function akcja(panel, nazwa, potwierdz, id = "noir") {
   await panel.getByRole("button", { name: potwierdz }).tap();
 }
 
+// Zapis czeka na świeże dane z serwera do 8 s (FRESH_WAIT_MS w shared/sowie-cloud.js), więc sprawdzanie bazy też czeka.
+const BAZA = { timeout: 15_000 };
+
 const profil = (project) => readDoc(project, "sowiegry/profil");
 
 test("Panel admina (uwaga K23): dopóki trwa jeden event, drugiego nie da się włączyć — także z drugiego panelu (emulator)", async ({
@@ -121,7 +124,7 @@ test("Sowie Eventy: panel włącza sprawę, Dziupla prowadzi od zlecenia do stro
   await expect(page.locator(".se-dowod .se-graj")).toHaveCount(7);
   await page.keyboard.press("Escape");
   await expect(page.locator("[data-dz-cards] .se-znaczek")).toHaveCount(7);
-  await expect.poll(async () => (await profil(project))?.eventy?.postep?.noir?.e1?.start || 0).toBeGreaterThan(0);
+  await expect.poll(async () => (await profil(project))?.eventy?.postep?.noir?.e1?.start || 0, BAZA).toBeGreaterThan(0);
 
   // Komplet wskazówek (gry mają osobne testy) i wejście prosto do Teczki.
   await page.evaluate(async () => {
@@ -148,7 +151,7 @@ test("Sowie Eventy: panel włącza sprawę, Dziupla prowadzi od zlecenia do stro
   await expect(page.getByRole("img", { name: "Sprawa rozwiązana" })).toContainText("ROZWIĄZANE");
   await page.getByRole("button", { name: "Załóż teraz" }).tap();
   await expect(page.locator("[data-event-stroj]")).toHaveText("Sówka nosi strój Sowy Noir.");
-  await expect.poll(async () => (await profil(project))?.shop?.wyglad?.skorka).toBe("skorka:noir");
+  await expect.poll(async () => (await profil(project))?.shop?.wyglad?.skorka, BAZA).toBe("skorka:noir");
   const poFinale = (await profil(project)).eventy;
   expect(poFinale.nagrody["skorka:noir"]).toBeGreaterThan(0);
   await page.keyboard.press("Escape");
@@ -166,7 +169,7 @@ test("Sowie Eventy: panel włącza sprawę, Dziupla prowadzi od zlecenia do stro
   await page.getByRole("button", { name: "Przyjmuję sprawę" }).tap();
   await expect(page.locator(".se-dowod.is-znaleziony")).toHaveCount(0);
   await page.keyboard.press("Escape");
-  await expect.poll(async () => (await profil(project))?.eventy?.postep?.noir?.e2?.start || 0).toBeGreaterThan(0);
+  await expect.poll(async () => (await profil(project))?.eventy?.postep?.noir?.e2?.start || 0, BAZA).toBeGreaterThan(0);
   const poPowtorce = await profil(project);
   expect(poPowtorce.eventy.nagrody).toEqual(poFinale.nagrody);
   expect(poPowtorce.eventy.postep.noir.e1).toEqual(poFinale.postep.noir.e1);
@@ -287,7 +290,7 @@ for (const bieg of BIEGI) {
     expect(await gra((g) => g.clues().list.length)).toBe(1);
     await page.evaluate(bieg.podstaw);
     await gra((g) => g.advance(0.05));
-    await expect.poll(() => wskazowkiGracza(project)).toEqual([bieg.id]);
+    await expect.poll(() => wskazowkiGracza(project), BAZA).toEqual([bieg.id]);
     expect(await gra((g) => g.screen())).toBe("playing");
     await expect(page.locator(".sowie-toast-chip", { hasText: "Wskazówka!" })).toBeVisible({ timeout: 10_000 });
     await gra((g) => {
@@ -374,7 +377,7 @@ test("Sowie Eventy, Sowie Trójki: druga wygrana kładzie lupę pod kafelkiem na
   expect(znak.x + znak.width / 2).toBeLessThan(plansza.x + plansza.width);
   await zbijLupe(page);
   await expect(lupa).toBeHidden();
-  await expect.poll(() => wskazowkiGracza(project)).toEqual(["truskawka"]);
+  await expect.poll(() => wskazowkiGracza(project), BAZA).toEqual(["truskawka"]);
   await expect(napis(page, "Ślad języka jest długi i szorstki")).toBeVisible({ timeout: 10_000 });
   await page.evaluate(() => {
     window.SowieTrojki.settle();
@@ -413,7 +416,7 @@ test("Sowie Eventy, Sowie Trójki bez końca: ukończony etap się liczy, a niez
         timeout: 15_000,
       })
       .toBe(etap);
-    if (etap === 2) await expect.poll(() => licznikGracza(project, "truskawka")).toBe(2);
+    if (etap === 2) await expect.poll(() => licznikGracza(project, "truskawka"), BAZA).toBe(2);
     const zebrana = (await wskazowkiGracza(project)).includes("truskawka");
     const { pole, znak } = await page.evaluate(() => {
       const game = window.SowieTrojki;
@@ -454,10 +457,10 @@ test("Sowie Eventy, Łącz i Hoduj: po trzecim zamówieniu lupa na kartach, czwa
   await oddaj();
   await expect(page.locator(".lacz-order-clue svg")).toHaveCount(3);
   await expect(page.locator('[data-order="0"]')).toHaveAttribute("aria-label", /Jest tu wskazówka!/);
-  await expect.poll(() => licznikGracza(project, "mlask")).toBe(3);
+  await expect.poll(() => licznikGracza(project, "mlask"), BAZA).toBe(3);
   await oddaj();
   await expect(page.locator(".lacz-order-clue")).toHaveCount(0);
-  await expect.poll(() => wskazowkiGracza(project)).toEqual(["mlask"]);
+  await expect.poll(() => wskazowkiGracza(project), BAZA).toEqual(["mlask"]);
   await expect(napis(page, "Wskazówka!")).toBeVisible({ timeout: 10_000 });
   expect(errors).toEqual([]);
 });
@@ -478,7 +481,7 @@ test("Sowie Eventy, Sowie Ogrody: trzecia złota kózka niesie lupę, a uciekaj�
   await wypusc();
   await kozka.click();
   expect(await page.evaluate(() => window.SowieOgrody.clue())).toBe(true);
-  await expect.poll(() => licznikGracza(project, "siersc")).toBe(2);
+  await expect.poll(() => licznikGracza(project, "siersc"), BAZA).toBe(2);
   expect(await wskazowkiGracza(project)).toEqual([]);
   // Uciekła — nic nie przepada.
   await wypusc();
@@ -486,7 +489,7 @@ test("Sowie Eventy, Sowie Ogrody: trzecia złota kózka niesie lupę, a uciekaj�
   expect(await page.evaluate(() => window.SowieOgrody.clue())).toBe(true);
   await wypusc();
   await kozka.click();
-  await expect.poll(() => wskazowkiGracza(project)).toEqual(["siersc"]);
+  await expect.poll(() => wskazowkiGracza(project), BAZA).toEqual(["siersc"]);
   expect(await page.evaluate(() => window.SowieOgrody.clue())).toBe(false);
   await expect(napis(page, "Moja jest złota.")).toBeVisible({ timeout: 10_000 });
   expect(errors).toEqual([]);
@@ -514,10 +517,10 @@ test("Sowie Eventy, Sowia Farma: po trzeciej nocy lupa leży na ulicy i czeka, s
     window.SowiaFarma.settle();
   });
   expect(await lupa()).toBe(true);
-  await expect.poll(() => licznikGracza(project, "paragon")).toBe(3);
+  await expect.poll(() => licznikGracza(project, "paragon"), BAZA).toBe(3);
   await page.evaluate(() => window.SowiaFarma.focus(4, 6));
   await stuknijLupeFarmy(page);
-  await expect.poll(() => wskazowkiGracza(project)).toEqual(["paragon"]);
+  await expect.poll(() => wskazowkiGracza(project), BAZA).toEqual(["paragon"]);
   expect(await lupa()).toBe(false);
   await expect(napis(page, "K.K.")).toBeVisible({ timeout: 10_000 });
   expect(errors).toEqual([]);
