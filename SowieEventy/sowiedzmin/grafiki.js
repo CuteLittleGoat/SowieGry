@@ -111,7 +111,8 @@ const rekawiczka = (x, y) =>
   `<circle cx="${x}" cy="${y}" r="6.6" fill="#ffffff" stroke="${K}" stroke-width="3"/><path d="M${x - 2} ${y + 1} v3 M${x + 2} ${y + 1} v3" stroke="${S.jasny}" stroke-width="1.6" stroke-linecap="round"/>`;
 const oczyKozy = (dx, r = 5.4) =>
   `<circle cx="53" cy="44" r="8.4" fill="#fff" stroke="${K}" stroke-width="3"/><circle cx="75" cy="44" r="8.4" fill="#fff" stroke="${K}" stroke-width="3"/><circle cx="${53 + dx}" cy="44.6" r="${r}" fill="${K}"/><circle cx="${75 + dx}" cy="44.6" r="${r}" fill="${K}"/><circle cx="${54.8 + dx}" cy="42.4" r="1.9" fill="#fff"/><circle cx="${76.8 + dx}" cy="42.4" r="1.9" fill="#fff"/>`;
-const JEZYK = `<path d="M57 62 Q64 66 71 62 L69 70 Q64 81 59 70 Z" fill="${S.sredni}" stroke="${K}" stroke-width="2.8" stroke-linejoin="round"/><path d="M64 65 V72" stroke="${K}" stroke-width="1.6" stroke-linecap="round"/>`;
+// Język wyciągnięty w bok, na liść sałaty (rysowany nad główką).
+const JEZYK = `<path d="M58 62 Q64 66 70 62 Q70 74 60 82 Q50 88 46 81 Q44 74 52 71 Q57 68 58 62 Z" fill="${S.sredni}" stroke="${K}" stroke-width="2.8" stroke-linejoin="round"/><path d="M63 66 Q62 74 53 79" fill="none" stroke="${K}" stroke-width="1.6" stroke-linecap="round"/>`;
 const SZCZESLIWE_OCZY = `<path d="M46 46 Q53 37 60 46 M68 46 Q75 37 82 46" fill="none" stroke="${K}" stroke-width="4" stroke-linecap="round"/>`;
 const USMIECH = `<path d="M57 61 Q64 69 71 61" fill="none" stroke="${K}" stroke-width="3" stroke-linecap="round"/>`;
 
@@ -120,8 +121,9 @@ const GLOWKA = `<g ${linia(2.8)}><path d="M8 30 Q-1 18 10 12 Q14 1 24 6 Q34 1 38
 
 /** Koza Kamerdyner: lize (przyłapana z sałatą), stoi (niewinna mina), szczesliwa (sałata na własnej grządce). */
 const KAMERDYNER = {
-  lize: `${FRAK}${reka("M86 86 Q97 92 101 104")}${rekawiczka(101, 107)}${glowaKozy(`${oczyKozy(0, 3.6)}<path d="M45 32 Q51 28 57 31 M71 31 Q77 28 83 32" fill="none" stroke="${K}" stroke-width="3" stroke-linecap="round"/>`, JEZYK)}
-    ${wstaw(GLOWKA, 28, 66, 0.92)}${reka("M42 90 Q32 104 44 107")}${rekawiczka(47, 106)}`,
+  // Kolejność: ręka za sałatą, język na liściu, a rękawiczka trzyma główkę od przodu — nic przez nic nie przenika.
+  lize: `${FRAK}${reka("M86 86 Q97 92 101 104")}${rekawiczka(101, 107)}${reka("M44 88 Q24 92 24 106")}${wstaw(GLOWKA, 16, 72, 0.96)}
+    ${glowaKozy(`${oczyKozy(0, 3.6)}<path d="M45 32 Q51 28 57 31 M71 31 Q77 28 83 32" fill="none" stroke="${K}" stroke-width="3" stroke-linecap="round"/>`, JEZYK)}${rekawiczka(38, 112)}`,
   stoi: `${FRAK}${reka("M42 86 Q31 94 34 106")}${rekawiczka(34, 108)}${reka("M86 86 Q97 94 94 106")}${rekawiczka(94, 108)}${glowaKozy(oczyKozy(-2.6), `<path d="M59 63.5 Q64 65.5 69 63.5" fill="none" stroke="${K}" stroke-width="2.6" stroke-linecap="round"/>`)}`,
   szczesliwa: `${FRAK}${glowaKozy(SZCZESLIWE_OCZY, USMIECH)}${reka("M42 86 Q34 98 46 102")}${reka("M86 86 Q94 98 82 102")}${wstaw(GLOWKA, 42, 78, 0.92)}${rekawiczka(44, 103)}${rekawiczka(84, 103)}`,
 };
@@ -147,14 +149,20 @@ const UTOPIEC = `<ellipse cx="64" cy="119" rx="46" ry="6" fill="#8fd3ff" ${linia
   ${oczka(50, 78, 54, 10, 6)}<path d="M52 72 Q64 80 76 72" fill="none" ${linia(3)}/>${rumience(38, 90, 66)}
   <path d="M106 40 q6 8 0 12 q-6 -4 0 -12 Z M20 46 q5 7 0 10 q-5 -3 0 -10 Z" fill="#8fd3ff" ${linia(2.2)}/>`;
 
-// Kikimora: malutka, w chustce, z motkiem włóczki; kicha od mięty.
-const KIKIMORA = `<ellipse cx="64" cy="120" rx="36" ry="5" fill="${K}" opacity=".16"/>
-  <path d="M40 74 C32 92 32 108 36 118 H92 C96 108 96 92 88 74 Z" fill="#c58ae0" ${linia(4)}/><path d="M36 106 H92" stroke="#ffffff" stroke-width="4" stroke-dasharray="6 5"/><path d="M50 78 V118 H78 V78 Z" fill="${C.papier}" ${linia(3)}/>
-  <path d="M64 18 C90 18 100 38 98 56 C96 74 82 84 64 84 C46 84 32 74 30 56 C28 38 38 18 64 18 Z" fill="#e0574a" ${linia(4)}/><g fill="${C.papier}"><circle cx="46" cy="29" r="3"/><circle cx="64" cy="24" r="3"/><circle cx="82" cy="29" r="3"/><circle cx="35" cy="44" r="3"/><circle cx="93" cy="44" r="3"/></g>
-  <path d="M64 34 C80 34 88 44 87 56 C86 70 76 77 64 77 C52 77 42 70 41 56 C40 44 48 34 64 34 Z" fill="#d9ecb8" ${linia(3)}/><path d="M48 36 Q56 46 64 38 Q72 46 80 36" fill="none" stroke="#8a9a5a" stroke-width="4" stroke-linecap="round"/>
-  <path d="M46 54 Q53 48 59 55 M69 55 Q75 48 82 54" fill="none" ${linia(3.6)}/><path d="M61 58 Q70 56 74 64 Q68 68 61 65 Z" fill="#c4dc98" ${linia(2.6)}/><ellipse cx="62" cy="71" rx="4" ry="3" fill="${C.bordo}" ${linia(2)}/>${rumience(48, 82, 65)}
-  <path d="M82 72 l14 4 M80 77 l11 9 M85 66 l15 -2" stroke="#8fd3ff" stroke-width="3" stroke-linecap="round"/>
-  <path d="M40 88 Q26 88 24 98" fill="none" ${linia(10)}/><path d="M40 88 Q26 88 24 98" fill="none" stroke="#c58ae0" stroke-width="5" stroke-linecap="round"/><circle cx="22" cy="107" r="11" fill="${C.roz}" ${linia(3)}/><path d="M13 103 Q22 100 31 106 M13 110 Q22 106 30 112 M20 97 Q26 106 22 117" fill="none" stroke="#d9607a" stroke-width="2.2" stroke-linecap="round"/>`;
+// Kikimora: trochę krab, trochę pająk — skorupka, sześć odnóży, dwa szczypce, czworo oczu i chustka w kropki. Robi na
+// drutach (włóczka zamiast pajęczyny) i kicha od mięty.
+const ODNOZE = (d) =>
+  `<path d="${d}" fill="none" ${linia(10)}/><path d="${d}" fill="none" stroke="#a86fd0" stroke-width="4.6" stroke-linecap="round" stroke-linejoin="round"/>`;
+const ODBICIE = 'transform="matrix(-1 0 0 1 128 0)"';
+const ODNOZA = `${ODNOZE("M88 88 L108 74 L119 96")}${ODNOZE("M84 96 L103 88 L111 110")}${ODNOZE("M76 100 L91 100 L96 118")}`;
+const SZCZYPCE = `${ODNOZE("M90 72 Q106 66 106 52")}<path d="M106 54 C92 48 92 28 104 20 C105 28 107 32 111 34 C112 30 113 26 118 24 C126 38 120 54 106 54 Z" fill="#ff8f8f" ${linia(3.2)}/><path d="M99 40 Q100 32 103 28" fill="none" stroke="#ffd0d0" stroke-width="3" stroke-linecap="round"/>`;
+const KIKIMORA = `<ellipse cx="64" cy="120" rx="46" ry="5" fill="${K}" opacity=".16"/>${ODNOZA}<g ${ODBICIE}>${ODNOZA}</g>${SZCZYPCE}<g ${ODBICIE}>${SZCZYPCE}</g>
+  <path d="M64 42 C90 42 101 58 100 76 C98 96 84 106 64 106 C44 106 30 96 28 76 C27 58 38 42 64 42 Z" fill="#c58ae0" ${linia(4)}/><path d="M42 92 Q64 104 86 92 Q82 101 64 102 Q46 101 42 92 Z" fill="#e8c8f5"/>
+  <path d="M34 60 Q40 34 64 34 Q88 34 94 60 Q80 50 64 50 Q48 50 34 60 Z" fill="#e0574a" ${linia(3.2)}/><path d="M60 35 L48 22 Q58 20 64 31 Q70 20 80 22 L68 35 Z" fill="#e0574a" ${linia(3)}/><g fill="${C.papier}"><circle cx="46" cy="47" r="2.6"/><circle cx="57" cy="42" r="2.6"/><circle cx="71" cy="42" r="2.6"/><circle cx="82" cy="47" r="2.6"/></g>
+  ${oczka(50, 78, 67, 9.4, 6)}${oczka(36.5, 91.5, 73, 4.6, 2.9)}<circle cx="64" cy="77" r="4" fill="#ff7d7d" ${linia(2.2)}/><path d="M58 86 Q64 91 70 86" fill="none" ${linia(2.8)}/>${rumience(45, 83, 81)}
+  <path d="M71 80 l9 4 M70 84 l6 8 M73 76 l9 -1" stroke="#8fd3ff" stroke-width="2.8" stroke-linecap="round"/>
+  <path d="M22 24 Q14 40 20 60 Q26 84 14 104" fill="none" stroke="#ff9fd0" stroke-width="2.6" stroke-linecap="round"/><path d="M4 6 L36 34" ${linia(4.4)}/><path d="M4 6 L36 34" stroke="${C.zloto}" stroke-width="1.8" stroke-linecap="round"/>
+  <circle cx="13" cy="110" r="10" fill="${C.roz}" ${linia(3)}/><path d="M5 106 Q13 103 21 109 M5 113 Q13 109 20 115 M11 101 Q17 109 13 119" fill="none" stroke="#d9607a" stroke-width="2" stroke-linecap="round"/>`;
 
 // Południca: słomkowy kapelusz, sukienka jak słońce i opaska do spania na szyi; w nocy śpi.
 const POLUDNICA = `<circle cx="104" cy="22" r="13" fill="${C.zloto}" ${linia(3)}/><path d="M104 2 v-4 M122 22 h5 M117 9 l4 -4 M91 9 l-4 -4" stroke="${C.zloto}" stroke-width="4" stroke-linecap="round"/>

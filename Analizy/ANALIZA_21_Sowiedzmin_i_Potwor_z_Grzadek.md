@@ -82,7 +82,8 @@ Oblizane rośliny rosną i sprzedają się jak zwykle. Po podlaniu wyglądają n
 
 ### 5.3. Sześć śladów i sześć potworów
 
-Każdy potwór ma w Księdze rysunek i krótki opis. Po znalezieniu śladu gracz wybiera, **kogo skreślić**. Każdy ślad
+Każdy potwór ma w Księdze rysunek, wiersz „Nogi” i krótki opis. Raciczki ma każdy oprócz Utopca, więc pierwszy ślad też
+wskazuje tylko jednego potwora. Kikimora jest stawonogiem, trochę krabem i trochę pająkiem (prośba właściciela). Po znalezieniu śladu gracz wybiera, **kogo skreślić**. Każdy ślad
 wyklucza dokładnie jednego potwora. Zły wybór niczego nie psuje: potwór się oburza, a gracz próbuje dalej.
 
 | Ranek | Ślad                                          | Jak się go znajduje                    | Kogo wyklucza i dlaczego (opis w Księdze)        |
