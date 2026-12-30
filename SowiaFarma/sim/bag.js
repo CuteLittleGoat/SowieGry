@@ -1,6 +1,6 @@
 // Sowia Farma — plecak i skrzynia (Analiza 8, rozdz. 12): przedmioty w stosach do 99 sztuk, każdy stos zajmuje jedno
-// miejsce. Plecak 12 → 18 → 24 → 36 miejsc, skrzynia w domu 36 → 72. Pełny plecak NIE wyrzuca niczego: czynność się
-// nie udaje (plon czeka na grządce), a gra ostrzega. Czyste funkcje na obiektach { klucz: liczba }.
+// miejsce. Plecak 12 → … → 80 miejsc, skrzynia w domu 36 → … → 300 (config.js). Pełny plecak NIE wyrzuca niczego:
+// czynność się nie udaje (plon czeka na grządce), a gra ostrzega. Czyste funkcje na obiektach { klucz: liczba }.
 import { BAG_SIZES, BAG_WARN_FREE, CHEST_SIZES, STACK } from "../config.js";
 import { hasQuality, itemInfo } from "../data/items.js";
 
@@ -70,6 +70,9 @@ export function takeAnyQuality(items, key, count) {
 
 /** Wolne miejsca w plecaku. */
 export const bagFree = (state) => bagCapacity(state) - slotsUsed(state.bag);
+
+/** Wolne miejsca w skrzyni w domu (poniżej zera, gdy dostawy wypełniły ją ponad rozmiar). */
+export const chestFree = (state) => chestCapacity(state) - slotsUsed(state.chest);
 
 /** Stan plecaka do ostrzeżeń: "ok", "prawie" (≤ 2 wolne miejsca) albo "pelny". */
 export function bagStatus(state) {

@@ -588,18 +588,25 @@ export function autoAct(state, areaId, index, options = {}) {
 
 // ---------- Skrzynia, kompost, dzikie nasiona ----------
 
-/** „Odłóż wszystkie plony” przy skrzyni w domu (rozdz. 12). → liczba odłożonych sztuk. */
+/**
+ * „Odłóż wszystkie plony” przy skrzyni w domu (rozdz. 12). → { ok, moved (odłożone sztuki), left (zostały w plecaku, bo
+ * skrzynia jest pełna), reason }.
+ */
 export function storeAllCrops(state) {
   let moved = 0;
+  let left = 0;
   for (const key of Object.keys(state.bag).sort()) {
     if (!isCrop(key)) continue;
     const count = state.bag[key];
-    if (!fits(state.chest, chestCapacity(state), key, count)) continue;
+    if (!fits(state.chest, chestCapacity(state), key, count)) {
+      left += count;
+      continue;
+    }
     takeFrom(state.bag, key, count);
     addTo(state.chest, key, count);
     moved += count;
   }
-  return { ok: moved > 0, moved, reason: moved ? undefined : "brak-przedmiotu" };
+  return { ok: moved > 0, moved, left, reason: moved ? undefined : left ? "skrzynia-pelna" : "brak-przedmiotu" };
 }
 
 /** Odłożenie do skrzyni albo wyjęcie ze skrzyni. */

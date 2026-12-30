@@ -335,9 +335,10 @@ function pay(state, cost) {
 
 // ---------- Ulepszenia ----------
 
-// Obecny poziom ulepszenia i poziom zamówiony na jutro (albo null).
+// Obecny poziom ulepszenia.
 const levelOf = (state, id) => state.levels[id] || 0;
-const pendingLevel = (state, id) => state.pending.find((entry) => entry.id === id)?.level ?? null;
+/** Poziom ulepszenia zamówiony na jutro albo null. */
+export const pendingLevel = (state, id) => state.pending.find((entry) => entry.id === id)?.level ?? null;
 
 /**
  * Czy kopalnia jest otwarta: list Wujka (dzień 29) albo Ranga 2 — co pierwsze (Analiza 9, rozdz. 3.1). Razem z nią

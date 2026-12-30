@@ -86,7 +86,8 @@ export const POND_SLOTS = Object.freeze(["staw-1", "staw-2", "staw-3", "staw-4"]
 export const FENCE_VISITS = Object.freeze([[4, 7], [8, 12], [15, 20], null]);
 export const FENCE_NAMES = Object.freeze(["Stary płotek", "Płot z patyków", "Płot z wikliny", "Kamienny murek"]);
 
-// Plecak i skrzynia według poziomu (config.js: BAG_SIZES, CHEST_SIZES).
+// Plecak i skrzynia według poziomu (config.js: BAG_SIZES, CHEST_SIZES) — tyle nazw, ile rozmiarów (od 2026-12-30
+// plecak ma 6 ulepszeń, a skrzynia 4; prośba gracza K35).
 
 export const UPGRADES = Object.freeze({
   // ---------- Warsztat Pójdźki (narzędzia, ochrona, automatyzacja) ----------
@@ -380,11 +381,30 @@ export const UPGRADES = Object.freeze({
   plecak: {
     shop: "gniazdko",
     kind: "level",
-    names: Object.freeze(["Plecak (12)", "Plecak (18)", "Plecak (24)", "Plecak (36)"]),
-    levels: Object.freeze([cost(1000), cost(3000), cost(8000)]),
+    names: Object.freeze([
+      "Plecak (12)",
+      "Plecak (18)",
+      "Plecak (24)",
+      "Plecak (36)",
+      "Duży plecak (48)",
+      "Wielki plecak (64)",
+      "Plecak bez dna (80)",
+    ]),
+    levels: Object.freeze([cost(1000), cost(3000), cost(8000), cost(12000), cost(18000), cost(26000)]),
   },
   pasek: { shop: "gniazdko", kind: "flag", name: "Szeroki pasek (8 miejsc)", levels: Object.freeze([cost(1500)]) },
-  skrzynia: { shop: "gniazdko", kind: "flag", name: "Większa skrzynia (72)", levels: Object.freeze([cost(2500)]) },
+  skrzynia: {
+    shop: "gniazdko",
+    kind: "level",
+    names: Object.freeze([
+      "Skrzynia (36)",
+      "Większa skrzynia (72)",
+      "Duża skrzynia (120)",
+      "Wielka skrzynia (200)",
+      "Skrzynia bez dna (300)",
+    ]),
+    levels: Object.freeze([cost(2500), cost(6000), cost(12000), cost(20000)]),
+  },
 });
 export const UPGRADE_IDS = Object.freeze(Object.keys(UPGRADES));
 

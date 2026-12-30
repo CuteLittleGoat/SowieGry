@@ -1175,7 +1175,7 @@ wróć do Dziupli.
 
 ## Plecak i skrzynia
 
-- Plecak ma **12 miejsc** (stos do 99 sztuk — kolejne marchewki dokładają się do tego samego stosu). Na górze plecaka
+- Plecak ma na start **12 miejsc** (stos do 99 sztuk — kolejne marchewki dokładają się do tego samego stosu). Na górze plecaka
   widać, ile miejsc jest zajętych (kreska: zielona, pomarańczowa — prawie pełny, czerwona — pełny), a rzeczy są
   **pogrupowane**: nasiona i sadzonki, plony, kwiaty, nawozy, urządzenia (zraszacze, strachy), łupy z wypraw
   (grupa „Z kopalni”), rzeczy specjalne (gołębie piórka, trufle), a z Kuchnią — **dania** i rzeczy **do kuchni**
@@ -1184,8 +1184,23 @@ wróć do Dziupli.
   nowych rodzajów plonów — roślina poczeka na grządce, a nad paskiem pojawia się **„Plecak pełny!”** z przyciskiem
   **„Otwórz plecak”**. Sprzedaj plony na targu („Sprzedaj wszystkie plony”) albo odłóż je do **skrzyni w domu**.
 - **Skrzynia** (stuknij ją w domu): na górze to, co w niej leży („Do plecaka”), niżej zawartość plecaka („Do skrzyni” —
-  cały stos), a **„Odłóż wszystkie plony”** przenosi wszystkie plony jednym stuknięciem. Skrzynia ma 36 miejsc,
-  większą (72) i większy plecak kupisz w Przytulnym Gniazdku.
+  cały stos), a **„Odłóż wszystkie plony”** przenosi wszystkie plony jednym stuknięciem. Gdy
+  skrzynia się zapełni, gra powie, ile plonów zostało w plecaku — nic nie ginie.
+- **Większy plecak i większa skrzynia:** kupisz je w **Przytulnym Gniazdku** (od Rangi 1), na samej górze listy.
+  Zamówiony rozmiar czeka następnego ranka, a potem można zamówić kolejny. Od 30 grudnia 2026 obie rzeczy mają po trzy
+  nowe, większe rozmiary (wcześniej plecak kończył się na 36 miejscach, a skrzynia na 72). Gdy zaczyna brakować miejsca,
+  podpowiedź jest też w oknie plecaka i skrzyni.
+
+  | Plecak | Cena             | Skrzynia | Cena             |
+  | ------ | ---------------- | -------- | ---------------- |
+  | 12     | na start         | 36       | na start         |
+  | 18     | 1000 Dziupaków   | 72       | 2500 Dziupaków   |
+  | 24     | 3000 Dziupaków   | 120      | 6000 Dziupaków   |
+  | 36     | 8000 Dziupaków   | 200      | 12 000 Dziupaków |
+  | 48     | 12 000 Dziupaków | 300      | 20 000 Dziupaków |
+  | 64     | 18 000 Dziupaków |          |                  |
+  | 80     | 26 000 Dziupaków |          |                  |
+
 - **Fruuu — wyrzucanie ze skrzyni** (od 6 grudnia 2026): przy każdej rzeczy w skrzyni jest przycisk **„Fruuu”**. Gra
   zapyta: „Czy na pewno kcesz zrupić Fruuu …?” (z nazwą rzeczy). **„Nie, zostaw”** — nic się nie dzieje,
   **„Fruuu!”** — cały stos odlatuje ze skrzyni na zawsze i zwalnia miejsce. Przydaje się np. na nasiona, których nikt

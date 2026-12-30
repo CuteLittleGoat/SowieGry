@@ -272,7 +272,8 @@ Elementy (`<main class="farma" data-farma>`):
 - `WATERING_WEATHER = ["deszcz","burza","snieg"]`.
 - `PESTS`: `pigeonsPerDay 3`, `pigeonDamage 2`, `boarDamage 2`, `pigeonsFromDay 3`, `firstBoarsIn 9`, `featherChance
 0.3`, `truffleChance 0.25`.
-- Plecak: `STACK 99`, `BAG_SIZES [12,18,24,36]`, `CHEST_SIZES [36,72]`, `BAG_WARN_FREE 2`.
+- Plecak: `STACK 99`, `BAG_SIZES [12,18,24,36,48,64,80]`, `CHEST_SIZES [36,72,120,200,300]` (od 2026-12-30, K35;
+  wcześniej do 36 i 72), `BAG_WARN_FREE 2`.
 - `COZY_THRESHOLDS [10,25,45,70]`, `RANK_HEARTS [0,3,8,15,25,40]` (ranga 0–5), `ORDERS_ON_BOARD [2,3,3,3,4,4]`.
 - `PRICES`: `hit 1.5`, `swing 0.1`, `rainbow 1.2`, `florist 1.2`, `order 1.6`. `NO_TRAP {money 10, seeds 5}`.
 - `START`: 50 Dziupaków, prezent `{"nasiona:rzodkiewka": 15}`, Monstera na `parapet-1`.
@@ -552,9 +553,9 @@ a wymóg „10 ziemniaków” blokowałby rozbudowę na cały rok).
 | `gablota`      | stolarnia | flag      | kopalnia            | 1: 1500 + 10 dow. warzyw (K6: `mine: true` — w ofercie dopiero przy otwartej kopalni)                                                                                                                                                                   |
 | `zagroda`      | stolarnia | level     | dom ≥ 2             | 1: 5000 + 20 dow. warzyw; 2: 14000 + 20 dow. kwiatów; 3: 30000 + 20 dow. roślin szklarniowych (Z1, rozdz. 9zx)                                                                                                                                          |
 | `pralnia`      | stolarnia | flag      | list `list-pralnia` | 1: 4000 + 20 dow. kwiatów (PR3, rozdz. 9zzd)                                                                                                                                                                                                            |
-| `plecak`       | gniazdko  | level     | —                   | 1: 1000; 2: 3000; 3: 8000                                                                                                                                                                                                                               |
+| `plecak`       | gniazdko  | level     | —                   | 1: 1000; 2: 3000; 3: 8000; 4: 12000; 5: 18000; 6: 26000 — „Plecak (12)”, „(18)”, „(24)”, „(36)”, „Duży plecak (48)”, „Wielki plecak (64)”, „Plecak bez dna (80)”                                                                                        |
 | `pasek`        | gniazdko  | flag      | —                   | 1: 1500                                                                                                                                                                                                                                                 |
-| `skrzynia`     | gniazdko  | flag      | —                   | 1: 2500                                                                                                                                                                                                                                                 |
+| `skrzynia`     | gniazdko  | level     | —                   | 1: 2500; 2: 6000; 3: 12000; 4: 20000 — „Skrzynia (36)”, „Większa skrzynia (72)”, „Duża skrzynia (120)”, „Wielka skrzynia (200)”, „Skrzynia bez dna (300)”                                                                                               |
 
 - `UPGRADES` to obiekt po identyfikatorze (36 ulepszeń). Dziesięć ulepszeń wyposażenia pralni (`pralka`, `pralki`,
   `suszarka`, `maszyna`, `trybik`, `zebatka`, `srubka` w Warsztacie; `lada`, `szyld`, `sznurek` w Stolarni — wszystkie
@@ -746,7 +747,7 @@ homePlants }` (`sold` = `stats.soldTotal` — od F9; do `profil.records.farma`: 
 
 Stos do 99 sztuk = 1 miejsce. `slotsUsed`, `bagCapacity(state)` (`BAG_SIZES[levels.plecak]`), `chestCapacity`,
 `fits`, `canAdd`, `addTo`, `takeFrom`, `countOf`, `countAnyQuality` (`plon:x` liczy też `:2` i `:3`), `takeAnyQuality`
-(najpierw zwykłe), `bagFree`, `bagStatus` → `ok` / `prawie` (≤ 2 wolne) / `pelny`, `deliver(state, key, n)` → do plecaka,
+(najpierw zwykłe), `bagFree`, `chestFree` (wolne miejsca w skrzyni; ujemne, gdy dostawy wypełniły ją ponad rozmiar), `bagStatus` → `ok` / `prawie` (≤ 2 wolne) / `pelny`, `deliver(state, key, n)` → do plecaka,
 a gdy się nie mieści — do skrzyni (ponad jej rozmiar; nic nie ginie).
 
 Grupy plecaka (F6, rozdz. 12 — zamiast osobnego „Posortuj”): `BAG_GROUPS` — `nasiona` „Nasiona i sadzonki”, `plony`
@@ -788,7 +789,7 @@ Każda zmienia `state` i zwraca `{ ok: true, type, areaId, index, … }` albo `{
 | `premiumFor`, `grantPremium`, `grantPremiumSeeds`, `setPremium` | wybór narzędzia za Wypluffki (najmocniejsze z użyciami, silniejsze od własnego, niewyłączone), dodanie użyć, nasiona premium (`grantPremiumSeeds(state, id)` → `{ok, id, key, count, where: plecak / skrzynia}` przez `deliver`), wyłączanie; `sow` losuje niespodziankę (`SURPRISES` — Kalafior → Kozi kalafior w 20% siewów, od M3 sześć zwykłych roślin → kozie odmiany w 10%), `uproot` oddaje nasiono rośliny `from`       |
 | `autoAct`                                                       | automatyczne (albo podane `tool`) narzędzie + `useTool`                                                                                                                                                                                                                                                                                                                                                                         |
 | `deviceCoverage(state, kind, { skip })`                         | zasięg urządzeń do podglądu (F6): `{ areaId: Set(indeksów) }` — `zraszacz`: kafelki z `sprinklerCells` w siatce (jak noc), `strach`: kafelki w odległości ≤ `radius` (jak gołębie, `Math.hypot`); bez kafelków samych urządzeń tego rodzaju; puste miejsca pominięte; `skip` — `{ areaId, index }` przestawianego urządzenia (bez jego zasięgu)                                                                                 |
-| `storeAllCrops`, `moveChest`, `discardFromChest`                | skrzynia (pojemność); „Odłóż wszystkie plony”; „Fruuu” — cały stos ze skrzyni (`{ok, key, count}`, brak stosu — `brak-przedmiotu`; rozdz. 9o)                                                                                                                                                                                                                                                                                   |
+| `storeAllCrops`, `moveChest`, `discardFromChest`                | skrzynia (pojemność); „Odłóż wszystkie plony” (`{ok, moved, left, reason}` — `left`: sztuki, które zostały w plecaku, bo skrzynia pełna; nic nie przeszło — `skrzynia-pelna` albo `brak-przedmiotu`); „Fruuu” — cały stos ze skrzyni (`{ok, key, count}`, brak stosu — `brak-przedmiotu`; rozdz. 9o)                                                                                                                            |
 | `collectCompost`, `pickForage`                                  | odbiór kompostu i dzikich nasion                                                                                                                                                                                                                                                                                                                                                                                                |
 | `readyCount`, `thirstyCount`                                    | do podpowiedzi i „Kończysz dzień?” (bez stawu, śpiących i szklarni z kroplówką)                                                                                                                                                                                                                                                                                                                                                 |
 
@@ -843,7 +844,7 @@ pory roku (wiosna 40/20/25/10/5 — słońce/pochmurno/deszcz/wiatr/mgła; lato 
   `shipToBox` (wymaga skrzynki), `payBox` (noc); okno skrzynki (2026-12-06, rozdz. 9o): `boxCrops`, `shipAllToBox`,
   `takeFromBox`, `boxValue`. Liczniki `town.sold`, `stats.soldTotal`, `stats.earned` + odblokowania.
 - Płacenie: `canPay(state, cost)` → `{ok, missing}`, `countCategory`, `pay` (kategorie: najpierw najniższa jakość).
-- Ulepszenia: `upgradeAvailable` (sklep otwarty dla rangi, `requires`; `mine: true` — tylko przy `mineOpen`, K6; `letter` — PR3; `rank` — PR5), `nextUpgrade`, `orderUpgrade` (płatność od razu,
+- Ulepszenia: `upgradeAvailable` (sklep otwarty dla rangi, `requires`; `mine: true` — tylko przy `mineOpen`, K6; `letter` — PR3; `rank` — PR5), `nextUpgrade`, `pendingLevel` (poziom zamówiony na jutro albo null), `orderUpgrade` (płatność od razu,
   `pending`; powody `w-drodze`, `zablokowane`, `juz-jest`, `za-malo-dziupakow`, `brak-plonow`), `applyPending` (noc).
 - Kopalnia: `mineOpen(state)` (od K6 tutaj; `sim/mine.js` eksportuje ją dalej) — `adventure.mine.unlocked` albo
   `day ≥ MINE_OPEN.day` (29) albo ranga ≥ `MINE_OPEN.rank` (2).
@@ -1501,14 +1502,15 @@ scene, state)` — `lantern` (słupek, złota szybka, daszek) co 3 kafelki po ob
   z prezentem, „Do pracy!”), `sleep()` („Kończysz dzień?” + prognoza z telewizora + wybór miejsca do spania, gdy jest
   więcej niż jedno — `setDecor`; „Jeszcze nie” / „Śpij”), `bag()` (F6: pasek zapełnienia
   `capacity("Plecak", zajęte, pojemność, status)` — napis „Plecak: 7 / 12 miejsc · prawie pełny / · pełny!” i kreska
-  `.farma-capacity-bar`; przy pełnym — `.farma-warn` „Plecak pełny! Sprzedaj plony albo odłóż je do skrzyni.”; notka
+  `.farma-capacity-bar`; przy pełnym — `.farma-warn` „Plecak pełny! Sprzedaj plony albo odłóż je do skrzyni.”; przy
+  „prawie” i „pelny” podpowiedź o większym rozmiarze — `biggerNote`, rozdz. 9o.6; notka
   o stosach; grupy `groupItems` jako `section.farma-group[data-group]` z nagłówkiem `h3`, wiersze `li[data-item]`
   z ikoną, nazwą, „× N” i „Weź” (`data-pick`) dla nasion, sadzonek, nawozów i urządzeń; narzędzia za Wypluffki
   z ikoną i „Wyłącz/Włącz”), `forecast()` (dni z rysowaną ikoną pogody 44 px — `.farma-day-icon[data-pogoda]`, F7), `map()` (Farma, Dom, Szklarnia, Sowiogród; przełączniki
   „Automatyczne narzędzie” i „Strój dnia”), `chest()` (skrzynia w domu, F6: paski zapełnienia
   skrzyni i plecaka; „W skrzyni” — wiersze z „Do plecaka” (`data-move="do-plecaka:<klucz>"`, cały stos przez
   `moveChest`) i — od 2026-12-06 — „Fruuu” (`data-discard="<klucz>"`, pytanie `discard(key)`, rozdz. 9o), „Możesz odłożyć” — zawartość plecaka z „Do skrzyni” (`data-move="do-skrzyni:<klucz>"`); obie listy
-  w kolejności grup plecaka; przycisk „Odłóż wszystkie plony” — `storeAllCrops`), `discard(key)` i `shipBox()` (pytanie „Fruuu?” i okno skrzynki
+  w kolejności grup plecaka; przycisk „Odłóż wszystkie plony” — `storeAllCrops`; podpowiedzi `biggerNote` pod paskami — rozdz. 9o.6), `discard(key)` i `shipBox()` (pytanie „Fruuu?” i okno skrzynki
   sprzedaży — rozdz. 9o), `greenhouse()` (szklarnia w ruinie — opis naprawy; po naprawie drzwi prowadzą do
   wnętrza), `store(shop)` (Kup / ×5 — po zakupie `bought()`: komunikat „Kupione: N × … — w plecaku.”, kupione nasiona i sadzonki
   od razu wybrane na pasku (`ctx.pick`), przy towarze „· w plecaku: N”; uwaga testera z 2026-12-01; Zamów — koszt
@@ -3396,6 +3398,24 @@ Opisane w rozdz. 10 („Fruuu” w skrzyni): `.farma-discard-button`, `.farma-di
   → „Wyjmij” → plon z powrotem w plecaku; „Zostaw” zamyka bez sprzedaży; „Sprzedaj wszystkie plony” → oba stosy
   w skrzynce, przycisk nieaktywny; w domu nasiona rzodkiewki do skrzyni, „Fruuu” → arkusz „Fruuu?” z dokładnym
   pytaniem, „Nie, zostaw” → stos zostaje, „Fruuu!” → stos znika (ani w skrzyni, ani w plecaku).
+
+### 9o.6. Większy plecak i skrzynia (prośba gracza K35, 2026-12-30)
+
+- Trzy nowe rozmiary plecaka (48, 64, 80) i skrzyni (120, 200, 300): `BAG_SIZES`, `CHEST_SIZES` (config.js) i `UPGRADES`
+  (`plecak` 6 poziomów, `skrzynia` 4 poziomy, `kind: "level"`, nazwy z liczbą miejsc). Zapis bez zmian: dalej tylko
+  `levels.plecak` i `levels.skrzynia`, więc kupione wcześniej poziomy zostają.
+- `store("gniazdko")` (`ui/sheets.js`): ulepszenia (plecak, pasek, skrzynia) są **na górze** listy pod nagłówkiem
+  `li.farma-shop-group[data-gear-group]` „Plecak, pasek i skrzynia”; wcześniej były na końcu, pod wszystkimi ozdobami.
+  Kolejność w `shopOffers` jest bez zmian, układa ją dopiero okno.
+- `biggerNote(id)` (`ui/sheets.js`) — `p.farma-note[data-bigger="plecak" | "skrzynia"]`: „Brakuje miejsca? „<następny rozmiar>”
+  zamówisz w Przytulnym Gniazdku w Sowiogrodzie.”, a po zamówieniu „„<rozmiar>” będzie jutro rano.”. Null, gdy to
+  największy rozmiar albo Gniazdko jest zamknięte (Ranga 0). W oknie plecaka i skrzyni przy statusie plecaka innym niż
+  `ok`; w oknie skrzyni także, gdy `chestFree(state) ≤ BAG_WARN_FREE`.
+- „Odłóż wszystkie plony”: „Odłożone do skrzyni: N.”, a gdy część się nie zmieściła, z dopiskiem „ Skrzynia pełna — w plecaku
+  zostało: M.”; gdy nie weszło nic — „Skrzynia pełna.” (wcześniej mylące „Nie ma plonów do odłożenia.”).
+- Testy: `tests/unit/farma-czynnosci.test.mjs` (rozmiary i nazwy, zamówienie od dawnego największego poziomu do
+  nowego, zapis; pełna skrzynia) i `tests/e2e/telefon/farma.spec.js` (test ekwipunku F6: podpowiedź przed otwarciem Gniazdka
+  i po nim, góra listy w sklepie, zamówienie).
 
 ## 9p. Muzyka i dźwięki kopalni (etap K7, 2026-12-06)
 
