@@ -13,7 +13,9 @@
 // kamizelka, latarka, księga, kompas). Klasy premium (rozdz. 6.5): Sowa-Astronautka — hełm-bańka, kołnierz skafandra
 // z panelem i plecak odrzutowy z płomyczkami, pistolet na gwiezdny pył; Sowa-Piratka — trójgraniasty kapelusz
 // z piórem humbaka, czerwona chusta i lunetka, armatka z konfetti; Sowa-Ogrodniczka-Ninja — opaska z liścia z dwoma
-// liściastymi końcami i pas ninja, konewka-wyrzutnia. Kapeć — różowy, puchaty, z pomponem.
+// liściastymi końcami i pas ninja, konewka-wyrzutnia. Kapeć — różowy, puchaty, z pomponem. Klasa-nagroda eventu (Analiza
+// 20): Sowa z Pustkowia — skórzana kurtka z jednym rękawem, naramiennik z opony, pas ze skarpetkami, czerwona chusta,
+// gogle i potargany czubek, a w skrzydle strzelba na skarpetki z lejkowatą lufą.
 import { GEAR, LOOKS } from "../../data/mine.js";
 import { LEVEL_COLORS } from "../../data/items.js";
 import { RAINBOW } from "./mine.js";
@@ -506,6 +508,209 @@ function ninjaBelt(context) {
   );
 }
 
+// Kształt z krzywych: `draw(context)` układa ścieżkę, reszta to wypełnienie i kontur.
+function shape(context, draw, fill, width = W) {
+  context.beginPath();
+  draw(context);
+  if (fill) {
+    context.fillStyle = fill;
+    context.fill();
+  }
+  if (width) {
+    context.lineWidth = width;
+    context.strokeStyle = INK;
+    context.lineJoin = "round";
+    context.lineCap = "round";
+    context.stroke();
+  }
+}
+
+/** Kurtka Sowy z Pustkowia: rozpięte poły, rękaw tylko na lewym skrzydle, naramiennik z opony, pas i chusta. */
+function wastelandJacket(context) {
+  // Poły kurtki po bokach brzuszka; prawa kończy się postrzępioną dziurą po rękawie.
+  shape(
+    context,
+    (c) => {
+      c.moveTo(24, 74);
+      c.quadraticCurveTo(38, 88, 53, 91);
+      c.quadraticCurveTo(46, 104, 52, 117);
+      c.quadraticCurveTo(28, 111, 24, 74);
+      c.closePath();
+    },
+    "#5a4653",
+    3,
+  );
+  shape(
+    context,
+    (c) => {
+      c.moveTo(104, 78);
+      c.quadraticCurveTo(90, 88, 75, 91);
+      c.quadraticCurveTo(82, 104, 76, 117);
+      c.quadraticCurveTo(100, 111, 104, 78);
+      c.closePath();
+    },
+    "#5a4653",
+    3,
+  );
+  path(
+    context,
+    [
+      [104, 78],
+      [98, 80],
+      [97, 88],
+      [92, 85],
+      [88, 92],
+      [83, 88],
+    ],
+    null,
+    2.5,
+    false,
+  );
+  // Rękaw na lewym skrzydle (prawe zostaje bez rękawa).
+  shape(
+    context,
+    (c) => {
+      c.moveTo(33, 68);
+      c.bezierCurveTo(21, 72, 15, 86, 18, 104);
+      c.bezierCurveTo(28, 100, 36, 92, 39, 80);
+      c.quadraticCurveTo(39, 71, 33, 68);
+      c.closePath();
+    },
+    "#5a4653",
+  );
+  line(
+    context,
+    [
+      [21, 97],
+      [30, 90],
+    ],
+    "#8a7080",
+    2.4,
+  );
+  // Pas na skos ze zwiniętymi skarpetkami — amunicją.
+  line(
+    context,
+    [
+      [38, 90],
+      [88, 113],
+    ],
+    INK,
+    10,
+  );
+  line(
+    context,
+    [
+      [38, 90],
+      [88, 113],
+    ],
+    "#8a5a3b",
+    5,
+  );
+  for (const [x, y, color] of [
+    [47, 94, "#ff9fb2"],
+    [59, 99.6, "#8fd3ff"],
+    [71, 105, "#ffe066"],
+    [82, 110, "#9be08a"],
+  ]) {
+    oval(context, x, y, 5.4, 5.4, color, 2.4);
+    line(
+      context,
+      [
+        [x - 2.6, y - 1.4],
+        [x + 2.6, y - 1.4],
+      ],
+      "#ffffff",
+      1.8,
+    );
+  }
+  // Czerwona chusta w kropki.
+  shape(
+    context,
+    (c) => {
+      c.moveTo(32, 78);
+      c.quadraticCurveTo(64, 94, 97, 78);
+      c.lineTo(95, 87);
+      c.quadraticCurveTo(64, 102, 34, 87);
+      c.closePath();
+    },
+    "#e0574a",
+    3,
+  );
+  for (const [x, y] of [
+    [45, 87],
+    [57, 90.6],
+    [70, 90.6],
+    [83, 87],
+  ])
+    oval(context, x, y, 1.6, 1.6, "#fff1d6", 0);
+  // Naramiennik z opony.
+  shape(
+    context,
+    (c) => {
+      c.moveTo(12, 79);
+      c.quadraticCurveTo(12, 57, 35, 57);
+      c.quadraticCurveTo(43, 64, 38, 72);
+      c.quadraticCurveTo(27, 66, 22, 82);
+      c.quadraticCurveTo(15, 84, 12, 79);
+      c.closePath();
+    },
+    "#6d6676",
+    3,
+  );
+  for (const points of [
+    [
+      [15, 73],
+      [21, 75],
+    ],
+    [
+      [19, 65],
+      [24, 69.6],
+    ],
+    [
+      [27, 60],
+      [29.6, 66],
+    ],
+  ])
+    line(context, points, "#cfc8d6", 2.4);
+}
+
+/** Potargany czubek i gogle na czole Sowy z Pustkowia. */
+function wastelandGoggles(context) {
+  shape(
+    context,
+    (c) => {
+      c.moveTo(48, 30);
+      c.quadraticCurveTo(40, 20, 43, 8);
+      c.quadraticCurveTo(51, 11, 54, 17);
+      c.quadraticCurveTo(54, 5, 64, 0);
+      c.quadraticCurveTo(67, 8, 66, 15);
+      c.quadraticCurveTo(74, 6, 85, 10);
+      c.quadraticCurveTo(82, 17, 78, 20);
+      c.quadraticCurveTo(87, 21, 90, 28);
+      c.quadraticCurveTo(82, 32, 78, 31);
+      c.closePath();
+    },
+    "#7a5638",
+  );
+  shape(
+    context,
+    (c) => {
+      c.moveTo(27, 40);
+      c.quadraticCurveTo(64, 22, 101, 40);
+      c.lineTo(99, 47);
+      c.quadraticCurveTo(64, 30, 29, 47);
+      c.closePath();
+    },
+    "#8a5a3b",
+    3,
+  );
+  for (const x of [50, 78]) {
+    oval(context, x, 34, 11.5, 9.5, "#cfc8d6", 3.4);
+    oval(context, x, 34, 7.6, 6, "#ffb347", 2.4);
+    oval(context, x - 2.6, 32, 2, 1.4, "rgba(255,255,255,0.95)", 0);
+  }
+}
+
 // ---------- Ekwipunek ----------
 
 // Broń `id` w łapce Sówki (według rodzaju i gatunku z Kuźni).
@@ -739,6 +944,83 @@ function weaponArt(context, id) {
     context.stroke();
     oval(context, -2, -6, 4, 3, "#c8f5ea", 2);
     oval(context, 33, -40, 3, 4, "#6ec1ff", 2);
+  } else if (gear.kind === "strzelba") {
+    // Strzelba na skarpetki (Sowa z Pustkowia): drewniana kolba, krótka lufa z mosiężnym lejkiem i skarpetka w środku. Odchylona
+    // od buzi, żeby nie zasłaniała oka.
+    context.translate(3, -2);
+    context.rotate(0.38);
+    shape(
+      context,
+      (c) => {
+        c.moveTo(-5, 2);
+        c.lineTo(5, 2);
+        c.quadraticCurveTo(6, 12, 13, 21);
+        c.quadraticCurveTo(5, 28, -3, 23);
+        c.quadraticCurveTo(-6, 12, -5, 2);
+        c.closePath();
+      },
+      "#a8743f",
+      3,
+    );
+    // Skarpetka wystająca z lufy.
+    shape(
+      context,
+      (c) => {
+        c.moveTo(-6, -36);
+        c.lineTo(-5, -52);
+        c.lineTo(5, -52);
+        c.quadraticCurveTo(5, -46, 12, -45);
+        c.quadraticCurveTo(16, -39, 9, -36);
+        c.closePath();
+      },
+      "#ff9fb2",
+      3,
+    );
+    line(
+      context,
+      [
+        [-5, -46],
+        [4, -46],
+      ],
+      "#ffffff",
+      2.6,
+    );
+    shape(
+      context,
+      (c) => {
+        c.moveTo(-5, 4);
+        c.lineTo(-5, -20);
+        c.quadraticCurveTo(-6, -29, -13, -36);
+        c.lineTo(13, -36);
+        c.quadraticCurveTo(6, -29, 5, -20);
+        c.lineTo(5, 4);
+        c.closePath();
+      },
+      "#f0b45a",
+      3,
+    );
+    oval(context, 0, -36, 13, 4, "#ffd98a", 3);
+    line(
+      context,
+      [
+        [-5, -14],
+        [5, -14],
+      ],
+      INK,
+      2.4,
+    );
+    // Czerwone serduszko na lufie.
+    shape(
+      context,
+      (c) => {
+        c.moveTo(0, -1);
+        c.bezierCurveTo(-7, -6, -4, -11, 0, -7.4);
+        c.bezierCurveTo(4, -11, 7, -6, 0, -1);
+        c.closePath();
+      },
+      "#e8465a",
+      0,
+    );
   } else if (gear.kind === "kapec") {
     // Kapeć (za Wypluffki): różowy, puchaty, z pomponem.
     context.rotate(-0.3);
@@ -1898,6 +2180,7 @@ export function paintOutfit(context, cls, layer, loadout = {}, look = null, time
   }
   if (loadout.stroj) outfitArt(context, loadout.stroj);
   if (cls === "poszukiwaczka") satchelStrap(context);
+  if (cls === "postapo") wastelandJacket(context);
   const hat = look?.hat || null;
   if (hat === "wyglad:helm-czajniczek") teapotHelmet(context);
   else if (hat === "wyglad:kapelusz-galaktyka") galaxyHat(context);
@@ -1914,7 +2197,7 @@ export function paintOutfit(context, cls, layer, loadout = {}, look = null, time
   } else if (cls === "ogrodniczka") {
     ninjaBelt(context);
     leafBand(context);
-  }
+  } else if (cls === "postapo") wastelandGoggles(context);
   const hand = loadout.reka || (cls === "wojowniczka" ? "reka:tarcza-lisc" : null);
   if (hand) handArt(context, hand);
   else if (cls === "piratka") spyglass(context);
@@ -1927,6 +2210,7 @@ export function paintOutfit(context, cls, layer, loadout = {}, look = null, time
       astronautka: "bron:gwiezdny-pyl",
       piratka: "bron:armatka-konfetti",
       ogrodniczka: "bron:konewka-wyrzutnia",
+      postapo: "bron:strzelba",
     }[cls];
   if (weapon) weaponArt(context, weapon);
   if (look?.lamp) whaleLamp(context, time);

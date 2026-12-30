@@ -229,6 +229,10 @@ export function createGosc({
     // Wszystkie zadania w jednej grze: wiersz jak w jej oknie, a „Graj” jest jedno pod listą.
     if (zbior && fabula.slowa.graj) return zbiorHtml(wskazowka, zbior, grafiki);
     const { id, tytul, tresc, podpowiedz } = wskazowka;
+    // Skrzynka, której gracz jeszcze nie znalazł: zawartość jest niespodzianką.
+    if (wskazowka.typ === "skrzynka" && !sprawa.znalezione.includes(wskazowka))
+      return `<li class="se-dowod" data-wskazowka="${id}"><span class="se-dowod-obraz">${teraz.event.znajdzka.svg}</span>
+          <span class="se-dowod-opis"><strong>${fabula.slowa.skrzynka}</strong><span>${podpowiedz}</span></span></li>`;
     const game = gra(wskazowka.gra);
     const { listy } = fabula;
     if (sprawa.znalezione.includes(wskazowka))
@@ -324,6 +328,8 @@ export function createGosc({
     const stroj = event.nagrody.find((nagroda) => nagroda.startsWith("skorka:"));
     const zalozony = lookState(cloud.profile()).skorka === stroj;
     const nowaGra = gra(event.nagrody.find((nagroda) => nagroda.startsWith("gra:"))?.slice(4));
+    // Nowa postać na wyprawy (`klasa:…`) — czeka na Farmie.
+    const farma = event.nagrody.some((nagroda) => nagroda.startsWith("klasa:")) ? gra("farma") : null;
     pokaz("teczka", {
       html: `<div class="se-pieczatka" role="img" aria-label="${fabula.slowa.rozwiazane}">${grafiki.pieczatka(ileRozwiazanych(cloud.profile(), event.id))}</div>
         <section class="se-nagroda"><span class="se-nagroda-obraz">${grafiki.portret("zadowolona")}</span>
@@ -348,6 +354,7 @@ export function createGosc({
                 },
               },
             ]),
+        ...(farma ? [{ tekst: fabula.naWyprawe, akcja: "wyprawa", klik: () => location.assign(farma.path) }] : []),
         { tekst: fabula.slowa.finalJeszczeRaz, akcja: "final", klik: () => finalSprawy(fabula) },
       ],
     });

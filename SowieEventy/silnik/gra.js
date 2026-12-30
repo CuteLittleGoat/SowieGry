@@ -7,6 +7,7 @@ import {
   dzialajacyEvent,
   postepEdycji,
   postepZbioru,
+  postepPrania,
   progBiegu,
   przelicz,
   stanSprawy,
@@ -122,26 +123,30 @@ export function createTropy({
       const gotowe = [];
       for (const zadanie of zadania) {
         if (zadanie.typ === "bieg" || postep.wskazowki[zadanie.id]) continue;
-        const liczba = wartosc && typeof wartosc === "object" ? wartosc[zadanie.licznik] : wartosc;
+        // Pranie robi gracz, a z licznika gry bierze się tylko dodatkowe mydło (zapis pod nazwą licznika).
+        const licznikId = zadanie.pranie ? zadanie.mydlo : zadanie.id;
+        const nazwa = zadanie.pranie ? zadanie.mydlo : zadanie.licznik;
+        const liczba = wartosc && typeof wartosc === "object" ? wartosc[nazwa] : wartosc;
         if (liczba === undefined) continue;
-        const przed = postep.liczniki[zadanie.id];
+        const przed = postep.liczniki[licznikId];
         const po = przelicz(przed, liczba);
-        if (przed?.baza !== po.baza || przed?.zrobione !== po.zrobione) zmienione.push({ zadanie, przed, po });
-        if (zadanie.typ === "zbior" && po.zrobione >= zadanie.cel) gotowe.push(zadanie);
+        if (przed?.baza !== po.baza || przed?.zrobione !== po.zrobione)
+          zmienione.push({ zadanie, licznikId, przed, po });
+        if (zadanie.typ === "zbior" && !zadanie.pranie && po.zrobione >= zadanie.cel) gotowe.push(zadanie);
       }
       if (zmienione.length) {
         // Zbiór liczy się z liczników samej gry, więc jego postęp nie musi iść do bazy po każdej marchewce.
-        const wazne = zmienione.some(({ zadanie, przed }) => zadanie.typ === "licznik" || !przed);
+        const wazne = zmienione.some(({ zadanie, przed }) => zadanie.typ !== "zbior" || !przed);
         cloud.updateProfile(
           (profil) => {
-            for (const { zadanie, po } of zmienione) zapiszLicznik(profil, event.id, edycja, zadanie.id, po);
+            for (const { licznikId, po } of zmienione) zapiszLicznik(profil, event.id, edycja, licznikId, po);
           },
           wazne ? { delayMs: 1000 } : undefined,
         );
       }
       for (const { zadanie, przed, po } of zmienione) {
         const polowa = Math.ceil(zadanie.cel / 2);
-        if (zadanie.typ !== "zbior" || !przed || po.zrobione >= zadanie.cel) continue;
+        if (zadanie.typ !== "zbior" || zadanie.pranie || !przed || po.zrobione >= zadanie.cel) continue;
         if (przed.zrobione < polowa && po.zrobione >= polowa)
           toasts?.show?.(`${event.znajdzka.polowa} ${zadanie.tytul}: ${po.zrobione} z ${zadanie.cel}.`, {
             kind: "reward",
@@ -149,6 +154,12 @@ export function createTropy({
             duration: 3200,
           });
       }
+      // Nowe skrzynki po nocy: jeden napis, nawet gdy spadło ich kilka.
+      const spadla = zmienione.some(
+        ({ zadanie, przed, po }) =>
+          zadanie.typ === "skrzynka" && przed && przed.zrobione < zadanie.cel && po.zrobione >= zadanie.cel,
+      );
+      if (spadla) toasts?.show?.(event.znajdzka.nowa, { kind: "reward", priority: 1, duration: 4200 });
       for (const wskazowka of gotowe) zapisz({ event, edycja, wskazowka }, { pelny: true, powiadom: false });
       if (zmienione.length || gotowe.length) zmiana();
       return this.czeka();
@@ -171,7 +182,50 @@ export function createTropy({
       };
     },
 
-    /** Rzecz eventu w świecie gry, dopóki trwa zbieranie: { nazwa, svg } (np. kociołek w Sowiogrodzie) albo null. */
+    /** Skrzynki, które już leżą w świecie gry i czekają na podniesienie: [{ id, miejsce, kafelek, tytul }]. */
+    skrzynki() {
+      const current = sprawa();
+      if (!current) return [];
+      return current.zadania
+        .filter(
+          (entry) =>
+            entry.typ === "skrzynka" &&
+            !current.postep.wskazowki[entry.id] &&
+            current.postep.liczniki[entry.id]?.zrobione >= entry.cel,
+        )
+        .map(({ id, miejsce, kafelek, tytul }) => ({ id, miejsce, kafelek, tytul }));
+    },
+
+    /** Podniesienie skrzynki `id`, jeśli już leży w grze. → jej treść albo null. */
+    znajdz(id) {
+      if (!this.skrzynki().some((entry) => entry.id === id)) return null;
+      const current = sprawa();
+      return zapisz({ ...current, wskazowka: current.zadania.find((entry) => entry.id === id) }, { pelny: true });
+    },
+
+    /** Zadanie `pranie`: { mydlo, uprane, cel, gotowe } (ile kostek mydła i ile czystych ubrań) albo null. */
+    pranie() {
+      const current = sprawa();
+      return current ? postepPrania(current.event, current.postep) : null;
+    },
+
+    /** Uprane jedno ubranie: zużywa mydło i zapisuje od razu. Bez mydła albo po komplecie nic nie robi. → postęp albo null. */
+    wypierz() {
+      const current = sprawa();
+      const przed = current && postepPrania(current.event, current.postep);
+      if (!przed?.mydlo || przed.gotowe) return null;
+      const { event, edycja, zadania } = current;
+      const wskazowka = zadania.find((entry) => entry.pranie);
+      const zrobione = przed.uprane + 1;
+      cloud.updateProfile((profil) => zapiszLicznik(profil, event.id, edycja, wskazowka.id, { baza: 0, zrobione }), {
+        delayMs: 0,
+      });
+      if (zrobione >= przed.cel) zapisz({ event, edycja, wskazowka }, { pelny: true });
+      else zmiana();
+      return { ...przed, uprane: zrobione, mydlo: przed.mydlo - 1, gotowe: zrobione >= przed.cel };
+    },
+
+    /** Rzecz eventu w świecie gry, dopóki trwa zbieranie: { nazwa, svg } (np. kociołek albo wanna w Sowiogrodzie) albo null. */
     przedmiot() {
       const current = sprawa();
       return current?.zadania.some((entry) => entry.typ === "zbior") ? current.event.przedmiot || null : null;

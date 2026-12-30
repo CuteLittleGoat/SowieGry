@@ -757,12 +757,29 @@ export const CLASSES = Object.freeze({
     outfit: "opaska-ninja",
     premium: true,
   }),
+  // Klasa-nagroda Sowiego Eventu „Ostatnia czysta skarpetka” (Analiza 20, K30): `nagroda: true` — kto ją zdobył
+  // (`klasa:postapo` w nagrodach profilu), ma ją na zawsze i bez licznika wypraw; bez nagrody nie widać jej w grze.
+  // Broń, strój i sloty jak w klasach premium.
+  postapo: Object.freeze({
+    name: "Sowa z Pustkowia",
+    short: "trzy skarpetki naraz · Wirowanie",
+    hearts: 5,
+    damage: 0.9,
+    loot: 1,
+    chest: 1.1,
+    ability: "wirowanie",
+    outfit: "kurtka-bez-rekawa",
+    nagroda: true,
+  }),
 });
 export const CLASS_IDS = Object.freeze(Object.keys(CLASSES));
-// Trzy klasy podstawowe (zawsze dostępne) i klasy premium (karty ze złotą ramką i licznikiem wypraw).
-export const BASIC_CLASS_IDS = Object.freeze(CLASS_IDS.filter((cls) => !CLASSES[cls].premium));
+/** Klasa z własną bronią i strojem, bez rzeczy z Kuźni: premium albo zdobyta w evencie. */
+export const isSpecialClass = (cls) => Boolean(CLASSES[cls]?.premium || CLASSES[cls]?.nagroda);
+// Trzy klasy podstawowe (zawsze dostępne), klasy premium (karty ze złotą ramką i licznikiem wypraw) i klasy-nagrody.
+export const BASIC_CLASS_IDS = Object.freeze(CLASS_IDS.filter((cls) => !isSpecialClass(cls)));
 export const PREMIUM_CLASS_IDS = Object.freeze(CLASS_IDS.filter((cls) => CLASSES[cls].premium));
-/** Klucz zapasu wypraw klasy premium w `mine.premium` (i w Sowim Banku: `farma:klasa-<id>`). */
+export const REWARD_CLASS_IDS = Object.freeze(CLASS_IDS.filter((cls) => CLASSES[cls].nagroda));
+/** Klucz zapasu wypraw klasy premium w `mine.premium` (w Sowim Banku: `farma:klasa-<id>`) i klasy w nagrodach eventów. */
 export const classKey = (cls) => `klasa:${cls}`;
 
 export const ABILITIES = Object.freeze({
@@ -796,6 +813,17 @@ export const ABILITIES = Object.freeze({
     sleep: 4,
     bossSleep: 1.5,
   }),
+  // Sowa z Pustkowia: przeciwnicy z promienia `radius` lecą do Sówki (na `keep` kafelka od niej) i przez `sleep` s
+  // kręci im się w głowach; boss stoi w miejscu i kręci mu się krócej (`bossSleep`).
+  wirowanie: Object.freeze({
+    name: "Wirowanie MAX",
+    text: "Wciąga wszystkich dookoła. Kręci im się w głowach.",
+    cooldown: 14,
+    radius: 3.5,
+    keep: 1.1,
+    sleep: 2.5,
+    bossSleep: 1,
+  }),
 });
 
 // Sloty ekwipunku (rozdz. 3.2) i pas z miksturami (3 miejsca).
@@ -809,6 +837,7 @@ const P = Object.freeze(["poszukiwaczka"]);
 const A = Object.freeze(["astronautka"]);
 const R = Object.freeze(["piratka"]);
 const O = Object.freeze(["ogrodniczka"]);
+const Z = Object.freeze(["postapo"]);
 const WP = Object.freeze(["wojowniczka", "poszukiwaczka"]);
 const CP = Object.freeze(["czarodziejka", "poszukiwaczka"]);
 const TIER_NAMES = Object.freeze(["", "Miedziany", "Srebrny", "Złoty", "Tęczowy"]);
@@ -871,6 +900,21 @@ function weapons() {
       range: 3,
       ranged: true,
       forged: true,
+      start: true,
+    },
+    // Sowa z Pustkowia: trzy zwinięte skarpetki naraz, w wachlarz (`effect` — sim/combat.js); boczne trafiają z siłą
+    // `side`, więc najmocniej działa z bliska.
+    "bron:strzelba": {
+      slot: "bron",
+      kind: "strzelba",
+      name: "Strzelba na skarpetki",
+      classes: Z,
+      range: 3,
+      ranged: true,
+      forged: true,
+      effect: "wachlarz",
+      side: 0.35,
+      extra: 2,
       start: true,
     },
   };
@@ -1303,6 +1347,8 @@ export const SPARKS = Object.freeze({
   pyl: Object.freeze({ name: "Gęsty pył", text: "Gwiezdny pył przelatuje przez dwie ćmy.", classes: A }),
   armata: Object.freeze({ name: "Większa armatka", text: "Armatka strzela o 1 kafelek dalej.", classes: R }),
   ulewa: Object.freeze({ name: "Ulewa", text: "Deszczyk usypia o 2 sekundy dłużej.", classes: O }),
+  // Iskierka Sowy z Pustkowia (nagroda eventu).
+  "druga-para": Object.freeze({ name: "Druga para", text: "Strzelba strzela pięcioma skarpetkami.", classes: Z }),
 });
 
 // Wynik zwykłej skrzynki na poziomie (rozdz. 7.4): szansa na poziom (× mnożnik klasy), 2–4 rudy strefy, czasem
@@ -1433,6 +1479,7 @@ export function onlyFor(id) {
     astronautka: "Sowy-Astronautki",
     piratka: "Sowy-Piratki",
     ogrodniczka: "Sowy-Ogrodniczki-Ninja",
+    postapo: "Sowy z Pustkowia",
   };
   return `Tylko dla ${classes.map((cls) => names[cls]).join(" i ")}`;
 }

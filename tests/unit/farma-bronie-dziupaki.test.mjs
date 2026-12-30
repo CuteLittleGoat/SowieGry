@@ -12,6 +12,7 @@ import {
   GEAR,
   GEAR_IDS,
   PACK_GEAR,
+  REWARD_CLASS_IDS,
   USES_MAX,
   canUse,
   onlyFor,
@@ -84,7 +85,8 @@ test("katalog: po jednej broni za Dziupaki dla każdej z sześciu klas — 40 u�
   assert.deepEqual([...PACK_GEAR].sort(), Object.keys(PACKS).sort());
   assert.deepEqual(
     PACK_GEAR.map((id) => GEAR[id].classes[0]).sort(),
-    [...CLASS_IDS].sort(),
+    // Klasa-nagroda z eventu ma tylko swoją strzelbę.
+    CLASS_IDS.filter((cls) => !REWARD_CLASS_IDS.includes(cls)).sort(),
     "każda klasa ma swoją broń",
   );
   for (const [id, [cls, kind, effect, ranged]] of Object.entries(PACKS)) {

@@ -598,7 +598,10 @@ export const lockIcon = (options) =>
   );
 
 const STAR = starPath(27, 13, 8.5, 3.8);
-/** Klasy wypraw: tarcza, różdżka, kompas, rakieta, piracka flaga, maska ninja (karty klas w Przedsionku). */
+/**
+ * Klasy wypraw: tarcza, różdżka, kompas, rakieta, piracka flaga, maska ninja, strzelba na skarpetki (karty klas
+ * w Przedsionku).
+ */
 const CLASS_ART = Object.freeze({
   wojowniczka: `<path d="M20 4 L33 8.5 L33 19 C33 27 27 33 20 36 C13 33 7 27 7 19 L7 8.5 Z" fill="#8fd3ff"/>
      <path d="M20 4.5 V35.5 M7.5 17.5 H32.5" stroke="#f4c542" stroke-width="3.4"/>
@@ -635,6 +638,12 @@ const CLASS_ART = Object.freeze({
      <ellipse cx="14" cy="19" rx="2" ry="1.7" fill="${K}"/><ellipse cx="24" cy="19" rx="2" ry="1.7" fill="${K}"/>
      <path d="M11 15.8 L16 17 M27 15.8 L22 17" stroke="${K}" stroke-width="1.5"/>
      ${shine(11, 27, 2, 1, -45)}`,
+  postapo: `<g transform="translate(1.4 2.6) scale(.92) rotate(40 20 20)"><path d="M16.6 24 H23.4 Q24 31 28 36 Q22 39.6 17 37 Q15.6 31 16.6 24 Z" fill="#a8743f" stroke="${K}" stroke-width="2"/>
+     <path d="M15.6 6 L16.4 -3 H23 Q23 1 27.4 1.6 Q30 5 26 7 Z" fill="#ff9fb2" stroke="${K}" stroke-width="1.8"/><path d="M16.4 .6 H22.6" stroke="#fffaf2" stroke-width="2"/>
+     <path d="M16.4 26 V15 Q15.8 9.6 11 6 H29 Q24.2 9.6 23.6 15 V26 Z" fill="#f0b45a" stroke="${K}" stroke-width="2"/>
+     <path d="M11 6 H29" stroke="${K}" stroke-width="4.6"/><path d="M11.6 6 H28.4" stroke="#ffd98a" stroke-width="2"/>
+     <path d="M20 23.4 C15.6 20.4 17.4 17 20 19 C22.6 17 24.4 20.4 20 23.4 Z" fill="#e8465a"/></g>
+     ${shine(24.6, 17.4, 1.5, 0.8, -50)}`,
 });
 export const CLASS_ICON_IDS = Object.freeze(Object.keys(CLASS_ART));
 // Ikonka klasy Sówki.
@@ -700,6 +709,12 @@ const ABILITY_ART = Object.freeze({
        )
        .join("")}
      ${shine(15, 13.5, 2.2, 1.1)}`,
+  wirowanie: `<rect x="5" y="4" width="30" height="32" rx="4.6" fill="#fffaf2" stroke="${K}" stroke-width="2"/>
+     <path d="M5.6 11.6 H34.4" stroke="${K}" stroke-width="1.6"/><circle cx="29.6" cy="8" r="1.9" fill="#e8465a" stroke="${K}" stroke-width="1.2"/><path d="M9 8 H16" stroke="#b8c2d6" stroke-width="2.2"/>
+     <circle cx="20" cy="23.4" r="9.6" fill="#8fd3ff" stroke="${K}" stroke-width="2.2"/>
+     <path d="M20 17 A6.4 6.4 0 1 1 13.8 25.4" fill="none" stroke="#fffaf2" stroke-width="2.6"/><path d="M20 21 A2.6 2.6 0 1 1 17.6 24.6" fill="none" stroke="#fffaf2" stroke-width="2"/>
+     <circle cx="24.4" cy="19.6" r="2.4" fill="#ff9fb2" stroke="${K}" stroke-width="1.2"/><circle cx="15.8" cy="27.6" r="2.2" fill="#ffe066" stroke="${K}" stroke-width="1.2"/>
+     ${shine(9.6, 15.4, 1.2, 0.7, -45)}`,
 });
 export const ABILITY_ICON_IDS = Object.freeze(Object.keys(ABILITY_ART));
 // Ikonka umiejętności klasy.

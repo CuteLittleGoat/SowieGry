@@ -43,7 +43,9 @@ import {
   PLACES,
   PLACE_BOSS,
   PLACE_TEXTS,
+  REWARD_CLASS_IDS,
   ROCKET_RIDE,
+  classKey,
   eventInfo,
   rockHits,
 } from "./data/mine.js";
@@ -76,6 +78,7 @@ import {
   grantMineItem,
   runStats,
   setEventPlace,
+  setRewardClasses,
   shooFoe,
   solvePuzzle,
   spendHit,
@@ -145,6 +148,7 @@ import {
   searchBush,
   shooImp,
 } from "./sim/forest.js";
+import { crateAt, cratesOn } from "./world/event-crates.js";
 import { forageAt, forageTileOf, impTile, impsNear, truffleTile } from "./world/forest-scene.js";
 import { ROOM_W, sceneFor } from "./data/scenes.js";
 import { TOWN, TOWN_THING, clinicBuilding, laundryBuilding, townWithClue, townWithKettle } from "./data/town.js";
@@ -287,8 +291,8 @@ const crops = createCropPainter();
 // Ikony ekwipunku (pasek, plecak, skrzynia, sklepy) — rysowane raz do płócien z pamięci (etap F6).
 const items = createItemPainter({ crops });
 const weatherLayer = createWeatherLayer();
-const clueArt = createZnajdzka({ rysunek: () => tropy.rysunek() });
-const kettleArt = createZnajdzka({ rysunek: () => tropy.przedmiot()?.svg || null });
+const clueArt = createZnajdzka({ rysunek: () => tropy.rysunek(), gotowe: () => markDirty() });
+const kettleArt = createZnajdzka({ rysunek: () => tropy.przedmiot()?.svg || null, gotowe: () => markDirty() });
 const renderer = createWorldRenderer({
   clue: clueArt,
   kettle: kettleArt,
@@ -362,8 +366,12 @@ const toasts = createToasts({ root, isInGame: () => true, overflow: "oldest" });
 // Sowie Eventy: Sowa Noir (Analiza 15) — po kilku nocach na ulicy w Sowiogrodzie leży lupa; Sowa Czarodziej (Analiza 18)
 // — w tym samym miejscu staje skrzynka na listy; Sowa Alchemik (Analiza 16) — esencje napełniają się z tego, co gracz
 // i tak robi, a na ulicy stoi kociołek z postępem; Sowa Cyberpunk (Analiza 19) — na ulicy stoi winda do Neonowa, a liczą się
-// przegonieni tam przeciwnicy. Bez eventu nic nie robi.
+// przegonieni tam przeciwnicy; Sowa Postapo (Analiza 20) — na farmie, ulicy i w Lesie leżą skrzynki z zapasami, a na
+// ulicy stoi wanna, w której gracz pierze ubrania. Bez eventu nic nie robi.
 const tropy = createTropy({ gameId: GAME_ID, cloud, toasts, play: (name) => play(name) });
+// Skrzynki eventu, które już spadły (lista z `tropy.skrzynki()`, odświeża ją `countForEvents`).
+let eventCrates = [];
+const cratesHere = () => (eventCrates.length ? cratesOn(scene, eventCrates, { forest: forestOpen(state) }) : []);
 const townScene = () => {
   if (tropy.czeka()) return townWithClue(tropy.napisy().nazwa);
   const thing = tropy.przedmiot();
@@ -377,6 +385,7 @@ function countForEvents() {
   const { sleeps, greens, flowers, soldTotal } = state.stats;
   const shooed = mineOf(state).shooed || {};
   setEventPlace(tropy.przedmiot()?.miejsce);
+  setRewardClasses(REWARD_CLASS_IDS.filter((cls) => cloud?.profile?.()?.eventy?.nagrody?.[classKey(cls)]));
   tropy.licznik({
     noce: sleeps,
     plony: greens,
@@ -388,12 +397,17 @@ function countForEvents() {
     odkurzacze: shooed.odkurzacz || 0,
     drony: shooed.dron || 0,
     toster: shooed.boss || 0,
+    kosze: state.stats.washed || 0,
   });
+  eventCrates = tropy.skrzynki();
   if (scene.kind === "miasto") scene = townScene();
   // Event włączony albo wyłączony, gdy Sówka stoi w Przedsionku: drogowskaz ma inne deseczki.
   else if (scene.kind === "przedsionek" && scene.open.join() !== openPlaces(state).join()) scene = lobbyScene(state);
 }
-tropy.onZmiana(countForEvents);
+tropy.onZmiana(() => {
+  countForEvents();
+  markDirty();
+});
 // Nagrody Akademii i Galerii (K9: kopalnia daje ich dużo naraz) mają niższy priorytet (−1) niż komunikaty gry (0):
 // przy nadmiarze odpadają najpierw one, a nie np. „Boss odlatuje… Skrzynia bossa”.
 window.SowieNotifications ||= {
@@ -710,6 +724,16 @@ function leaveForest() {
   const stand = standTile(FARM, state, FARM.gateX, FARM.fenceY);
   owl.warp(stand.x, stand.y);
   sceneChanged();
+}
+
+/** Skrzynka Sowiego Eventu na kafelku (x, y): podnosi ją → czy tam była. */
+function takeCrate(x, y) {
+  const crate = eventCrates.length ? crateAt(scene, eventCrates, x, y, { forest: forestOpen(state) }) : null;
+  if (!crate || !tropy.znajdz(crate.id)) return false;
+  renderer.burst("harvest", x, y);
+  joy();
+  refresh();
+  return true;
 }
 
 /** Stuknięcie kafelka Lasu (po szkodnikach): runo, trufla, polana za mgiełką, stos maili albo obiekt. */
@@ -1220,6 +1244,7 @@ function actAt(x, y) {
     shooAt(pest, { x, y });
     return;
   }
+  if (takeCrate(x, y)) return;
   // Las za farmą (Analiza 13, L2–L4): runo, trufla, stos maili, polana za mgiełką i obiekty Lasu.
   if (scene.kind === "las") {
     woodsAct(x, y);
@@ -1288,12 +1313,18 @@ function useObject(object) {
   } else if (object.kind === "clue") {
     tropy.podnies();
   } else if (object.kind === "kettle") {
-    // Kociołek albo winda: okno z postępem zadań; winda ma w nim przycisk zjazdu do Przedsionka.
+    // Kociołek, winda albo wanna: okno eventu (postęp zadań); winda ma w nim przycisk zjazdu do Przedsionka, a wanna —
+    // pranie ubrań.
     const lift = Boolean(tropy.przedmiot()?.miejsce);
     play(lift ? "dzwonek" : "humbak-plusk", { volume: 0.4, pitch: 1.3 });
     import("../SowieEventy/silnik/zbiory.js")
       .then(({ pokazZbiory }) =>
-        pokazZbiory(tropy.zbiory(), { show: sheets.show, zjazd: lift ? () => enterMine({ lift: true }) : null }),
+        pokazZbiory(tropy.zbiory(), {
+          show: sheets.show,
+          zjazd: lift ? () => enterMine({ lift: true }) : null,
+          tropy,
+          play,
+        }),
       )
       .catch((error) => console.warn("Sowia Farma: rzecz eventu", error));
   } else if (object.kind === "farmSign") {
@@ -1496,6 +1527,7 @@ function dragStep(tile) {
     shooAt(pest, tile);
     return;
   }
+  if (takeCrate(tile.x, tile.y)) return;
   // Las za farmą: przeciągnięcie palcem po ściółce zbiera runo po drodze.
   if (scene.kind === "las") {
     const found = forageAt(scene, state, tile.x, tile.y);
@@ -2486,6 +2518,9 @@ function handleFight(events) {
     else if (event.type === "rain") {
       play("humbak-plusk", { volume: 0.3, pitch: 1.6 });
       if (event.count) tellOnce("rain", "Deszczyk — szkodniki i ćmy zasnęły na chwilę (zzz).");
+    } else if (event.type === "whirl") {
+      play("beben", { volume: 0.5, pitch: 1.4 });
+      if (event.count) tellOnce("whirl", "Wirowanie MAX — wszystkim kręci się w głowach!");
     }
   }
   markDirty();
@@ -3298,6 +3333,7 @@ function frame(time) {
     letters: state.report && !state.report.seen,
     evening: inMine() ? 0 : eveningShare(),
     coverage: coverage(),
+    crates: cratesHere(),
     mine: inMine() ? mineView() : null,
   });
 }

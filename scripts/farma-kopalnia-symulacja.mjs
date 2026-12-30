@@ -13,14 +13,16 @@
 // danie ★★★ (domyślnie Zupę dyniową — +1 serduszko; inne: `danie:<przepis>`, np. `danie:gulaszGornika`) — porównanie
 // z wynikiem bez dania (cel: mniej niż jeden poziom broni z Kuźni, ok. 0,5–1 poziomu kopalni głębiej):
 //   node scripts/farma-kopalnia-symulacja.mjs 30 6 danie:plackiZiemniaczane
+// Zmienna `KLASY` (nazwy po przecinku) liczy tylko wybrane klasy, np. kilka procesów naraz:
+//   KLASY=postapo,wojowniczka node scripts/farma-kopalnia-symulacja.mjs 30 6
 import { MINE_ITEMS } from "../SowiaFarma/data/items.js";
 import { dishKey, recipeById } from "../SowiaFarma/data/recipes.js";
 import { PEOPLE_IDS, PETALS_PER_FLOWER } from "../SowiaFarma/data/friends.js";
-import { CLASSES, CLASS_IDS, GEAR, classKey } from "../SowiaFarma/data/mine.js";
+import { CLASSES, CLASS_IDS, GEAR, REWARD_CLASS_IDS, classKey, isSpecialClass } from "../SowiaFarma/data/mine.js";
 import { BUDS, BUD_IDS } from "../SowiaFarma/data/tree.js";
 import { befriend } from "../SowiaFarma/sim/friends.js";
 import { botRun } from "../SowiaFarma/sim/mine-bot.js";
-import { chooseMeal, equip, mineOf } from "../SowiaFarma/sim/mine.js";
+import { chooseMeal, equip, mineOf, setRewardClasses } from "../SowiaFarma/sim/mine.js";
 import { openBud } from "../SowiaFarma/sim/tree.js";
 import { simulate } from "../SowiaFarma/sim/bot.js";
 import { defaultState } from "../SowiaFarma/state.js";
@@ -50,8 +52,8 @@ function forge(state, cls) {
   const mine = mineOf(state);
   let spent = 0;
   const offers = Object.values(GEAR)
-    // Klasa premium nie ma broni z Kuźni — gracz kuje bronie innych klas (siła broni premium = najlepsza z Kuźni).
-    .filter((gear) => gear.price && (gear.classes.includes(cls) || (CLASSES[cls].premium && gear.slot === "bron")))
+    // Klasa premium (i klasa-nagroda) nie ma broni z Kuźni — gracz kuje bronie innych klas (siła broni premium = najlepsza z Kuźni).
+    .filter((gear) => gear.price && (gear.classes.includes(cls) || (isSpecialClass(cls) && gear.slot === "bron")))
     .filter((gear) => !(mine.stash[gear.id] > 0))
     .sort((a, b) => a.price - b.price);
   for (const gear of offers) {
@@ -67,7 +69,10 @@ function forge(state, cls) {
   return spent;
 }
 
-for (const cls of CLASS_IDS) {
+// Klasa-nagroda z Sowiego Eventu — jak u gracza, który ją zdobył.
+setRewardClasses(REWARD_CLASS_IDS);
+const chosen = process.env.KLASY ? process.env.KLASY.split(",") : CLASS_IDS;
+for (const cls of chosen) {
   const deepest = [];
   const depths = [];
   const shares = [];

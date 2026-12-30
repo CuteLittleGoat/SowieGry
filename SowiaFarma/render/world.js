@@ -762,6 +762,7 @@ export function createWorldRenderer({
       letters = false,
       evening = 0,
       coverage = null,
+      crates = [],
       mine = null,
     }) {
       const layout = view.layout();
@@ -820,6 +821,9 @@ export function createWorldRenderer({
                 ? drawWoodsActors(scene, state, time, scared, ppu, evening)
                 : (drawPests(scene, state, time, scared, ppu), drawTownPeople(scene, state, time, { rect, ppu, owl })),
       );
+      // Skrzynki z zapasami Sowiego Eventu (`main.js` — `cratesHere`): rysunek znajdźki działającego eventu.
+      for (const { x, y } of crates)
+        if (inView(rect, x, y)) clue?.rysuj(context, x + 0.5, y + 0.5, 0.95, reducedMotion() ? 0 : time);
       drawTarget(target);
       drawPath(path);
       particles.render(context);

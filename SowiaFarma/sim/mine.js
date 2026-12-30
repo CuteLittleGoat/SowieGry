@@ -54,6 +54,7 @@ import {
   START_GEAR,
   USES_MAX,
   canUse,
+  isSpecialClass,
   classKey,
   foePlace,
   rockHits,
@@ -339,22 +340,35 @@ export function usesLeft(mine, id) {
   return GEAR[id]?.uses ? mine.uses?.[id] || 0 : 0;
 }
 
-/** Ile wypraw zostało klasie premium `cls` (zapas `klasa:<id>`); klasy podstawowe — bez końca (Infinity). */
+// Klasy zdobyte w Sowich Eventach (`CLASSES[cls].nagroda`) — nie ma ich w zapisie Farmy, bo prawdą są nagrody w profilu
+// (`eventy.nagrody`); ustawia je main.js.
+let rewardClasses = new Set();
+
+/** Zdobyte klasy-nagrody: lista identyfikatorów (nieznane i zwykłe klasy są pomijane). */
+export function setRewardClasses(ids = []) {
+  rewardClasses = new Set(ids.filter((cls) => CLASSES[cls]?.nagroda));
+}
+
+/**
+ * Ile wypraw zostało klasie premium `cls` (zapas `klasa:<id>`); klasy podstawowe i zdobyta klasa-nagroda — bez końca
+ * (Infinity), niezdobyta — 0.
+ */
 export function classRuns(mine, cls) {
+  if (CLASSES[cls]?.nagroda) return rewardClasses.has(cls) ? Infinity : 0;
   if (!CLASSES[cls]?.premium) return Infinity;
   return mine.premium?.[classKey(cls)] || 0;
 }
 
-/** Czy można wybrać klasę `cls`: podstawowa — zawsze, premium — gdy ma jeszcze wyprawy z Sowiego Butiku. */
+/** Czy można wybrać klasę `cls`: podstawowa — zawsze, premium — gdy ma jeszcze wyprawy, nagroda — gdy zdobyta. */
 export const classReady = (mine, cls) => Boolean(CLASSES[cls]) && classRuns(mine, cls) > 0;
 
 /**
  * Siła najlepszej broni z Kuźni (bez rzeczy za Wypluffki), którą Sówka ma i którą klasa `cls` może nosić (najmniej 1);
- * klasy premium nie mają broni z Kuźni — liczy się najlepsza broń z Kuźni dowolnej klasy (rozdz. 6.5).
+ * klasy premium i klasa-nagroda nie mają broni z Kuźni — liczy się najlepsza broń dowolnej klasy (rozdz. 6.5).
  */
 export function forgedPower(mine, cls) {
   let best = 1;
-  const any = Boolean(CLASSES[cls]?.premium);
+  const any = isSpecialClass(cls);
   for (const [id, gear] of Object.entries(GEAR)) {
     if (gear.slot !== "bron" || gear.premium || !gear.power || !(mine.stash[id] > 0)) continue;
     if (any || gear.classes.includes(cls)) best = Math.max(best, gear.power);
@@ -565,7 +579,8 @@ export function heroStats(mine, cls, loadout = mine.loadouts[cls], sparks = [], 
     effect: weapon.effect || null,
     side: weapon.side || 0,
     burst: weapon.radius || 0,
-    extra: weapon.extra || 0,
+    // Strzelba na skarpetki: ile skarpetek leci po bokach środkowej (z Iskierką „Druga para” — o dwie więcej).
+    extra: (weapon.extra || 0) + (has("druga-para") && weapon.kind === "strzelba" ? 2 : 0),
     pull: weapon.pull ? Math.max(has("lasso") ? 4 : weapon.pull, tree.pull) : 0,
     pierce: Math.max(weapon.pierce || 1, has("pyl") && weapon.kind === "pyl" ? 2 : 1),
     block: hand.block || 0,

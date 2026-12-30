@@ -111,6 +111,8 @@ test("katalog kopalni: strefy co 10 poziomów, kamienie z łupami w katalogu prz
       [4, 1.2, 1],
       [5, 1, 1],
       [4, 1.1, 1],
+      // Klasa-nagroda z eventu (Analiza 20): tests/unit/eventy-postapo.test.mjs.
+      [5, 0.9, 1],
     ],
   );
   assert.deepEqual(BASIC_CLASS_IDS, ["wojowniczka", "czarodziejka", "poszukiwaczka"]);
@@ -129,8 +131,19 @@ test("katalog kopalni: strefy co 10 poziomów, kamienie z łupami w katalogu prz
     assert.ok(gear.classes.length && gear.classes.every((cls) => CLASS_IDS.includes(cls)), id);
     assert.ok(["bron", "reka", "stroj", "amulet"].includes(gear.slot), id);
     if (gear.premium) assert.ok(gear.premium === "runs" ? gear.runs === 5 : gear.hits === 10, id);
-    // Bronie z dystansu — pocisk w locie (różdżki, bronie klas premium, Kapeć, bronie za Dziupaki z pociskiem).
-    const shots = ["rozdzka", "pyl", "armatka", "konewka", "kapec", "bankownica", "brokat", "popcorn", "shuriken"];
+    // Bronie z dystansu — pocisk w locie (różdżki, bronie klas premium, Kapeć, bronie za Dziupaki z pociskiem, strzelba).
+    const shots = [
+      "rozdzka",
+      "pyl",
+      "armatka",
+      "konewka",
+      "kapec",
+      "bankownica",
+      "brokat",
+      "popcorn",
+      "shuriken",
+      "strzelba",
+    ];
     if (gear.slot === "bron") assert.equal(Boolean(gear.ranged), shots.includes(gear.kind), id);
   }
   // Bicze — broń Poszukiwaczki (zasięg 2, przyciąganie z 3 kafelków); Czarodziejka — różdżki z zasięgiem 4.

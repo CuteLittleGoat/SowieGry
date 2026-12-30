@@ -5,8 +5,9 @@ import { ALCHEMIK } from "./alchemik/event.js";
 import { CYBERPUNK } from "./cyberpunk/event.js";
 import { CZARODZIEJ } from "./czarodziej/event.js";
 import { NOIR } from "./noir/event.js";
+import { POSTAPO } from "./postapo/event.js";
 
-export const EVENTY = Object.freeze([NOIR, ALCHEMIK, CZARODZIEJ, CYBERPUNK]);
+export const EVENTY = Object.freeze([NOIR, ALCHEMIK, CZARODZIEJ, CYBERPUNK, POSTAPO]);
 
 /** Event po identyfikatorze (null, gdy ta wersja strony go nie zna). */
 export const eventById = (id) => EVENTY.find((event) => event.id === id) || null;

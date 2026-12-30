@@ -2,7 +2,8 @@
 // starcie (potrzebują tylko rejestr.js; okno kociołka na Farmie bierze go dopiero po stuknięciu), więc duże rysunki nie
 // obciążają ich startu.
 // Nowy event: jeden wpis z tymi samymi nazwami — FABULA; rysunki oknoGoscia, scena, portret, DOWODY, pieczatka; finał
-// { wybor, podlacz } (silnik/podejrzani.js opisuje, co ma robić); `style` — adres własnego arkusza stylów, gdy jest.
+// { wybor, podlacz } (silnik/podejrzani.js opisuje, co ma robić); `style` — adres własnego arkusza stylów, gdy jest;
+// `okno` — własne okno rzeczy eventu w grze zamiast listy zadań (silnik/zbiory.js).
 import { FABULA as fabulaAlchemik } from "./alchemik/fabula.js";
 import { FIOLKI as finalAlchemik } from "./alchemik/final.js";
 import * as grafikiAlchemik from "./alchemik/grafiki.js";
@@ -14,6 +15,10 @@ import { ZAKLECIA as finalCzarodziej } from "./czarodziej/final.js";
 import * as grafikiCzarodziej from "./czarodziej/grafiki.js";
 import { FABULA as fabulaNoir } from "./noir/fabula.js";
 import * as grafikiNoir from "./noir/grafiki.js";
+import { FABULA as fabulaPostapo } from "./postapo/fabula.js";
+import { SKARPETKI as finalPostapo } from "./postapo/final.js";
+import * as grafikiPostapo from "./postapo/grafiki.js";
+import { oknoWanny } from "./postapo/wanna.js";
 import { PODEJRZANI as finalNoir } from "./silnik/podejrzani.js";
 
 const SCENY = Object.freeze({
@@ -36,7 +41,14 @@ const SCENY = Object.freeze({
     final: finalCyberpunk,
     style: new URL("./cyberpunk/cyberpunk.css", import.meta.url).href,
   }),
+  postapo: Object.freeze({
+    fabula: fabulaPostapo,
+    grafiki: grafikiPostapo,
+    final: finalPostapo,
+    okno: oknoWanny,
+    style: new URL("./postapo/postapo.css", import.meta.url).href,
+  }),
 });
 
-/** { fabula, grafiki, final, style? } eventu albo null. */
+/** { fabula, grafiki, final, style?, okno? } eventu albo null. */
 export const scenyEventu = (id) => (Object.hasOwn(SCENY, id) ? SCENY[id] : null);

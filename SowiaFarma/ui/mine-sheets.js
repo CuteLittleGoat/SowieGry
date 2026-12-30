@@ -14,6 +14,7 @@ import {
   LOOKS,
   LOOK_IDS,
   PREMIUM_CLASS_IDS,
+  REWARD_CLASS_IDS,
   PLACES,
   PLACE_IDS,
   PLACE_TEXTS,
@@ -22,6 +23,7 @@ import {
   SLOTS,
   SPARKS,
   canUse,
+  isSpecialClass,
   onlyFor,
 } from "../data/mine.js";
 import {
@@ -76,8 +78,8 @@ const premiumLeft = (id, count) =>
     : GEAR[id]?.premium === "runs"
       ? runsText(count)
       : `${count} ${plural(count, id === "bron:kapec" ? ["rzut", "rzuty", "rzutów"] : ["uderzenie", "uderzenia", "uderzeń"])}`;
-// Sloty klas premium: bez drugiej ręki i stroju (mają własny strój — rozdz. 6.5).
-const slotsOf = (cls) => (CLASSES[cls]?.premium ? SLOTS.filter((slot) => slot === "bron" || slot === "amulet") : SLOTS);
+// Sloty klas premium i klasy-nagrody: bez drugiej ręki i stroju (mają własny strój — rozdz. 6.5).
+const slotsOf = (cls) => (isSpecialClass(cls) ? SLOTS.filter((slot) => slot === "bron" || slot === "amulet") : SLOTS);
 
 /**
  * `ctx`: { sheets, state(), items, refresh(), toast(), play(), onStart(cls), onLeave(), byLift() (Sówka zjechała windą eventu), onSurface(), onSpark(id),
@@ -163,7 +165,7 @@ export function createMineSheets(ctx) {
       },
       { data: { mineClass: id } },
     );
-    card.className = `farma-mine-class${id === chosen ? " is-chosen" : ""}${info.premium ? " is-premium" : ""}${ready ? "" : " is-locked"}`;
+    card.className = `farma-mine-class${id === chosen ? " is-chosen" : ""}${info.premium ? " is-premium" : ""}${info.nagroda ? " is-reward" : ""}${ready ? "" : " is-locked"}`;
     card.setAttribute("aria-pressed", String(id === chosen));
     // Nazwa w częściach po łącznikach i spacjach („Sowa-” „Ogrodniczka-” „Ninja”) — na wąskim telefonie łamie się
     // między nimi, a w środku słowa tylko wtedy, gdy samo słowo się nie mieści.
@@ -232,6 +234,13 @@ export function createMineSheets(ctx) {
     const cards = el("div", "farma-mine-classes");
     for (const id of BASIC_CLASS_IDS) cards.append(classCard(mine, id, cls));
     content.append(cards);
+    // Klasa zdobyta w Sowim Evencie (nagroda na zawsze): osobny rząd, tylko gdy gracz ją ma.
+    const won = REWARD_CLASS_IDS.filter((id) => classReady(mine, id));
+    if (won.length) {
+      const rewards = el("div", "farma-mine-classes is-reward");
+      for (const id of won) rewards.append(classCard(mine, id, cls));
+      content.append(el("p", "farma-mine-places-title", "Nagroda z Sowiego Eventu · na zawsze"), rewards);
+    }
     // Klasy premium za Wypluffki (rozdz. 6.5): osobny rząd kart ze złotą ramką.
     const premium = el("div", "farma-mine-classes is-premium");
     premium.dataset.minePremium = "1";
@@ -350,9 +359,9 @@ export function createMineSheets(ctx) {
     const mine = mineOf(state);
     const content = el("div");
     const list = el("ul", "farma-items");
-    // Rzeczy innych klas wyszarzone; klasa premium widzi tylko swoje, a rzeczy klas premium — tylko one same.
+    // Rzeczy innych klas wyszarzone; klasa premium i klasa-nagroda widzą tylko swoje, a ich rzeczy — tylko one same.
     const shown = (id) =>
-      canUse(cls, id) || (!CLASSES[cls]?.premium && GEAR[id].classes.some((other) => !CLASSES[other].premium));
+      canUse(cls, id) || (!isSpecialClass(cls) && GEAR[id].classes.some((other) => !isSpecialClass(other)));
     const ids =
       slot === "pas"
         ? Object.keys(POTIONS).filter((id) => owns(mine, id))

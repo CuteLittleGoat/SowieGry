@@ -71,6 +71,19 @@ export function postepZbioru(zadanie, postep) {
   return { zrobione: Math.min(cel, zrobione), cel, gotowe: false };
 }
 
+/**
+ * Pranie (event Sowa Postapo): { mydlo, uprane, cel, gotowe } albo null, gdy event go nie ma. Kostka mydła jest w każdej
+ * znalezionej skrzynce i za każdą sztukę licznika `mydlo` (wydany kosz w pralni); jedno uprane ubranie zużywa jedną.
+ */
+export function postepPrania(event, postep) {
+  const zadanie = event.wskazowki.find((entry) => entry.pranie);
+  if (!zadanie) return null;
+  const { zrobione: uprane, cel, gotowe } = postepZbioru(zadanie, postep);
+  const skrzynki = event.wskazowki.filter((entry) => entry.typ === "skrzynka" && czas(postep.wskazowki[entry.id]));
+  const dodatkowe = Math.max(0, calkowita(obiekt(postep.liczniki[zadanie.mydlo]).zrobione));
+  return { mydlo: Math.max(0, skrzynki.length + dodatkowe - uprane), uprane, cel, gotowe };
+}
+
 /** Ile edycji eventu gracz rozwiązał. */
 export function ileRozwiazanych(profil, id) {
   const edycje = obiekt(obiekt(obiekt(profil?.eventy).postep)[id]);

@@ -15,6 +15,7 @@ import {
   PICK_NAMES,
   POTIONS,
   USES_MAX,
+  isSpecialClass,
 } from "../data/mine.js";
 import { IRONS } from "../data/laundry.js";
 import { KITCHEN_DOM_LEVEL } from "../data/recipes.js";
@@ -156,7 +157,7 @@ export function packCost(id, state = null) {
 // Broń klasy premium bez wypraw z Sowiego Butiku (i bez użyć) — Bogna jej nie sprzeda, bo nie byłoby kim jej użyć.
 function packLocked(mine, id) {
   const cls = GEAR[id].classes[0];
-  return Boolean(CLASSES[cls]?.premium) && usesLeft(mine, id) <= 0 && classRuns(mine, cls) <= 0;
+  return isSpecialClass(cls) && usesLeft(mine, id) <= 0 && classRuns(mine, cls) <= 0;
 }
 
 /**

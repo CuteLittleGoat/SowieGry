@@ -257,15 +257,21 @@ export function drawMineActors(
           dash: foe.state === "dash" && !foe.gone,
         });
       } else art.drawMoth(context, foe.x, foe.y + 0.35, foe.kind, options);
-      // Uśpiony Deszczykiem (klasa premium) — „zzz” nad głową.
+      // Uśpiony Deszczykiem (klasa premium) — „zzz” nad głową; po Wirowaniu MAX — krążące gwiazdki.
       if (foe.sleepT > 0 && !foe.gone)
-        art.drawSleepMark(context, foe.x + 0.25, foe.y - (foe.kind === "boss" ? 1.4 : 0.45), reducedMotion ? 0 : time);
+        (foe.dizzy ? art.drawDizzyMark : art.drawSleepMark)(
+          context,
+          foe.x + 0.25,
+          foe.y - (foe.kind === "boss" ? 1.4 : 0.45),
+          reducedMotion ? 0 : time,
+        );
     }
     for (const cloud of fight.dust) look.shot(context, cloud.x, cloud.y, { time, reducedMotion });
     // Pociski z dystansu: gwiazdka z różdżki, gwiezdny pył, konfetti, kropla, kapeć (`look`).
     for (const star of fight.stars)
       art.drawStarShot(context, star.x, star.y, star.dx, star.dy, {
         look: star.look,
+        tint: star.tint || 0,
         spin: reducedMotion ? 0 : star.spin || 0,
       });
   } else {
@@ -297,8 +303,8 @@ export function drawMineActors(
 }
 
 /**
- * Efekty umiejętności klas premium przy Sówce (po Sówce, przed ciemnością): pierścień Orbity i chmurka Deszczyku —
- * póki trwają (`fight.orbit`, `fight.rain` w sekundach).
+ * Efekty umiejętności klas premium i klasy-nagrody przy Sówce (po Sówce, przed ciemnością): pierścień Orbity, chmurka
+ * Deszczyku i wir Wirowania MAX — póki trwają (`fight.orbit`, `fight.rain`, `fight.whirl` w sekundach).
  */
 export function drawMineEffects(context, fight, owl, { time = 0, reducedMotion = false } = {}) {
   if (!fight || !owl) return;
@@ -307,6 +313,7 @@ export function drawMineEffects(context, fight, owl, { time = 0, reducedMotion =
   if (fight.swing) art.drawSwing(context, fight.swing, fight.swing.left / COMBAT.swingTime);
   if (fight.orbit > 0) art.drawOrbit(context, owl.x, owl.y - 0.35, Math.min(1, fight.orbit / 0.3), clock);
   if (fight.rain > 0) art.drawRainCloud(context, owl.x, owl.y - 0.2, Math.min(1, fight.rain / 0.3), clock);
+  if (fight.whirl > 0) art.drawWhirl(context, owl.x, owl.y - 0.25, Math.min(1, fight.whirl / 0.3), clock);
 }
 
 /**

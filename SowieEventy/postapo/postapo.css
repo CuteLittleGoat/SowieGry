@@ -1,0 +1,272 @@
+/* Event „Ostatnia czysta skarpetka” — wygląd w Sowiej Dziupli i w oknie wanny na Farmie: piaskowe pustkowie, drewno
+   skrzynek, a w finale kosz skarpetek i sznurek na pary. */
+.se-karta[data-event-karta="postapo"] {
+  background: #ffe3b0;
+}
+
+/* Skarpetki lecą na wietrze, bęben wielkiej pralki się kręci. */
+.se-wiatr {
+  animation: se-wiatr 2.4s ease-in-out infinite alternate;
+}
+
+@keyframes se-wiatr {
+  from {
+    transform: translate(-3px, 2px);
+  }
+
+  to {
+    transform: translate(5px, -4px);
+  }
+}
+
+.se-beben {
+  transform-box: fill-box;
+  transform-origin: 50% 50%;
+  animation: se-beben 2.6s linear infinite;
+}
+
+@keyframes se-beben {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.sowie-reduced-effects .se-wiatr,
+.sowie-reduced-effects .se-beben {
+  animation: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .se-wiatr,
+  .se-beben {
+    animation: none;
+  }
+}
+
+.se-postapo.se-arkusz {
+  background: linear-gradient(180deg, #a5613a, #d99a5b);
+}
+
+.se-postapo .se-scena {
+  background: #ffc27a;
+}
+
+.se-postapo .se-kwestia,
+.se-postapo .se-postep,
+.se-postapo .se-wybor,
+.se-postapo .se-nagroda,
+.se-postapo .se-dowod {
+  background: #fff6e3;
+}
+
+.se-postapo .se-dowod:not(.is-znaleziony) {
+  background: #f6dcae;
+}
+
+.se-postapo .se-dowod-obraz {
+  background: none;
+}
+
+.se-postapo .se-dowod-obraz svg {
+  width: 52px;
+  height: 52px;
+}
+
+.se-postapo .se-przycisk {
+  background: #ffe3b0;
+}
+
+.se-postapo .se-przycisk.is-glowny {
+  background: #ffe066;
+}
+
+/* --- finał: skarpetki do pary --- */
+.se-skarpetki-wstep .se-kwestia {
+  min-height: 0;
+  margin-top: 8px;
+}
+
+.se-skarpetki {
+  display: grid;
+  gap: 8px;
+}
+
+/* Sznurek z gotowymi parami. */
+.se-skarpetki-pary {
+  display: flex;
+  gap: 6px;
+  justify-content: space-around;
+  min-height: 48px;
+  margin: 0;
+  padding: 6px 6px 0;
+  border-top: 4px solid var(--ink, #3b2f4a);
+  border-radius: 6px;
+  list-style: none;
+}
+
+.se-skarpetki-pary li {
+  display: flex;
+}
+
+.se-skarpetki-pary svg {
+  width: 26px;
+  height: 34px;
+}
+
+.se-skarpetki-pary svg + svg {
+  margin-left: -8px;
+}
+
+.se-skarpetki-zdanie {
+  min-height: 2.8em;
+  margin: 0;
+  color: #ffffff;
+  font-weight: 700;
+  text-align: center;
+  text-shadow: 0 1px 2px rgb(59 47 74 / 70%);
+}
+
+.se-skarpetki-kosz {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+  padding: 10px;
+  border: 3px solid var(--ink, #3b2f4a);
+  border-radius: 14px;
+  background: repeating-linear-gradient(90deg, #d9a066 0 22px, #cf945a 22px 26px);
+}
+
+.se-skarpetka {
+  display: grid;
+  place-items: center;
+  min-width: 0;
+  min-height: 84px;
+  padding: 4px;
+  border: 3px solid var(--ink, #3b2f4a);
+  border-radius: 12px;
+  background: #fff6e3;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.se-skarpetka svg {
+  width: 100%;
+  max-width: 74px;
+  height: 74px;
+}
+
+.se-skarpetka[aria-pressed="true"] {
+  background: #ffe066;
+  transform: translateY(-3px);
+}
+
+.se-skarpetka.is-para {
+  border-style: dashed;
+  background: none;
+  cursor: default;
+}
+
+.se-skarpetka.is-para svg {
+  visibility: hidden;
+}
+
+.se-skarpetka.is-ostatnia {
+  background: #ffe066;
+  transform: scale(1.12);
+}
+
+/* --- okno wanny na Farmie --- */
+.se-wanna {
+  display: grid;
+  gap: 8px;
+  color: #3b2f4a;
+}
+
+.se-wanna-gora {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.se-mydla {
+  display: flex;
+  gap: 4px;
+  align-items: center;
+  font-size: 16px;
+}
+
+.se-mydla svg {
+  display: block;
+  width: 34px;
+  height: 26px;
+}
+
+.se-mydlo-brak {
+  opacity: 0.35;
+  filter: grayscale(1);
+}
+
+/* Sznurek z klamerkami; puste miejsca czekają na czyste ubrania. */
+.se-sznurek {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 4px;
+  margin: 0;
+  padding: 0 4px;
+  border-top: 3px solid #3b2f4a;
+  list-style: none;
+}
+
+.se-sznurek li {
+  position: relative;
+  display: grid;
+  place-items: center;
+  height: 44px;
+}
+
+.se-sznurek li::before {
+  position: absolute;
+  top: -8px;
+  width: 7px;
+  height: 14px;
+  border: 2px solid #3b2f4a;
+  border-radius: 3px;
+  background: #d9a066;
+  content: "";
+}
+
+.se-sznurek svg {
+  width: 100%;
+  max-width: 44px;
+  height: 40px;
+}
+
+/* Szorowanie palcem: pole nie przewija okna. */
+.se-wanna-pole {
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+}
+
+.se-wanna-pole svg {
+  display: block;
+  width: 100%;
+  height: min(44vh, 260px);
+}
+
+.se-wanna-zdanie {
+  min-height: 2.6em;
+  margin: 0;
+  text-align: center;
+}
+
+.se-wanna-rada {
+  margin: 0;
+  font-size: 14px;
+  text-align: center;
+}
+
+.se-wanna .se-przyciski:empty {
+  display: none;
+}

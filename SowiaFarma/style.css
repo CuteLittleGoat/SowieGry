@@ -1043,6 +1043,21 @@ button.farma-chip {
   opacity: 0.7;
 }
 
+/* Klasa zdobyta w Sowim Evencie: jedna szeroka karta. */
+.farma-mine-classes.is-reward {
+  grid-template-columns: 1fr;
+}
+
+.farma-mine-class.is-reward {
+  border-color: #c98d5e;
+  background: linear-gradient(160deg, #ffeccb, #f6c98f);
+}
+
+.farma-mine-class.is-reward.is-chosen {
+  border-color: #a5552f;
+  background: linear-gradient(160deg, #ffdba6, #f0a868);
+}
+
 .farma-mine-class-runs {
   padding: 1px 6px;
   border-radius: 999px;

@@ -5,8 +5,11 @@ const ROZMIAR = 192;
 // Jaką część obrazka zajmuje sama znajdźka (reszta to poświata).
 const UDZIAL = 0.6;
 
-/** createZnajdzka({ rysunek }) — `rysunek()` zwraca SVG działającego eventu albo null (`createTropy().rysunek`). */
-export function createZnajdzka({ rysunek }) {
+/**
+ * createZnajdzka({ rysunek, gotowe }) — `rysunek()` zwraca SVG działającego eventu albo null (`createTropy().rysunek`),
+ * `gotowe()` — obrazek już się wczytał (gra, która nie rysuje co klatkę, odświeża widok).
+ */
+export function createZnajdzka({ rysunek, gotowe = () => {} }) {
   let zrodlo = null;
   let obrazek = null;
 
@@ -33,6 +36,7 @@ export function createZnajdzka({ rysunek }) {
       const bok = ROZMIAR * UDZIAL;
       context.drawImage(image, srodek - bok / 2, srodek - bok / 2, bok, bok);
       obrazek = canvas;
+      gotowe();
     };
     image.src = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
   }

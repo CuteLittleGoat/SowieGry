@@ -13,6 +13,8 @@
 // a wciornastek po ataku ucieka (`scurry`). Klasy premium
 // (rozdz. 6.5): bronie z dystansu strzelają pociskiem jak gwiazdka (`stats.ranged`, wygląd `stats.shot`), Orbita
 // odpycha ćmy, Deszczyk usypia przeciwników (`sleepT` — śpiący stoi i nie atakuje), Abordaż działa raz na poziom.
+// Sowa z Pustkowia (nagroda eventu, Analiza 20): Strzelba na skarpetki strzela wachlarzem, a Wirowanie MAX wciąga
+// przeciwników i zakręca im w głowach (`sleepT` i `dizzy` — gwiazdki zamiast „zzz”).
 // Bronie za Dziupaki (punkt 6.13) mają drugie trafienie (`stats.effect`): łuk Wałka, pętlę Sznurka, kółko brokatu
 // i pociski-dzieci (bańka piany, ziarenka popcornu, liść-bumerang) — `sideHits` i `starEffect`.
 import { createRng } from "../../shared/engine/rng.js";
@@ -31,6 +33,7 @@ export const COMBAT = Object.freeze({
   blinkEvery: 4, // ćma cienia przeskakuje co tyle sekund
   armor: 0.5, // ćma pancerna dostaje tyle obrażeń od gwiazdek (z dystansu)
   radius: 0.45, // ćma jest „trafiona”, gdy gwiazdka jest bliżej niż tyle
+  fan: 0.35, // kąt między skarpetkami ze strzelby (radiany)
   // Boss Ćma Księżycowa (etap K5, rozdz. 4.4): obłoczki pyłku co `dustEvery` s (lecą `dustSpeed`, znikają po
   // `dustLife` s), w fazie 2 wezwanie ćm-pyłków, w fazie 3 szarża: świeci `chargeWarn` s, leci `chargeSpeed`
   // przez `chargeTime` s, potem odpoczywa `chargeRest` s.
@@ -198,6 +201,7 @@ export function createCombat(level, stats, { cozy = false } = {}) {
     slow: 0,
     // Widok umiejętności klas premium: Orbita (pierścień gwiazdek) i Deszczyk (chmurka) — sekundy do końca.
     orbit: 0,
+    whirl: 0,
     rain: 0,
     // Zamach Wałka albo Sznurka (bronie za Dziupaki): { look, left, x, y (cel), ox, oy (Sówka), x2, y2 (druga ćma
     // Sznurka albo null) } — tylko do rysowania.
@@ -337,6 +341,7 @@ export function stepCombat(combat, dt, owl, { isFloor = () => true } = {}) {
   combat.invuln = Math.max(0, combat.invuln - dt);
   combat.slow = Math.max(0, combat.slow - dt);
   combat.orbit = Math.max(0, combat.orbit - dt);
+  combat.whirl = Math.max(0, combat.whirl - dt);
   combat.rain = Math.max(0, combat.rain - dt);
   if (combat.swing && (combat.swing.left -= dt) <= 0) combat.swing = null;
   for (const foe of combat.foes) {
@@ -907,6 +912,29 @@ function stepGoat(combat, dt, events, isFloor) {
   }
 }
 
+/**
+ * Strzelba na skarpetki: środkowa skarpetka z pełną siłą i `extra` bocznych (na zmianę w lewo i w prawo, co `COMBAT.fan`
+ * radianów) z siłą `side`; `tint` — numer koloru skarpetki.
+ */
+function sockFan(star) {
+  const socks = [{ ...star, effect: null, tint: 0 }];
+  for (let index = 1; index <= star.extra; index += 1) {
+    const angle = Math.ceil(index / 2) * COMBAT.fan * (index % 2 ? 1 : -1);
+    const cos = Math.cos(angle);
+    const sin = Math.sin(angle);
+    socks.push({
+      ...star,
+      dx: star.dx * cos - star.dy * sin,
+      dy: star.dx * sin + star.dy * cos,
+      damage: star.damage * star.side,
+      effect: null,
+      hit: [],
+      tint: index,
+    });
+  }
+  return socks;
+}
+
 /** Czy ćma `index` jest w zasięgu broni Sówki (od środka do środka, z zapasem na grubość ćmy). */
 export function inReach(combat, index, owl, stats) {
   const foe = foeOf(combat, index);
@@ -932,7 +960,7 @@ export function owlAttack(combat, index, owl, stats, { isFloor = () => true } = 
   // Z dystansu (różdżki, bronie klas premium, Kapeć): pocisk w locie; starsze wywołania bez `ranged` — zasięg ≥ 4.
   if (stats.ranged ?? stats.range >= 4) {
     const distance = Math.max(0.01, dist(foe.x, foe.y, owl.x, owl.y));
-    combat.stars.push({
+    const star = {
       x: owl.x,
       y: owl.y - 0.2,
       dx: (foe.x - owl.x) / distance,
@@ -948,7 +976,9 @@ export function owlAttack(combat, index, owl, stats, { isFloor = () => true } = 
       side: stats.side || 0,
       burst: stats.burst || 0,
       extra: stats.extra || 0,
-    });
+    };
+    if (stats.effect === "wachlarz") combat.stars.push(...sockFan(star));
+    else combat.stars.push(star);
     events.push({ type: "star" });
     return { ok: true, events, ranged: true };
   }
@@ -974,8 +1004,9 @@ export function owlAttack(combat, index, owl, stats, { isFloor = () => true } = 
  * Umiejętność klasy: Huragan skrzydeł (obrażenia ×2 wszystkim ćmom w promieniu 1,5), Gwiezdny deszcz (gwiazdki w ćmy
  * na ekranie — do `stats.stars`), Nosek do skarbów (raz na poziom — pokazuje drabinę i skrzynki); klasy premium:
  * Orbita (obrażenia w promieniu, ćmy odlatują, chwila bez ran), Abordaż (raz na poziom — skrzynki poziomu; `chests` —
- * ile ich jeszcze jest, bez nich nic się nie dzieje), Deszczyk (sen przeciwników w promieniu). Odnowienie ×
- * `stats.cooldown`; `isFloor` — ćmy odpychane Orbitą nie wlatują w ściany.
+ * ile ich jeszcze jest, bez nich nic się nie dzieje), Deszczyk (sen przeciwników w promieniu); klasa-nagroda: Wirowanie
+ * MAX (wciąga przeciwników i kręci im się w głowach). Odnowienie × `stats.cooldown`; `isFloor` — ćmy odpychane Orbitą
+ * i wciągane Wirowaniem nie wlatują w ściany.
  * → { ok, events, ability } albo { ok: false, reason: "odnowienie" | "juz" | "bez-skrzynek" }.
  */
 export function useAbility(combat, owl, stats, { isFloor = () => true, chests = 1 } = {}) {
@@ -1035,6 +1066,34 @@ export function useAbility(combat, owl, stats, { isFloor = () => true, chests = 
       count += 1;
     }
     events.push({ type: "rain", count });
+  } else if (id === "wirowanie") {
+    // Wielka pralka na MAX: kto jest w promieniu, leci do Sówki i kręci mu się w głowie (przerwany atak; boss stoi).
+    combat.whirl = 0.9;
+    let count = 0;
+    for (const foe of combat.foes) {
+      const boss = foe.kind === "boss";
+      if (foe.gone || foe.under) continue;
+      if (dist(foe.x, foe.y, owl.x, owl.y) > ability.radius + (boss ? COMBAT.bossRadius : 0)) continue;
+      foe.sleepT = Math.max(foe.sleepT || 0, boss ? ability.bossSleep : ability.sleep);
+      foe.dizzy = true;
+      if (["wind", "aim", "dash"].includes(foe.state)) {
+        foe.state = "chase";
+        foe.cd = COMBAT.cooldown;
+      }
+      if (foe.charge) foe.charge = null;
+      count += 1;
+      for (let step = 0; !boss && step < 12; step += 1) {
+        const distance = dist(foe.x, foe.y, owl.x, owl.y);
+        if (distance <= ability.keep) break;
+        const move = Math.min(0.3, distance - ability.keep);
+        const px = foe.x + ((owl.x - foe.x) / distance) * move;
+        const py = foe.y + ((owl.y - foe.y) / distance) * move;
+        if (!isFloor(Math.floor(px), Math.floor(py))) break;
+        foe.x = px;
+        foe.y = py;
+      }
+    }
+    events.push({ type: "whirl", count });
   } else {
     const targets = combat.foes
       .filter((foe) => !foe.gone && !foe.under && foe.kind !== "pajak" && dist(foe.x, foe.y, owl.x, owl.y) <= 6)

@@ -1329,7 +1329,7 @@ export function drawRecordBoard(context, cx, cy) {
 // ---------- Walka (etap K4) ----------
 
 /** Gwiazdka z różdżki w locie: złota gwiazdka ze smugą za sobą (kierunek `dx`, `dy`). */
-export function drawStarShot(context, x, y, dx = 1, dy = 0, { look = "rozdzka", spin = 0 } = {}) {
+export function drawStarShot(context, x, y, dx = 1, dy = 0, { look = "rozdzka", spin = 0, tint = 0 } = {}) {
   // Smuga za pociskiem (kolor według broni).
   const trail =
     {
@@ -1343,6 +1343,7 @@ export function drawStarShot(context, x, y, dx = 1, dy = 0, { look = "rozdzka", 
       popcorn: "#fff3c4",
       ziarenko: "#fff3c4",
       shuriken: "#c8f5ea",
+      strzelba: "#ffffff",
     }[look] || "#fff1a8";
   context.save();
   context.globalAlpha *= 0.55;
@@ -1390,6 +1391,21 @@ export function drawStarShot(context, x, y, dx = 1, dy = 0, { look = "rozdzka", 
     fillStroke(context, "#6ec1ff", LINE * 0.6);
     context.restore();
     shine(context, x - 0.03, y - 0.03, 0.025, 0.04, -0.5, 0.8);
+  } else if (look === "strzelba") {
+    // Zwinięta czysta skarpetka (Sowa z Pustkowia): kłębek z białym paskiem i wystającą końcówką; `tint` — kolor.
+    context.save();
+    context.translate(x, y);
+    context.rotate(spin * 0.6);
+    const color = ["#ff9fb2", "#8fd3ff", "#ffe066", "#9be08a", "#c9a7f0"][tint % 5];
+    roundRect(context, 0.03, -0.17, 0.14, 0.12, 0.04, color, LINE * 0.6);
+    ell(context, 0, 0, 0.14, 0.13, color, LINE * 0.6);
+    context.beginPath();
+    context.arc(0, 0, 0.075, 0.4, 4.6);
+    context.lineWidth = LINE * 0.7;
+    context.strokeStyle = "#ffffff";
+    context.lineCap = "round";
+    context.stroke();
+    context.restore();
   } else if (look === "kapec") {
     drawSlipper(context, x, y, 0.3, spin);
   } else if (look === "bankownica" || look === "piana") {
@@ -1573,6 +1589,50 @@ export function drawRainCloud(context, x, y, alpha = 1, time = 0) {
   ell(context, x + 0.3, cy + 0.05, 0.28, 0.19, "#e9f3ff", LINE * 0.7);
   ell(context, x, cy - 0.07, 0.36, 0.26, "#f5f9ff", LINE * 0.7);
   context.restore();
+}
+
+/** Wirowanie MAX (Sowa z Pustkowia): piana i skarpetki krążące wokół Sówki jak w bębnie pralki (`alpha` 0–1). */
+export function drawWhirl(context, x, y, alpha = 1, time = 0) {
+  context.save();
+  context.globalAlpha *= Math.max(0, Math.min(1, alpha));
+  context.lineCap = "round";
+  for (let ring = 0; ring < 3; ring += 1) {
+    const radius = 0.62 + ring * 0.42;
+    const start = -time * (9 - ring * 2) + ring * 2.1;
+    context.beginPath();
+    context.ellipse(x, y, radius, radius * 0.62, 0, start, start + 3.6);
+    context.lineWidth = 0.17 - ring * 0.03;
+    context.strokeStyle = ring % 2 ? "rgba(143,211,255,0.75)" : "rgba(255,255,255,0.85)";
+    context.stroke();
+  }
+  const socks = ["#ff9fb2", "#8fd3ff", "#ffe066", "#9be08a"];
+  socks.forEach((color, index) => {
+    const angle = -time * 7 + (index * TAU) / socks.length;
+    const px = x + Math.cos(angle) * 1.05;
+    const py = y + Math.sin(angle) * 0.65;
+    ell(context, px, py, 0.13, 0.12, color, LINE * 0.6);
+    ell(context, px - 0.24, py + 0.14, 0.06, 0.06, "#ffffff", LINE * 0.4);
+  });
+  context.restore();
+}
+
+/** Gwiazdki krążące nad przeciwnikiem, któremu kręci się w głowie po Wirowaniu MAX. */
+export function drawDizzyMark(context, x, y, time = 0) {
+  for (let index = 0; index < 3; index += 1) {
+    const angle = time * 5 + (index * TAU) / 3;
+    const depth = Math.sin(angle);
+    star(
+      context,
+      x - 0.25 + Math.cos(angle) * 0.26,
+      y - 0.05 + depth * 0.09,
+      0.085 + depth * 0.015,
+      5,
+      0.45,
+      "#ffe066",
+      LINE * 0.45,
+      angle,
+    );
+  }
 }
 
 /** „Zzz” nad przeciwnikiem uśpionym Deszczykiem. */
