@@ -4,9 +4,10 @@ Eventy obejmujące gry SowieGry: „Kto liże cukierki?” z Sową Noir (wskazó
 z Sową Alchemik (zbieranie na Farmie, w nagrodę gra Sowie Fiolki), „Listy z Wysokiej Dziupli” z Sową Czarodziej (osiem
 listów do ośmiu postaci), „Bunt Tostera 3000” z Sową Cyberpunk (walka na Farmie, w Neonowie), „Ostatnia czysta skarpetka”
 z Sową Postapo (zapasy i pranie na Farmie, w nagrodę nowa postać na wyprawy) i „Sowiedźmin i Potwór z Grządek” (portal, zgubiony
-ekwipunek i śledztwo na Farmie, trzy eliksiry w Sowich Fiolkach, w nagrodę strój i strach na wróble „Leszy”) i „Pogotowie Duszkowe”
+ekwipunek i śledztwo na Farmie, trzy eliksiry w Sowich Fiolkach, w nagrodę strój i strach na wróble „Leszy”), „Pogotowie Duszkowe”
 z Sową Duszkołap (osiem duszków: tropienie w ośmiu grach i łapanie światłem na strychu Dziupli, w nagrodę strój i lampka
-do Dziupli). Plany i decyzje:
+do Dziupli) i „Noc Żywych Warzyw” z Sową Zombie (nocna obrona pola na Farmie i lek z lekarzami z przychodni „Anty-Bul”,
+w nagrodę strój i Koza Kamerdyner, która zostaje w domu na Farmie). Plany i decyzje:
 `Analizy/ANALIZA_15_Sowie_Eventy_Sowa_Noir.md`, `Analizy/ANALIZA_16_Sowie_Fiolki_Sowa_Alchemik.md`,
 `Analizy/ANALIZA_18_Listy_z_Wysokiej_Dziupli.md`, `Analizy/ANALIZA_19_Bunt_Tostera_3000.md`,
 `Analizy/ANALIZA_20_Ostatnia_czysta_skarpetka.md` i `Analizy/ANALIZA_21_Sowiedzmin_i_Potwor_z_Grzadek.md`. Instrukcja dla gracza i admina: `README.md`.
@@ -71,6 +72,20 @@ SowieEventy/
   duszki/fabula.js          zgłoszenie, zdania przy łapaniu, Buurmistrz, zakończenie, napisy
   duszki/grafiki.js         Sowa Duszkołap, sceny, strych, półka ze słoikami, pieczątka
   duszki/duszki.css         wygląd arkusza, strychu i światła
+  silnik/kamerdyner.js      części czarno-białej Kozy Kamerdyner, wspólne dla Sowiedźmina i Nocy Żywych Warzyw
+  zombie/event.js           event „Noc Żywych Warzyw”: osiem zadań jedno po drugim, rysunek marchewki
+  zombie/fabula.js          dyżur, rozmowy przed zadaniami i po nich, badania, umowa, zakończenie, napisy Farmy
+  zombie/namiot.js          okno w namiocie „Anty-Bul” na Farmie: co teraz robią lekarze
+  zombie/obrona.js          nocna obrona pola: czyste zasady (zombiaki, poduszki, lek, ziewnięcie Niekcieja)
+  zombie/pole.js            widok obrony: rzut palcem i Spacją, „Pomóż mi”, wynik nocy
+  zombie/badania.js         mikroskop, bank śliny i ziewnięcie do słoika
+  zombie/final.js           UMOWA — finał: umowa o pracę z Kozą Kamerdyner
+  zombie/warzywa.js         sześć warzyw w trzech stanach — używają ich Farma, obrona i sceny
+  zombie/lekarze.js         sześcioro lekarzy z Farmy jako SVG
+  zombie/lokator.js         pozy Kozy Kamerdyner — używa ich także dom na Farmie po evencie
+  zombie/grafiki.js         Sowa Zombie, sceny, nocne pole, zarazki, rzeczy z badań, pieczątka
+  zombie/swiat.js           SWIAT — namiot, goście i spacerujące warzywa na Farmie, lek w Fiolkach
+  zombie/zombie.css         wygląd arkusza, okna namiotu, pola, badań i umowy
 ```
 
 Gry i Dziupla nie znają szczegółów eventu: pytają silnik, a silnik czyta dane z `rejestr.js`.
@@ -93,7 +108,8 @@ profil.eventy.nagrody = { "skorka:noir": czas, "gra:fiolki": czas, "skorka:alche
                           "skorka:czarodziej": czas, "skorka:cyberpunk": czas,
                           "skorka:postapo": czas, "klasa:postapo": czas,
                           "skorka:sowiedzmin": czas, "strach:leszy": czas,
-                          "skorka:duszkolap": czas, "ozdoba:sufit:duszki": czas }  na zawsze, poza edycjami
+                          "skorka:duszkolap": czas, "ozdoba:sufit:duszki": czas,
+                          "skorka:zombie": czas, "lokator:kamerdyner": czas }  na zawsze, poza edycjami
 ```
 
 Nowa edycja zaczyna od pustego `e<N>`. Starych edycji i nagród nic nie kasuje. Zapis profilu wysyła tylko zmienione pola,
@@ -390,6 +406,107 @@ albo `burmistrz` (`NA_STRYCHU`). Bez strony i zegara. Strych `STRYCH` ma 320 × 
   i pomoc. Po `koniec` od razu `zlapane()` (zapis w profilu), `krysztal`, a po 0,7 s (przy „Mniej ruchu” zaraz) duży słoik
   z duszkiem `[data-lowy-zlapany]` i „Odstaw słoik na półkę”. Kto wyjdzie wcześniej, łapie tego duszka od początku.
 
+## `zombie/event.js` — „Noc Żywych Warzyw”
+
+`ZOMBIE` — gość „Sowa Zombie”, `nagrody: ["lokator:kamerdyner", "skorka:zombie"]`, `piorkaZaPowtorke: 15`, `gotowy: true`,
+`karta: "Recepta z „Anty-Bulu”"` (tytuł karty w Sowich Fiolkach), `portal: "namiot"` (namiot stoi na Farmie od włączenia eventu
+aż do finału, dyżur można przyjąć też tam), `swiat: () => import("./swiat.js")`, `znajdzka: { nazwa: "Mamy to!", nowaWarta: "Zapadła
+noc. Na polu ktoś ziewa… Zajrzyj do namiotu!", svg: MARCHEWKA_SVG }`. `MARCHEWKA_SVG` 40 × 40 — zaspana marchewka z plastrem.
+
+Zaraza wzięła się z lizania: wszystko, co polizała Koza Kamerdyner (Potwór z Grządek ze śledztwa Sowiedźmina), wstało
+o północy. Zombiaki nie gryzą, tylko szukają wolnej grządki, żeby się wyspać. Kluczem do leku jest jej ślina, a brakującym
+składnikiem — ziewnięcie Niekcieja.
+
+| Zadanie      | Typ       | Gdzie i co                                                            |
+| ------------ | --------- | --------------------------------------------------------------------- |
+| `noc-1`      | `warta`   | namiot, od razu po przyjęciu dyżuru: marchewki i ziemniaki, 8 warzyw  |
+| `mikroskop`  | `badanie` | namiot: trzy krople, w każdej jeden zarazek w muszce                  |
+| `noc-2`      | `warta`   | namiot, po przespanej nocy: cebule w trzech piżamach, rządek groszków |
+| `slina`      | `badanie` | namiot: od czego pocieknie ślinka Kozie Kamerdyner                    |
+| `lek`        | `eliksir` | Sowie Fiolki, plansza `lek` (5 kolorów) w `SowieFiolki/zlecenie.js`   |
+| `noc-3`      | `warta`   | namiot, po przespanej nocy: Wielka Dynia i Niekciej na skraju pola    |
+| `ziewniecie` | `badanie` | namiot: trzy ziewnięcia Niekcieja do słoika                           |
+| `leczenie`   | `warta`   | namiot, po przespanej nocy: konewka z lekiem, na końcu Sowa Zombie    |
+
+Każde zadanie ma `po` z poprzednim, więc otwarte jest zawsze jedno. `warta` ma `licznik: "noce"` i `cel` 0 (pierwsza) albo 1:
+licznik nocy rusza po otwarciu zadania, a `tropy.pora(id)` mówi, czy już pora. Najszybsze przejście to 3 noce na Farmie. `okrzyk`
+zastępuje „Mamy to!”: „Pole obronione!”, „Lekarze klaszczą!”, „Lek zmieszany!”, „Wszyscy zdrowi!”. `etapy` ma jedno zdanie, po
+zmieszaniu leku. Nazwy i postacie są nasze; test pilnuje listy cudzych nazw i strasznych słów w całym folderze.
+
+### `zombie/namiot.js` — `oknoNamiotu({ show, tropy, play, przejdz, fabula, grafiki })`
+
+Okno Farmy po stuknięciu namiotu (`okno` w `sceny.js`, otwiera je `pokazOkno`). Widok jest w `data-portal`, przyciski mają
+`data-event-akcja`. `widok()` pokazuje zawsze to, co jest teraz do zrobienia:
+
+- `rozmowa` — kwestie po kolei („Dalej”, `dalej`), na końcu przyciski. Przed przyjęciem dyżuru to `fabula.zlecenie` (od edycji 2
+  z `fabula.powrot` na początku) z „Biorę dyżur!” (`przyjmij`) i „Może później”. Przed zadaniem `zadania[id].przed` z „Na pole!”
+  (`obrona`), „Do pracy!” (`badanie`) albo „Do Sowich Fiolek” (`fiolki`) i „Wracam na Farmę”, a pod nimi `dyzur()`: „Dyżur: 3 z 8”
+  i osiem kratek `.se-dyzur` (zrobione z rysunkiem, reszta „?”). Po zadaniu `zadania[id].po` i „Dalej” (`nastepne`);
+- `dzien` — na wartę jeszcze nie pora: `zadania[id].noc` i „Idę spać” (`spij`, zamyka okno);
+- `obrona`, `badanie` — opisane niżej; `komplet` — Koza Kamerdyner z walizką i „Do Dziupli” (`dziupla`).
+
+Rozmowa o marchewce, która po próbie leku nie może przestać tańczyć (`zadania["noc-3"].proba`), jest raz na otwarcie strony.
+Zadanie zapisuje się zaraz po wygranej, przed rozmową, więc zamknięcie okna niczego nie cofa.
+
+### `zombie/obrona.js` — zasady obrony pola
+
+`createObrona(id, { proba })` → `{ stan, najblizszy(), rzuc(x, y), ziewnij(), pomoz(), postep(), krok(dt) }`; bez strony i zegara. Pole
+`POLE` ma 320 × 380 jednostek: zombiaki wychodzą na wysokości 46, pięć grządek jest na 308 (x: 36, 98, 160, 222, 284),
+a Sówka rzuca z (160, 356).
+
+| Warzywo (`WARZYWA`) | Poduszek do snu | Szybkość | Promień | Osobliwość                                         |
+| ------------------- | --------------- | -------- | ------- | -------------------------------------------------- |
+| `marchewka`         | 1               | 27       | 20      | —                                                  |
+| `ziemniak`          | 2               | 19       | 22      | —                                                  |
+| `groszek`           | 1               | 35       | 13      | idzie rządkiem (`rzadek`, co 0,55 s)               |
+| `cebula`            | 3               | 20       | 22      | po każdej poduszce zdejmuje jedną piżamę           |
+| `kalafior`          | 2               | 23       | 21      | mocno się kiwa                                     |
+| `dynia`             | 3 ziewnięcia    | 8        | 46      | `duza`: poduszka się odbija; siada przed grządkami |
+| `sowa`              | 1 (lek)         | 20       | 26      | Sowa Zombie, ostatnia w `leczenie`                 |
+
+- `NOCE[id].zombiaki` — `{ po, rodzaj, x }`, kto i w której sekundzie wychodzi (8, 15, 12 i 17 postaci). Każdy idzie do najbliższej
+  wolnej grządki i skręca dopiero w dolnej połowie pola.
+- **Rzut** (`PODUSZKA`): leci 0,26 s, trafia w promieniu 34 + pół promienia warzywa, potem 0,22 s przerwy. Kto dojdzie, śpi na
+  grządce; zwalniają ją dwie poduszki (`POBUDKA`).
+- **Niekciej** (tylko `noc-3`, `ZIEWNIECIE`): fala idzie w górę 260 jednostek na sekundę, każdemu odejmuje jedną siłę i na 3,2 s
+  zwalnia do 0,45; potem Niekciej odpoczywa 7 s.
+- **Lek** (`leczenie`, `LEK`): zasięg 44, jedna porcja leczy każdego, Wielka Dynia pije trzy. Kto dojdzie do grządki, wraca na
+  środek pola, więc tej nocy nie da się przegrać.
+- **Przegrana** (`wynik: "chrapanie"`) dopiero, gdy wszystkie pięć grządek jest zajętych naraz. Nic nie przepada: ta sama noc
+  zaczyna się od nowa z `proba + 1`, a tempo spada o 15% na próbę (najmniej 0,55).
+- „Pomóż mi” (`pomoz()`): dr Klekot rzuca sam co 1,7 s (`RZUT_KLEKOTA`) i szturcha Niekcieja; druga prośba zwalnia zombiaki
+  do 0,65. Kto tylko poprosi dwa razy o pomoc, też wygra każdą noc.
+- `krok(dt)` zwraca zdarzenia: `rzut`, `puch`, `trafiony:<rodzaj>`, `odbita`, `spi:<rodzaj>`, `zdrowy:<rodzaj>`, `zajeta`, `wolna`,
+  `ziew`, `koniec`, `chrapanie`.
+
+### `zombie/pole.js` — `pokazPole(miejsce, { fabula, grafiki, id, play, wygrana, proba })`
+
+`.se-obrona[data-obrona]`: zdanie `[data-obrona-zdanie]`, pole `.se-pole` (`role="application"`, fokus) i przycisk. Na polu tło
+`grafiki.pole()`, grządki `.se-grzadka` (`is-zajeta` ze śpiochem), warzywa `.se-zombiak[data-zombiak][data-stan]` (`zombie`, `spi`,
+`zdrowe`), rzuty `.se-rzut`, obłoczki `.se-puch`, Sówka i — trzeciej nocy — Niekciej (`niekciej`). Licznik „Uśpione 3 / 8”.
+
+- Rzuca stuknięcie (`pointerdown`) w miejsce stuknięcia; rzut w przerwie czeka i leci, gdy tylko może. Spacja i Enter rzucają
+  w najbliższego. `touchstart` ma `preventDefault()`, więc okno się nie przewija.
+- Pętla `requestAnimationFrame` (krok najwyżej 0,05 s) kończy się z wynikiem albo z zamknięciem okna. Pozycje to `transform` ze
+  skalą z szerokości pola (`ResizeObserver`).
+- Po `koniec` pole robi się jasne (`is-swit`), `wygrana()` zapisuje zadanie, a przycisk zmienia się w „Do namiotu” (`dalej`, zdarzenie
+  `se-pole-dalej`). Po `chrapanie` (`is-chrapie`) jest „Jeszcze raz” (`od-nowa`).
+- `DZWIEKI` — dźwięk, głośność i wysokość do każdego zdarzenia: `swist`, `puf`, `skok`, `lisc-zloty`, `szelest`, `ziewniecie`, `krysztal`,
+  `kolysanka`.
+
+### `zombie/badania.js`
+
+Każde badanie rysuje się w `content` (`[data-badanie]`) i po zrobieniu woła `gotowe(pasek)`. Nie ma czasu ani przegranej.
+
+- `mikroskop` — `KROPLE`: 6 zarazków w kolorze, 8 szarych, 9 szarych i krążących. `losujKrople` daje dokładnie jeden `muszka`, nigdy
+  w środku; `miejscaWKropli` — jeden w środku, reszta na okręgu. Zły zarazek (`[data-zarazek]`) przedstawia się i blednie
+  (`is-niewinny`), właściwy ucieka do następnej kropli po 1,1 s. „Pomóż mi” podświetla go (`is-swieci`).
+- `bankSliny` — trzy próby po trzy rzeczy (`[data-proba]`): sałata, znaczek i kalafior na srebrnej tacy napełniają słoik
+  (`[data-sloik]` 0–3), inne kończą się żartem.
+- `ziewniecie` — `createZiewanie()`: kreska idzie od 0 do 1 przez 2,2 s, między ziewnięciami 0,9 s przerwy, złote pole wokół 0,58 ma
+  szerokość 0,3, 0,25 i 0,2. `lap()` → `dobrze`, `wczesnie`, `pozno` albo pusty tekst. „Pomóż mi”: 1,7 raza wolniej i pole 1,6 raza
+  szersze. Dźwięki badań: `apsik`, `babelki`, `gwiazdka`, `koza-meee`, `siorb`, `ziewniecie`, `psss`, `korek`.
+
 ## `silnik/stan.js`
 
 - `kluczEdycji(2)` → `"e2"`; `postepEdycji(profil, id, edycja)` → postęp z wartościami domyślnymi (zły zapis = pusty).
@@ -435,9 +552,13 @@ Gdy event nie działa, sprawa nie jest przyjęta albo wskazówka tej gry jest zn
 - Zadania po kolei (`po`): zamknięte zadanie nie leży w świecie gry, nie liczy nocy i nie da się go zapisać.
 - `zadania(typ)` → wszystkie zadania rodzaju `typ` tej gry z polami `gotowe` i `otwarte` albo `null` (karta w Sowich Fiolkach);
   `zrobione(id, { pelny })` — zapis zadania `eliksir` albo `zasadzka`, jeśli jest otwarte. Wynik zapisu (`{ id, tytul, tresc, dalej,
-tekst, komplet }`) ma w `dalej` zdanie, co dalej: koniec części (`etapy`) albo całego eventu.
-- `portal()` → `{ event, edycja, sprawa }`, gdy event ma `portal: true` i nie jest rozwiązany — także przed przyjęciem zlecenia;
-  `przyjmij()` — przyjęcie zlecenia w grze, zapis od razu.
+tekst, komplet }`) ma w `dalej` zdanie, co dalej: koniec części (`etapy`) albo całego eventu. Tak samo zapisują się `badanie`
+  i `warta` (zbiór `SAMODZIELNE`), a `warta` dopiero, gdy przyszła pora.
+- Warty (`typ: "warta"`): `pora(id)` → czy zadanie jest otwarte i licznik nocy doszedł do celu (`cel: 0` — od razu). Gdy dojdzie,
+  `licznik()` pokazuje napis `znajdzka.nowaWarta`.
+- `portal()` → `{ event, edycja, sprawa }`, gdy event ma pole `portal` i nie jest rozwiązany — także przed przyjęciem zlecenia.
+  `portal: true` to kręcący się portal Sowiedźmina, `portal: "namiot"` — namiot przychodni (Farma wybiera rysunek i okno
+  w `SowiaFarma/ui/event-place.js`). `przyjmij()` — przyjęcie zlecenia w grze, zapis od razu.
 - Pranie: `pranie()` → `postepPrania` działającego eventu albo `null`; `wypierz()` — jedno uprane ubranie, zapis od razu, przy
   ostatnim koniec zadania. Bez mydła albo po komplecie zwraca `null` i nic nie zmienia. Licznik `mydlo` zapisuje się pod swoją
   nazwą (`liczniki.kosze`), a liczba upranych ubrań — pod nazwą zadania.
@@ -488,7 +609,7 @@ rozdział „Wskazówka Sowiego Eventu”).
 ## `silnik/dziupla.js` — `createGosc({ cloud, platform, academy, sound, bubble, onNagroda, now })`
 
 Wczytuje ją `shared/dziupla/main.js` przez `import()`, dopiero gdy event działa. Zwraca `{ odswiez, otworz(trigger), stan,
-adres }`; `adres()` to nazwa arkusza działającego eventu (`sledztwo`, `receptury`, `poczta`, `neonowo`, `zapasy`, `potwor`, `duszki`) albo pusty
+adres }`; `adres()` to nazwa arkusza działającego eventu (`sledztwo`, `receptury`, `poczta`, `neonowo`, `zapasy`, `potwor`, `duszki`, `zombie`) albo pusty
 tekst.
 Przy starcie dołącza `eventy.css`, stosuje podgląd z adresu i rysuje stan. Potem odświeża się przy zmianie sterowania
 i przy ponownym wczytaniu profilu. Po dopisaniu nagród do profilu i po postawieniu nagrody w pokoju woła `onNagroda()` — Dziupla
@@ -529,8 +650,8 @@ podpowiedzią.
 
 **Event ze skrzynkami**: wiersz skrzynki, której gracz jeszcze nie znalazł, ma rysunek zamkniętej skrzynki, napis
 `fabula.slowa.skrzynka` i podpowiedź, bo zawartość jest niespodzianką. Po znalezieniu pokazuje rzecz i żart. Gdy nagrodą jest
-`klasa:…` albo `strach:…`, widok rozwiązanej sprawy ma przycisk `[data-event-akcja="wyprawa"]` („Zobacz postać na Farmie”, „Odwiedź
-Leszego na Farmie”), który otwiera Farmę.
+`klasa:…`, `strach:…` albo `lokator:…`, widok rozwiązanej sprawy ma przycisk `[data-event-akcja="wyprawa"]` („Zobacz postać na Farmie”, „Odwiedź
+Leszego na Farmie”, „Do domu na Farmie”), który otwiera Farmę.
 
 **Event w częściach** (`fabula.rozdzialy: [{ tytul, zadania, czeka }]`): lista zadań jest podzielona na sekcje `.se-rozdzial`
 (`data-rozdzial` to pierwsze zadanie części). Część, w której nic nie jest jeszcze otwarte, pokazuje zamiast listy zdanie `czeka`.
@@ -545,6 +666,9 @@ zadanie od razu (`delayMs: 0`). `grafiki.nadLista(dane)` to rysunek nad listą �
 
 **Ozdoba w nagrodę** (`ozdoba:<id ozdoby>`): widok rozwiązanej sprawy ma przycisk `[data-event-akcja="postaw"]` (`fabula.postaw`), który
 stawia ją w pokoju (`placeDecor`) i znika, gdy ozdoba już stoi. Potem zmienia się ją w Dekoratorze.
+
+**Warty i badania** (`typ: "warta"` i `"badanie"`): dzieją się w jednym miejscu gry, więc wiersz nie ma własnego „Graj” (jeden
+przycisk jest pod listą). Zadanie otwarte ma rysunek i podpowiedź, późniejsze — „?” i zdanie `fabula.slowa.potem`.
 
 Deszcz (`.se-deszcz`) spada animacją CSS 1,1 s. Przy `sowie-reduced-effects` i ograniczeniu ruchu w systemie stoi.
 
@@ -652,6 +776,13 @@ za duży na jedną rurę, więc trzeba złamać zasadę numer jeden: „Krzyżuj
 wybiera zdanie Buurmistrza według postępu (progi 0, 0,18, 0,4, 0,62 i 0,84). Po złapaniu cały strych robi się jasny (`is-jasno`)
 i po 1,9 s (przy „Mniej ruchu” 0,6 s) `zakoncz()`. Przegranej nie ma, „Pomóż mi” działa jak przy duszkach. Finał się nie
 zapisuje: kto wyjdzie w trakcie, zaczyna go od nowa, a złapane duszki zostają.
+
+### `zombie/final.js` — `UMOWA`
+
+Umowa o pracę z Kozą Kamerdyner (`.se-umowa-papier`): trzy punkty z `fabula.umowa.punkty` — `pokoj`, `wyplata`, `zakaz` — po dwie
+odpowiedzi `[data-umowa-opcja]` (`aria-pressed`). Każda jest dobra i zmienia tylko to, co ona powie. „Podpisujemy!” (`podpisz`)
+jest przygaszone, dopóki w którymś punkcie nic nie wybrano. Podpis to liźnięty znaczek (`siorb`), po 1,5 s `zakoncz()` i cztery
+kwestie `fabula.final`: znaczek, medal dla Niekcieja, „Nie kce mi się.” i przeprowadzka.
 
 ## `noir/grafiki.js`
 
@@ -789,6 +920,35 @@ W telefonie trzymanym poziomo (wysokość do 560 px) arkusz w widokach `lowy` i 
 podpowiedź i przyciski po lewej (`.se-lowy` ma `display: contents`), strych albo słoik po prawej w czterech rzędach. Strych ma
 wtedy szerokość `(100dvh − 84px) × 0,97`, najmniej 200 px, więc razem z przyciskiem mieści się na ekranie bez przewijania.
 
+## `zombie/grafiki.js`, `zombie/lokator.js`, `zombie/warzywa.js` i `zombie.css`
+
+Kontur `#3b2f4a`; płótno `#fff8ea` i `#ecdcc0`, mięta `#9fe0cc` i `#74c4ad`, noc `#2f3566` i `#454d8c`, nocna trawa `#4b7a68`, ziemia `#8a5f45`,
+złoto `#ffd23f`, ślina `#c8f0ff`.
+
+- **Sowa Zombie** — `zombieBody(kolory)` ze skórki (piżama w paski, opaska, kiełek, plaster). `ZDROWIE` ma cztery stopnie piór,
+  od zielonego `#a3c48b` do zdrowego `#bd8a58`; zmienia się po 3 i 6 zadaniach i po komplecie (`stanOkna`). Skrzydła `przed` (lunatyczka),
+  `dol`, `gora`. `oknoGoscia(sprawa)` 100 × 100, `przyNamiocie(sprawa)` i `portret(mina)` 128 × 128.
+- **Koza Kamerdyner** (`lokator.js`, `kamerdyner(mina)` — samodzielny SVG 128 × 128): `stoi`, `winna`, `slini`, `radosna`, `znaczek`, `walizka`.
+  Składa się z części z `silnik/kamerdyner.js` (paleta `S` — same szarości: `#2f2b38`, `#4a4554`, `#565161`, `#87828f`, `#b5b1bd`, `#dcd9e1`,
+  `#f4f2f6`) i jest **jedyną czarno-białą** postacią. Kolorowa jest tylko ślinka i roślinka na znaczku. Osobny plik, bo używa go
+  też dom na Farmie po evencie.
+- **Warzywa** (`warzywa.js`, siatka 64 × 64): `marchewka`, `ziemniak`, `groszek`, `cebula`, `kalafior`, `dynia` w stanach `zombie` (przygaszone kolory,
+  ciężkie powieki, wyciągnięte łapki, kapcie), `spi` (szlafmyca) i `zdrowe`. `warzywo(rodzaj, stan, warstwa)`; cebula ma 3–1 piżam.
+- **Lekarze** (`lekarze.js`) — ścieżki zapisane z `drawDoctor` Farmy: `bulolog` dr Bulisław, `dzupolog` dr Stukpuk, `piorkolog` dr Pawcio,
+  `szponobul` dr Klekot, `oczolog` dr Gałka i `niekciej` na pufie. Po zmianie lekarza na Farmie trzeba je zapisać od nowa.
+- `scena(nazwa)` 320 × 168: `wizyta`, `dyzur`, `sledztwo`, `winna`, `lozka`, `noc`, `nosze`, `mikroskop`, `podobny`, `dzien`, `slina`, `sloik`, `recepta`,
+  `proba`, `niekciej`, `dynia`, `odkrycie`, `lekgotowy`, `konewka`, `zdrowa`, `walizka`, `podpis`, `medal`, `dom`.
+- `pole()` 320 × 380, `SADZONKA`, `spioch(rodzaj)`, `naPolu(rodzaj, stan, warstwa)`, `SOWKA_RZUCA`, `PODUSZKA_SVG`, `KROPLE_SVG`, `konewka()`,
+  `niekciej(szeroko)` — dziób otwarty od 0 do 1; `ZARAZKI` (pięć miłych i `muszka`), `PROBY` (dziewięć rzeczy), `sloikSliny(0–3)`,
+  `sloikZiewniec(0–3)`, `LEK_SVG`, `NAMIOT_SVG` 160 × 140, `DOWODY`, `przyUmowie(gotowe)`, `znaczekUmowy()`; `pieczatka(ile)` — od 2 z „×N”. Znak
+  przychodni to serduszko z plastrem.
+
+`zombie.css`: karta eventu miętowa (`#cdeee2`), arkusz `.se-zombie` — gradient `#2f3566` → `#4b7a68`, kartki `#fff9ea` (niezrobione `#e2efe6`),
+główny przycisk `#ffd23f`. Pole ma proporcje 320 : 380 i szerokość do 48% wysokości ekranu (`48dvh`, najmniej 250 px), okular — do 44%.
+W telefonie trzymanym poziomo (wysokość do 560 px) rozmowy, pole i badania mają dwie kolumny: rozmowa rysunek po lewej, pole
+i okular po prawej (`(88dvh − 78px) × 0,842`), więc wszystko mieści się bez przewijania. Tańcząca marchewka (`.se-tanczy`) kołysze
+się co 0,42 s. Przy „Mniej ruchu” animacje stoją, a warzywa się nie kiwają.
+
 ## `silnik/panel.js`
 
 - `eventyHtml(cloud)` — wiersz `[data-event-wiersz]` na event: nazwa, plakietka „włączony”, „wyłączony” albo „w
@@ -849,6 +1009,17 @@ spada w ciemności, sztuczki duszków i skrzyżowane światła. Dźwięki strych
 osiem łowów z pomocą i Buurmistrza, do stroju, lampki, „Powtórz” i „Wyłącz”; wyjście w trakcie łowów, łapanie prawdziwym
 dotykiem i strzałkami, zapis zaraz po złapaniu, druga edycja z pieczątką „×2” i 15 piórkami.
 
+`tests/unit/eventy-zombie.test.mjs`: osiem zadań po kolei (warta dopiero po nocy, lek dopiero po ślinie), nagrody po powtórce,
+zdania panelu, scena do każdej rozmowy, Niekciej z jednym zdaniem, Koza Kamerdyner w samych szarościach, brak cudzych nazw
+i strasznych słów, obrona pola botami (szybki, średni i wolny gracz wygrywają w niecałą minutę, bez rzucania chrapią
+wszystkie grządki, z pomocą wygrywa się bez rzucania), Wielka Dynia, śpioch na grządce, krople, bank śliny, ziewnięcia,
+plansza leku, wolne kafelki namiotu, dźwięki. Lokatora sprawdza `tests/unit/farma-lokator.test.mjs`.
+
+`tests/e2e/telefon/eventy-zombie.spec.js` (emulator): cały event w dwóch częściach — od „Włącz” w panelu przez dwie noce
+prawdziwymi stuknięciami, mikroskop i bank śliny do leku w Fiolkach, a potem Wielka Dynia, ziewnięcia, leczenie, umowa,
+strój i Koza Kamerdyner w domu, „Powtórz” i „Wyłącz”; przegrana noc i lżejsza druga próba, pole i pomoc na ekranie bez
+przewijania (pionowo i poziomo), Spacja; sam lokator: bez nagrody go nie ma, wybór pomocy zostaje w zapisie.
+
 Przejście ośmiu gier w testach Listów i Pogotowia jest wspólne: `tests/e2e/gry-eventu.js` — `krokiGier({ runner, sowa3, … })`
 przyjmuje dla każdej gry `id` zadania i napisy, a zwraca kroki `{ id, gra, adres, linijka, dorecz(page) }`.
 
@@ -879,6 +1050,7 @@ czeka na kartę portfela, która spycha przyciski niżej.
 2. Skórka-nagroda w `CATALOG` (`shared/meta/wypluffki.js`, `cena: 0`, `event: "<id>"`) i jej wygląd
    w `shared/world/species.js` i `shared/ui/swatch.js`. Klasa-nagroda na wyprawy: wpis w `CLASSES` z `nagroda: true`
    (`SowiaFarma/data/mine.js`) i `"klasa:<id>"` w `nagrody`. Strach-nagroda: wpis w `SCARECROWS` z `price: null` i `nagroda: "strach:<id>"`
-   oraz list w `REWARD_LETTERS` (`SowiaFarma/data/items.js`). Ozdoba-nagroda do Dziupli: wpis `nagroda(…)`
+   oraz list w `REWARD_LETTERS` (`SowiaFarma/data/items.js`). Lokator-nagroda (`"lokator:<id>"`): `SowiaFarma/data/lodger.js`,
+   `sim/lodger.js` i obiekt z `reward` w `houseScene` (`SowiaFarma/data/scenes.js`). Ozdoba-nagroda do Dziupli: wpis `nagroda(…)`
    w `shared/dziupla/items.js`, rysunek w `shared/dziupla/art.js` i `"ozdoba:<id>"` w `nagrody`.
 3. Dokumentacja, testy, atlas grafik.

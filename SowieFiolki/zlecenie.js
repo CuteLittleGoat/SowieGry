@@ -1,4 +1,4 @@
-// Sowie Fiolki — eliksiry na zlecenie Sowiego Eventu (Analiza 21, rozdz. 4): karta w Pracowni nad poziomami i stałe plansze.
+// Sowie Fiolki — eliksiry na zlecenie Sowiego Eventu: karta w Pracowni nad poziomami i stałe plansze.
 // Zlecenie nie zmienia zwykłej gry: zaczęta plansza gracza („Graj dalej”), liczniki i Rekordy zostają bez zmian, a ruchy
 // na planszy zlecenia mają w zapisie własne pole `zlecenie`: { id, ruchy }.
 import { isSolved, isValidStart, replay } from "./board.js";
@@ -19,6 +19,8 @@ export const ZLECENIA = Object.freeze({
   wzrok: plansza(["AADC", "BBDC", "ADDC", "BABC", "", ""]),
   krok: plansza(["ECBA", "AEAC", "DDBE", "DADE", "BBCC", "", ""]),
   czujka: plansza(["ACDE", "FEFC", "EEDC", "BFBD", "BBAD", "AAFC", "", ""]),
+  // „Noc Żywych Warzyw”: lek na zarazę.
+  lek: plansza(["DBAC", "DCBE", "EBEC", "CDAD", "BAAE", "", ""]),
 });
 
 /** Ruchy zrobione wcześniej na planszy `id` (pole `zlecenie` zapisu) albo [] — inne zlecenie, uszkodzone, już ułożone. */

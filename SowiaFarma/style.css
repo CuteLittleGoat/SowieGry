@@ -1777,6 +1777,55 @@ button.farma-chip {
   font-style: italic;
 }
 
+.farma-lodger-portrait {
+  width: 84px;
+  height: 84px;
+  background: radial-gradient(circle at 50% 35%, #ffffff 0 50%, #dcd9e1 100%);
+}
+
+.farma-lodger-portrait svg {
+  display: block;
+  width: 74px;
+  height: 74px;
+}
+
+/* Koza Kamerdyner w domu: wybór porannej pomocy (cały wiersz to przycisk). */
+.farma-lodger-help {
+  display: grid;
+  gap: 8px;
+}
+
+.farma-lodger-choice {
+  position: relative;
+  display: grid;
+  gap: 2px;
+  min-height: 56px;
+  padding: 10px 46px 10px 12px;
+  border: 2px solid var(--kontur);
+  border-radius: 14px;
+  background: #fffaf2;
+  color: var(--kontur);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.farma-lodger-choice.is-chosen {
+  background: #fff0b3;
+}
+
+.farma-lodger-choice span {
+  font-size: 14px;
+}
+
+.farma-lodger-choice .farma-lodger-check {
+  position: absolute;
+  top: calc(50% - 12px);
+  right: 12px;
+  width: 24px;
+  height: 24px;
+}
+
 .farma-stamps {
   display: flex;
   flex-wrap: wrap;

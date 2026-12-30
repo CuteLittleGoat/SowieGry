@@ -263,6 +263,13 @@ export function createGosc({
     if ((wskazowka.typ === "slad" || wskazowka.typ === "zasadzka") && !sprawa.znalezione.includes(wskazowka))
       return `<li class="se-dowod" data-wskazowka="${id}"><span class="se-dowod-obraz" aria-hidden="true">?</span>
           <span class="se-dowod-opis"><strong>${fabula.slowa[wskazowka.typ]}</strong><span>${podpowiedz}</span></span></li>`;
+    // Nocna warta albo badanie: wszystko dzieje się w jednym miejscu, więc „Graj” jest jedno pod listą. Zadanie, na które
+    // jeszcze nie pora, ma znak zapytania.
+    if ((wskazowka.typ === "warta" || wskazowka.typ === "badanie") && !sprawa.znalezione.includes(wskazowka)) {
+      const otwarte = sprawa.dostepne.includes(wskazowka);
+      return `<li class="se-dowod" data-wskazowka="${id}"><span class="se-dowod-obraz" aria-hidden="true">${otwarte ? grafiki.DOWODY[id] : "?"}</span>
+          <span class="se-dowod-opis"><strong>${tytul}</strong><span>${otwarte ? podpowiedz : fabula.slowa.potem}</span></span></li>`;
+    }
     // Skrzynka, której gracz jeszcze nie znalazł: zawartość jest niespodzianką.
     if (wskazowka.typ === "skrzynka" && !sprawa.znalezione.includes(wskazowka))
       return `<li class="se-dowod" data-wskazowka="${id}"><span class="se-dowod-obraz">${teraz.event.znajdzka.svg}</span>
@@ -402,8 +409,8 @@ export function createGosc({
     // Nowa ozdoba do pokoju (`ozdoba:<id>`): przycisk stawia ją od razu, a potem można ją zmieniać w Dekoratorze.
     const ozdoba = decorById(event.nagrody.find((nagroda) => nagroda.startsWith("ozdoba:"))?.slice(7));
     const stoi = ozdoba && normalizeDziupla(cloud.profile().dziupla).placed[ozdoba.slot] === ozdoba.id;
-    // Nowa postać na wyprawy (`klasa:…`) albo nowy strach na wróble (`strach:…`) — czekają na Farmie.
-    const farma = event.nagrody.some((nagroda) => /^(klasa|strach):/.test(nagroda)) ? gra("farma") : null;
+    // Nowa postać na wyprawy (`klasa:…`), nowy strach na wróble (`strach:…`) albo lokator (`lokator:…`) — czekają na Farmie.
+    const farma = event.nagrody.some((nagroda) => /^(klasa|strach|lokator):/.test(nagroda)) ? gra("farma") : null;
     pokaz("teczka", {
       html: `<div class="se-pieczatka" role="img" aria-label="${fabula.slowa.rozwiazane}">${grafiki.pieczatka(ileRozwiazanych(cloud.profile(), event.id))}</div>
         <section class="se-nagroda"><span class="se-nagroda-obraz">${grafiki.portret("zadowolona")}</span>

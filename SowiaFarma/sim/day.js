@@ -29,6 +29,7 @@ import { farmVisits, friendLetters, friendsDecay, helperGoat, refreshRequest } f
 import { familyRecipes, grantNotebook, learnRecipe } from "./kitchen.js";
 import { clinicMorning, openClinic } from "./clinic.js";
 import { laundryMorning, laundryNight } from "./laundry.js";
+import { lodgerMorning } from "./lodger.js";
 import { boarsArrive, boarsNight, pigeonsNight, spawnPigeons } from "./pests.js";
 import { nextWeather } from "./weather.js";
 
@@ -221,6 +222,9 @@ export function morning(state, { cozy = false, first = false } = {}) {
   // Etap 3 (P4b-2): kózka-pomocnica od Klementyny zbiera dojrzałe plony z pola do skrzyni w domu.
   const helper = first ? null : helperGoat(state);
   if (helper) events.push(helper);
+  // Koza Kamerdyner z eventu „Noc Żywych Warzyw” (gdy mieszka w domu): podlewa, nakleja znaczki albo przynosi nasiona.
+  const lodger = first ? null : lodgerMorning(state);
+  if (lodger) events.push(lodger);
   const request = refreshRequest(state);
   if (request.added) events.push({ type: "request", id: request.added.id, who: request.added.who });
   if (isStuck(state)) {

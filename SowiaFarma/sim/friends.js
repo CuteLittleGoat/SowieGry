@@ -774,9 +774,10 @@ export function daysToVisit(id, day) {
 }
 
 /** Podlewa rośliny miejsca `areaId` (grządki z roślinami albo doniczki z roślinami) jak konewka. → liczba kafelków. */
-function waterArea(state, areaId) {
+export function waterArea(state, areaId, limit = Infinity) {
   let watered = 0;
   for (const tile of tilesOf(state.areas[areaId])) {
+    if (watered >= limit) break;
     if (!tile.plant || tile.obj || !["grzadka", "stol", "slot"].includes(tile.t)) continue;
     const nights = wetNights(state, areaId, tile);
     if ((tile.wet || 0) >= nights) continue;
@@ -786,8 +787,11 @@ function waterArea(state, areaId) {
   return watered;
 }
 
-/** Nasiona od Klementyny: losowa (ziarno dnia) odblokowana roślina pola tej pory roku (bez premium i niespodzianek). */
-function visitSeeds(state) {
+/**
+ * Nasiona od Klementyny (i na tacy Kozy Kamerdyner — sim/lodger.js, z własnym ziarnem `salt`): losowa odblokowana roślina
+ * pola tej pory roku (bez premium i niespodzianek) albo null.
+ */
+export function visitSeeds(state, salt = "odwiedziny:nasiona") {
   const season = seasonOf(state.day);
   const options = PLANTS.filter(
     (entry) =>
@@ -798,7 +802,7 @@ function visitSeeds(state) {
       (state.town?.unlocked || []).includes(entry.id),
   );
   if (!options.length) return null;
-  return createRng(`farma:${state.seed}:${state.day}:odwiedziny:nasiona`).pick(options);
+  return createRng(`farma:${state.seed}:${state.day}:${salt}`).pick(options);
 }
 
 /** Kózka skubie trawę: do `VISIT.grass` kafelków trawy pola staje się grządkami (od dołu, od lewej). → liczba. */

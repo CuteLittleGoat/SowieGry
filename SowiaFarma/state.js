@@ -17,6 +17,7 @@ import { emptyLaundry, normalizeLaundry, syncLaundry } from "./sim/laundry.js";
 import { emptyClinic, normalizeClinic } from "./sim/clinic.js";
 import { emptyForest, forestSummary, normalizeForest, restoreAlbumLamp } from "./sim/forest.js";
 import { emptyFrost, normalizeFrost } from "./sim/frost.js";
+import { emptyLodger, normalizeLodger } from "./sim/lodger.js";
 import { normalizeKram } from "./sim/kram.js";
 import { normalizeQuests } from "./sim/expansion.js";
 import { normalizeAdventure } from "./sim/mine.js";
@@ -129,6 +130,8 @@ export function defaultState(seed = newSeed()) {
     las: emptyForest(),
     // Mrozy (Analiza 14, M1): dzień listu z ostrzeżeniem i licznik zmarzniętych roślin — sim/frost.js.
     frost: emptyFrost(),
+    // Koza Kamerdyner w domu (nagroda eventu „Noc Żywych Warzyw”): wybrana pomoc i dzień powitania — sim/lodger.js.
+    lokator: emptyLodger(),
     tutorial: { letters: [], seen: [], goals: [] },
     report: null,
     savedAt: 0,
@@ -317,6 +320,8 @@ export function loadState(input) {
     las: normalizeForest(raw.las),
     // Mrozy (Analiza 14, M1): stary zapis bez `frost` — list z ostrzeżeniem jeszcze nie przyszedł, mróz nie działa.
     frost: normalizeFrost(raw.frost),
+    // Lokator z eventu: stary zapis bez `lokator` — domyślna pomoc, jeszcze bez powitania.
+    lokator: normalizeLodger(raw.lokator),
     // `goals` — zrobione zadania od Wujka Romana (sim/tutorial.js, etap F8).
     tutorial: {
       ...tutorial,

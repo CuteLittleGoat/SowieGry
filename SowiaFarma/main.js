@@ -107,7 +107,7 @@ import { createKitchenSheets } from "./ui/kitchen.js";
 import { createFriendSheets, thresholdNote } from "./ui/friends.js";
 import { createTreeSheets } from "./ui/tree.js";
 import { createExpansionSheets } from "./ui/expansion.js";
-import { createEventPortal } from "./ui/event-portal.js";
+import { createEventPlace } from "./ui/event-place.js";
 import { createPenSheets } from "./ui/pen.js";
 import { clientGenitive, createLaundrySheets, robotEventText } from "./ui/laundry.js";
 import { laundryAnimated } from "./render/laundry.js";
@@ -180,7 +180,9 @@ import { syncAreas, tileAt, tilesOf } from "./sim/areas.js";
 import { bagFree, bagStatus, deliver, ownsDevice } from "./sim/bag.js";
 import { advanceDay } from "./sim/day.js";
 import { boxCrops, claimButikDecor, festivalToday, refillOrders, shopOpen } from "./sim/economy.js";
+import { LODGER } from "./data/lodger.js";
 import { SHOPS } from "./data/npcs.js";
+import { hasLodger, setLodger } from "./sim/lodger.js";
 import { shoo } from "./sim/pests.js";
 import { GOALS, checkGoals, currentGoal } from "./sim/tutorial.js";
 import { WEATHERS } from "./sim/weather.js";
@@ -191,6 +193,7 @@ import { createZnajdzka } from "../SowieEventy/silnik/znajdzka.js";
 import { CLINIC_SOON, hintFor, dayLabel, laundrySoonText } from "./ui/texts.js";
 import { iconElement, iconRatio } from "./ui/icons.js";
 import { abilityIcon, gemIcon, heartsRow, mapIcon } from "./ui/svg-icons.js";
+import { createLodger } from "./ui/lodger.js";
 import { createSheets } from "./ui/sheets.js";
 import { renderToolbar } from "./ui/toolbar.js";
 import { bindGestures } from "./world/gestures.js";
@@ -295,9 +298,21 @@ const items = createItemPainter({ crops });
 const weatherLayer = createWeatherLayer();
 const clueArt = createZnajdzka({ rysunek: () => tropy.rysunek(), gotowe: () => markDirty() });
 const kettleArt = createZnajdzka({ rysunek: () => tropy.przedmiot()?.svg || null, gotowe: () => markDirty() });
+// Koza Kamerdyner, która mieszka w domu po evencie „Noc Żywych Warzyw” (ui/lodger.js); bez tej nagrody nic nie robi.
+const lodger = createLodger({
+  sheets: { show: (options) => sheets.show(options) },
+  state: () => state,
+  play: (name, options) => play(name, options),
+  save: () => {
+    markDirty();
+    save();
+  },
+  markDirty: () => markDirty(),
+});
 const renderer = createWorldRenderer({
   clue: clueArt,
   kettle: kettleArt,
+  lodger,
   canvas,
   view,
   camera,
@@ -375,8 +390,9 @@ const tropy = createTropy({ gameId: GAME_ID, cloud, toasts, play: (name) => play
 let eventCrates = [];
 const cratesHere = () =>
   eventCrates.length ? cratesOn(scene, eventCrates, { forest: forestOpen(state), krok: portal.krok() }) : [];
-// Portal Sowiedźmina (Analiza 21): pierwsza scena, rzeczy z własnymi rysunkami, ślady i amulet; bez eventu nic nie robi.
-const portal = createEventPortal({
+// Portal Sowiedźmina (pierwsza scena, rzeczy z własnymi rysunkami, ślady i amulet) albo namiot „Anty-Bul” (event z zombie);
+// bez eventu nic nie robi.
+const portal = createEventPlace({
   tropy,
   owl,
   stage,
@@ -418,6 +434,7 @@ function countForEvents() {
   const shooed = mineOf(state).shooed || {};
   setEventPlace(tropy.przedmiot()?.miejsce);
   setRewardClasses(REWARD_CLASS_IDS.filter((cls) => cloud?.profile?.()?.eventy?.nagrody?.[classKey(cls)]));
+  setLodger(Boolean(cloud?.profile?.()?.eventy?.nagrody?.[LODGER.reward]));
   tropy.licznik({
     noce: sleeps,
     plony: greens,
@@ -456,6 +473,13 @@ function showRewardMail() {
   sheets.rewardLetter(key, where);
   refresh();
   save({ immediate: true });
+}
+// Raz na otwarcie strony: Koza Kamerdyner już mieszka w domu, a Sówka jeszcze z nią nie rozmawiała.
+let lodgerNews = false;
+function announceLodger() {
+  if (lodgerNews || !hasLodger() || state.lokator.od || scene.kind !== "farma" || sheets.isOpen()) return;
+  lodgerNews = true;
+  toast("Koza Kamerdyner rozpakowała walizkę w Twoim domu. Stoi obok drzewka!", { priority: 1 });
 }
 tropy.onZmiana(() => {
   countForEvents();
@@ -1461,6 +1485,9 @@ function useObject(object) {
       sheets.board({ wagon: true });
     } else
       toast("Wózek Bartka czeka — Bartek znów będzie rozwozić zamówienia, gdy wasza przyjaźń urośnie do 10 kwiatków.");
+  } else if (object.kind === "lodger") {
+    play("koza-meee", { volume: 0.4, pitch: 0.8 });
+    lodger.talk();
   } else if (object.kind === "helperGoat") {
     // Kózka-pomocnica od Klementyny (P4b-2): co zebrała dziś rano (karta „Poranek”).
     const picked = (state.report?.events || []).find((event) => event.type === "helperGoat");
@@ -3297,8 +3324,10 @@ function ambient() {
   if (scene.kind === "pralnia") return laundryAnimated(state);
   // Przychodnia „Anty-Bul”: lekarze się ruszają, Niekciej chrapie.
   if (scene.kind === "przychodnia") return true;
+  // Koza Kamerdyner w domu oddycha, macha i liże znaczki.
+  if (scene.kind === "dom" && hasLodger()) return true;
   if (indoors()) return readyCount(state) > 0;
-  // Portal Sowiego Eventu kręci się i czka, a Sowiedźmin oddycha.
+  // Portal Sowiego Eventu kręci się i czka, a przy namiocie spacerują zaspane warzywa.
   if (portal.animowany()) return true;
   // Ulica i farma: mieszkańcy, kózki, goście i Henio ruszają się, gdy są w widoku.
   if (["miasto", "farma"].includes(scene.kind) && renderer.peopleInView()) return true;
@@ -3367,6 +3396,7 @@ function frame(time) {
   animator.update(dt);
   renderer.update(dt);
   showRewardMail();
+  announceLodger();
   if (!testHold) portal.krokCzasu(dt, { widoczny: !sheets.isOpen() && renderer.inFrame(PORTAL.wir.x, PORTAL.wir.y) });
   weatherLayer.update(dt, state.weather.today);
   if (!drag?.active && !owl.busy()) drag = null;
@@ -3583,7 +3613,7 @@ window.SowiaFarma = Object.freeze({
     return result;
   },
   board: () => Boolean(sheets.board()),
-  /** Portal Sowiego Eventu (ui/event-portal.js): stan i pominięcie pierwszej sceny. */
+  /** Portal albo namiot Sowiego Eventu (ui/event-place.js): stan i pominięcie pierwszej sceny. */
   portal: () => portal.stan(),
   skipIntro: () => portal.pominScene(),
   shop: (id) => {

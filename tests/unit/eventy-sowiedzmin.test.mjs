@@ -308,12 +308,12 @@ test("oblizane grządki: najwyżej trzy obsiane i suche, co dzień inne, bez zmi
 // ---------- Sowie Fiolki ----------
 
 test("eliksiry w Fiolkach: trzy plansze do ułożenia, coraz więcej kolorów", () => {
-  assert.deepEqual(Object.keys(ZLECENIA), ELIKSIRY);
   assert.deepEqual(
-    Object.values(ZLECENIA).map(({ options }) => options.kolory),
+    ELIKSIRY.map((id) => ZLECENIA[id].options.kolory),
     [4, 5, 6],
   );
-  for (const [id, { start, options }] of Object.entries(ZLECENIA)) {
+  for (const id of ELIKSIRY) {
+    const { start, options } = ZLECENIA[id];
     assert.ok(isValidStart([...start], options), id);
     const { solved, path } = solve([...start], options.pojemnosc);
     assert.ok(solved, id);

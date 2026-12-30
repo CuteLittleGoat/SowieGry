@@ -13,7 +13,8 @@
 //   widoczne jaki jest dzień i kiedy będzie zmiana pory roku.”), showcase (gablota na skamieniałości z kopalni — etap K6;
 //   `requires: "gablota"` — stoi w chatce dopiero po ulepszeniu w Stolarni), tree (Sowie Drzewko w doniczce — etap 3,
 //   P8: stuknięcie otwiera arkusz drzewka), oven (piekarnik w Kuchni — etap 4, KU3; `requires: "piekarnik"`; stuknięcie
-//   kuchenki, stołu albo piekarnika otwiera arkusz „Kuchnia”); w Pralni pod Bąbelkiem (etap 4, PR3): counter (lada
+//   kuchenki, stołu albo piekarnika otwiera arkusz „Kuchnia”), lodger (Koza Kamerdyner obok drzewka — `reward`: tylko
+//   z nagrodą eventu, stuknięcie otwiera rozmowę); w Pralni pod Bąbelkiem (etap 4, PR3): counter (lada
 //   z koszami), washer (balia albo pralka), dryer (suszarka — `requires: "suszarka"`), ironing (deska do prasowania),
 //   sewing (maszyna do szycia — `requires: "maszyna"`), line (sznurek na podwórku) — każdy otwiera arkusz „Pralnia”;
 //   w Przychodni „Anty-Bul” (2026-12-23): reception (rejestracja — Karta Pacjenta), doctor (lekarz `doctor` na swoim
@@ -24,6 +25,7 @@
 // Sceny zależą od poziomów (rozbudowa domu, rozmiar szklarni, palmiarnia, staw) — `sceneFor` buduje je z pamięcią.
 import { COUNTER_SPOTS, EXTRA_WASHERS, LINE_LENGTHS, ROBOTS } from "./laundry.js";
 import { DOCTORS, DOCTOR_IDS } from "./clinic.js";
+import { LODGER } from "./lodger.js";
 import { CLINIC, LAUNDRY } from "./town.js";
 import { DOM_NAMES, DOM_SLOTS, SZKLARNIA_SIZES } from "./upgrades.js";
 
@@ -94,6 +96,8 @@ export function houseScene(level = 0) {
     // Sowie Drzewko (etap 3, P8): drzewko w doniczce w prawym kącie chatki — 2 kafelki wysokości (korona nad
     // doniczką), kafelek nad nim zostaje wolny, żeby Sówka dochodziła do skrzyni także przy gablocie.
     { id: "drzewko", kind: "tree", name: "Sowie Drzewko", x: 7, y: 5, h: 2 },
+    // Koza Kamerdyner obok drzewka — tylko z nagrodą eventu „Noc Żywych Warzyw” (sim/lodger.js, `ownedRewards`).
+    { id: LODGER.id, kind: "lodger", name: LODGER.name, x: 6, y: 6, reward: LODGER.reward },
   ];
   if (rooms.length > 1) {
     objects.push({ id: "telewizor", kind: "tv", name: "Telewizor", x: 13, y: 3, w: 2 });

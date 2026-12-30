@@ -75,7 +75,8 @@ export function createEventPortal(host) {
 
   /** Po każdej zmianie eventu, sceny albo licznika: czy portal stoi, rysunki eventu i przycisk amuletu. */
   function odswiez() {
-    portal = tropy.portal();
+    const teraz = tropy.portal();
+    portal = teraz?.event.portal === true ? teraz : null;
     if (!portal) {
       swiat = null;
       wczytywany = "";

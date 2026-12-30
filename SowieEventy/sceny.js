@@ -29,6 +29,10 @@ import { FABULA as fabulaSowiedzmin } from "./sowiedzmin/fabula.js";
 import { WYROK as finalSowiedzmin } from "./sowiedzmin/final.js";
 import * as grafikiSowiedzmin from "./sowiedzmin/grafiki.js";
 import { oknoPortalu } from "./sowiedzmin/portal.js";
+import { FABULA as fabulaZombie } from "./zombie/fabula.js";
+import { UMOWA as finalZombie } from "./zombie/final.js";
+import * as grafikiZombie from "./zombie/grafiki.js";
+import { oknoNamiotu } from "./zombie/namiot.js";
 
 const SCENY = Object.freeze({
   noir: Object.freeze({ fabula: fabulaNoir, grafiki: grafikiNoir, final: finalNoir }),
@@ -70,6 +74,13 @@ const SCENY = Object.freeze({
     final: finalDuszki,
     lowy: lowyNaStrychu,
     style: new URL("./duszki/duszki.css", import.meta.url).href,
+  }),
+  zombie: Object.freeze({
+    fabula: fabulaZombie,
+    grafiki: grafikiZombie,
+    final: finalZombie,
+    okno: oknoNamiotu,
+    style: new URL("./zombie/zombie.css", import.meta.url).href,
   }),
 });
 

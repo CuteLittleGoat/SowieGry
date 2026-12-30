@@ -85,6 +85,7 @@ import {
   frostForecast,
   friendLetterCards,
   helperGoatMorningText,
+  lodgerMorningText,
   morningLines,
   nextBirthdaysText,
   nextVisitorsText,
@@ -422,6 +423,15 @@ export function createSheets(ctx) {
       const text = helperGoatMorningText(event);
       if (!text) continue;
       const item = el("li", "farma-helper-line");
+      item.append(svgSpan(checkIcon({ big: true }), "farma-line-icon farma-svg"), el("span", "", text));
+      list.append(item);
+    }
+    // Koza Kamerdyner w domu (nagroda eventu, sim/lodger.js): podlane grządki, znaczki albo nasiona na tacy.
+    for (const event of events) {
+      if (event.type !== "lodger") continue;
+      const text = lodgerMorningText(event);
+      if (!text) continue;
+      const item = el("li", "farma-lodger-line");
       item.append(svgSpan(checkIcon({ big: true }), "farma-line-icon farma-svg"), el("span", "", text));
       list.append(item);
     }

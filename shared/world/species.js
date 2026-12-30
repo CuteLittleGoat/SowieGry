@@ -482,3 +482,50 @@ export function duszkolapTransform() {
   const recolor = paletteTransform(DUSZKOLAP_PALETTE);
   return (file, text) => (file === "sowa/cialo.svg" ? DUSZKOLAP_BODY_SVG : recolor(file, text));
 }
+
+// Sowa Zombie: zielonkawa z niewyspania, piżama w paski z łatą, opaska na oczy na czole, plaster i kiełek na głowie.
+export const ZOMBIE_PALETTE = Object.freeze({
+  dark: "#7fa9c9", // skrzydła (rękawy piżamy)
+  body: "#a3c48b",
+  face: "#eef6dc",
+  belly: "#fffdf4",
+  beak: "#f0a94a",
+});
+/** Kiełek, który wyrósł na głowie (środek dołu w 0, 0). */
+export const ZOMBIE_KIELEK = `<g stroke="#3b2f4a" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><path d="M0 2 Q-1 -6 1 -11" fill="none" stroke-width="4"/><path d="M1 -9 C-9 -8 -16 -14 -15 -21 C-7 -22 0 -17 1 -9 Z" fill="#7bc86c"/><path d="M1 -9 C1 -18 8 -24 16 -22 C17 -14 10 -8 1 -9 Z" fill="#9be08a"/></g>`;
+/** Tułów w kolorach `piora`, `uszy` i `twarz` (event zmienia je, gdy Sowa Zombie zdrowieje). */
+export const zombieBody = ({
+  piora = "#a3c48b",
+  uszy = "#84a86e",
+  twarz = "#eef6dc",
+} = {}) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128">
+  <g transform="translate(64 27)">${ZOMBIE_KIELEK}</g>
+  <g stroke="#3b2f4a" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M36 46 L21 24 Q38 25 52 35 Z" fill="${uszy}"/>
+    <path d="M92 46 L107 24 Q90 25 76 35 Z" fill="${uszy}"/>
+    <path d="M64 26 C92 26 106 46 106 74 C106 102 88 118 64 118 C40 118 22 102 22 74 C22 46 36 26 64 26 Z" fill="${piora}"/>
+  </g>
+  <path d="M64 44 C58 38 50 36 44 37 C32 39 26 48 26 58 C26 70 36 78 46 78 C54 78 60 74 64 70 C68 74 74 78 82 78 C92 78 102 70 102 58 C102 48 96 39 84 37 C78 36 70 38 64 44 Z" fill="${twarz}"/>
+  <path d="M23 78 C34 87 48 91 64 91 C80 91 94 87 105 78 C105 101 90 118 64 118 C38 118 23 101 23 78 Z" fill="#a9cfe8"/>
+  <path d="M33 85.6 C33 96 37 106 43 112.6 M48 90 C48 100 49 110 51 116 M80 90 C80 100 79 110 77 116 M95 85.6 C95 96 91 106 85 112.6" fill="none" stroke="#ffffff" stroke-width="5"/>
+  <g stroke="#3b2f4a" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M23 78 C34 87 48 91 64 91 C80 91 94 87 105 78 C105 101 90 118 64 118 C38 118 23 101 23 78 Z" fill="none"/>
+    <path d="M64 97 V117" fill="none" stroke-width="2.6"/>
+    <path d="M30 80 C40 87 50 90 61 90.4 L56 104 C46 101 36 95 30 80 Z M98 80 C88 87 78 90 67 90.4 L72 104 C82 101 92 95 98 80 Z" fill="#7fa9c9"/>
+    <g stroke-width="2.2"><circle cx="69.6" cy="103" r="2.6" fill="#ffd23f"/><circle cx="69.6" cy="111.6" r="2.6" fill="#ffd23f"/></g>
+    <g transform="rotate(-9 43 105)"><rect x="37" y="99.6" width="12" height="11" rx="1.6" fill="#ffb35c" stroke-width="2.2"/><path d="M40 97.4 V101 M46 97.4 V101 M40 109.4 V113 M46 109.4 V113" stroke-width="1.6"/></g>
+  </g>
+  <path d="M27 46 Q44 31 64 31 Q84 31 101 46" fill="none" stroke="#3b2f4a" stroke-width="5.4" stroke-linecap="round"/><path d="M27 46 Q44 31 64 31 Q84 31 101 46" fill="none" stroke="#6b5ba8" stroke-width="2" stroke-linecap="round"/>
+  <path d="M42 33 Q47 24 58 26 Q64 28 70 26 Q81 24 86 33 Q83 42 73 40.4 Q67 39.4 64 36 Q61 39.4 55 40.4 Q45 42 42 33 Z" fill="#8f7fd0" stroke="#3b2f4a" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M48 32 Q53 36.4 58 32 M70 32 Q75 36.4 80 32" fill="none" stroke="#3b2f4a" stroke-width="2.4" stroke-linecap="round"/>
+  <g transform="rotate(28 97 66)"><rect x="89" y="69" width="16" height="7" rx="3.5" fill="#ffd9b8" stroke="#3b2f4a" stroke-width="2.2"/><path d="M95 69.4 V75.6 M99 69.4 V75.6" stroke="#d99f78" stroke-width="1.4"/></g>
+  <ellipse cx="35" cy="75.4" rx="6" ry="3.2" fill="#ff9fb2"/>
+  <path d="M57 70 Q64 67 71 70 Q68 77 64 81 Q60 77 57 70 Z" fill="#f0a94a" stroke="#3b2f4a" stroke-width="3" stroke-linejoin="round"/>
+</svg>`;
+export const ZOMBIE_BODY_SVG = zombieBody();
+
+/** Zmiana wyglądu dla atlasu — skórka „Sowa Zombie”: tułów w piżamie z kiełkiem na głowie, reszta części w palecie. */
+export function zombieTransform() {
+  const recolor = paletteTransform(ZOMBIE_PALETTE);
+  return (file, text) => (file === "sowa/cialo.svg" ? ZOMBIE_BODY_SVG : recolor(file, text));
+}

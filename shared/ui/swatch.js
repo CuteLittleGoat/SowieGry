@@ -197,3 +197,24 @@ export function duszkolapSwatch(className = "menu-shop-swatch") {
     <path d="M20 29 L24 29 L22 32.6 Z" fill="#f59e3b" stroke="#3b2f4a" stroke-width="1.2" stroke-linejoin="round"/>
   </svg>`;
 }
+
+/**
+ * Mała Sowa Zombie — skórka z eventu „Noc Żywych Warzyw”: zielona, niewyspana główka z opaską na czole, kiełkiem, plastrem
+ * i piżamą w paski — inline SVG 44 × 44.
+ */
+export function zombieSwatch(className = "menu-shop-swatch") {
+  return `<svg class="${className}" viewBox="0 0 44 44" aria-hidden="true">
+    <path d="M22 11 Q21.4 7.6 22.4 5" fill="none" stroke="#3b2f4a" stroke-width="2.4" stroke-linecap="round"/><path d="M22.3 6 C17.6 6.4 14.4 4 14.8 .9 C18.6 .4 21.8 2.4 22.3 6 Z" fill="#7bc86c" stroke="#3b2f4a" stroke-width="1.4" stroke-linejoin="round"/><path d="M22.3 6 C22.4 2 25.6 -.2 29.4 .8 C29.8 4.4 26.6 6.8 22.3 6 Z" fill="#9be08a" stroke="#3b2f4a" stroke-width="1.4" stroke-linejoin="round"/>
+    <circle cx="22" cy="25.4" r="16.2" fill="#a3c48b" stroke="#3b2f4a" stroke-width="2.5"/>
+    <path d="M22 20.4 C17 15.4 9 16.4 9 24.4 C9 31.4 17 33.4 22 29.4 C27 33.4 35 31.4 35 24.4 C35 16.4 27 15.4 22 20.4 Z" fill="#eef6dc"/>
+    <path d="M7 32 Q14 36.8 22 36.8 Q30 36.8 37 32 Q33.6 41.6 22 41.6 Q10.4 41.6 7 32 Z" fill="#cfe3f5" stroke="#3b2f4a" stroke-width="1.6" stroke-linejoin="round"/>
+    <path d="M13 36 V39.4 M18 36.8 V41 M26 36.8 V41 M31 36 V39.4" stroke="#7fa9c9" stroke-width="1.8" stroke-linecap="round"/><circle cx="22" cy="39" r="1.3" fill="#ffd23f" stroke="#3b2f4a" stroke-width=".8"/>
+    <path d="M7.4 19 C11.6 13 16.6 11.4 22 11.4 C27.4 11.4 32.4 13 36.6 19" fill="none" stroke="#3b2f4a" stroke-width="5.4"/><path d="M7.4 19 C11.6 13 16.6 11.4 22 11.4 C27.4 11.4 32.4 13 36.6 19" fill="none" stroke="#9b7fd0" stroke-width="2.8"/>
+    <path d="M14.6 14 q1.8 1.8 3.8 .4 M25.6 14.4 q2 1.4 3.8 -.4" fill="none" stroke="#3b2f4a" stroke-width="1.2" stroke-linecap="round"/>
+    <circle cx="16" cy="24.4" r="4.6" fill="#ffffff" stroke="#3b2f4a" stroke-width="1.4"/><circle cx="28" cy="24.4" r="4.6" fill="#ffffff" stroke="#3b2f4a" stroke-width="1.4"/>
+    <circle cx="16.4" cy="26" r="2.1" fill="#3b2f4a"/><circle cx="28.4" cy="26" r="2.1" fill="#3b2f4a"/>
+    <path d="M11.2 24.6 A4.8 4.8 0 0 1 20.8 24.6 Z M23.2 23.6 A4.8 4.8 0 0 1 32.8 23.6 Z" fill="#84a86e" stroke="#3b2f4a" stroke-width="1.3" stroke-linejoin="round"/>
+    <path d="M20 29 L24 29 L22 32.6 Z" fill="#f0a94a" stroke="#3b2f4a" stroke-width="1.2" stroke-linejoin="round"/>
+    <g transform="rotate(24 32 31.4)"><rect x="28.4" y="29.8" width="7.2" height="3.2" rx="1.6" fill="#ffd9b8" stroke="#3b2f4a" stroke-width="1.1"/></g>
+  </svg>`;
+}

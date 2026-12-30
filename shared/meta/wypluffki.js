@@ -18,6 +18,7 @@ import {
   POSTAPO_PALETTE,
   DUSZKOLAP_PALETTE,
   SOWIEDZMIN_PALETTE,
+  ZOMBIE_PALETTE,
 } from "../world/species.js";
 
 export const WYPLUFFKI_VERSION = 1;
@@ -168,6 +169,15 @@ export const CATALOG = Object.freeze([
     "legendarny",
     "Kombinezon, czołówka i odkurzacz babci w kwiatki. Babcia nic nie wie. Nagroda za Pogotowie Duszkowe.",
     { colors: DUSZKOLAP_PALETTE, pattern: "duszkolap", event: "duszki" },
+  ),
+  // Nagroda za Sowi Event „Noc Żywych Warzyw” — jak wyżej, nigdy nie jest w sprzedaży.
+  item(
+    "skorka:zombie",
+    "Sowa Zombie",
+    0,
+    "legendarny",
+    "Piżama w paski, opaska do spania i kiełek na głowie. Muuus! Nagroda za Noc Żywych Warzyw.",
+    { colors: ZOMBIE_PALETTE, pattern: "zombie", event: "zombie" },
   ),
   skin(
     "skorka:teczowa",

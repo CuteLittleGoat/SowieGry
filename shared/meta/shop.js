@@ -14,6 +14,7 @@ import {
   postapoTransform,
   duszkolapTransform,
   sowiedzminTransform,
+  zombieTransform,
   speciesById,
   speciesTransform,
 } from "../world/species.js";
@@ -148,6 +149,7 @@ export function reconcileLooks({ cloud, wallet } = {}) {
  * (`cyberpunkTransform`), „Sowa Postapo” (`"postapo"`) — kurtka bez jednego rękawa (`postapoTransform`), „Sowiedźmin”
  * (`"sowiedzmin"`) — biała kitka, kubraczek z ćwiekami, amulet i dwa miecze (`sowiedzminTransform`), „Sowa Duszkołap”
  * (`"duszkolap"`) — kombinezon, czołówka i odkurzacz (`duszkolapTransform`),
+ * „Sowa Zombie” (`"zombie"`) — piżama w paski, opaska do spania i kiełek na głowie (`zombieTransform`),
  * inne — przekolorowanie części Sówki paletą skórki.
  */
 export function skinTransform(skin, dayKey = "") {
@@ -159,6 +161,7 @@ export function skinTransform(skin, dayKey = "") {
   if (skin?.pattern === "postapo") return postapoTransform();
   if (skin?.pattern === "sowiedzmin") return sowiedzminTransform();
   if (skin?.pattern === "duszkolap") return duszkolapTransform();
+  if (skin?.pattern === "zombie") return zombieTransform();
   return paletteTransform(skinColors(skin, dayKey));
 }
 

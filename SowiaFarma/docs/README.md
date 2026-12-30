@@ -1189,6 +1189,33 @@ przyjąć zlecenie i zobaczyć, co dalej. Wykrzyknik nad głową znaczy, że ma 
 jak każdego stracha, na polu albo w ogrodzie. Odstrasza gołębie w promieniu **pięciu** kratek. Wiosną, latem, jesienią i zimą wygląda
 inaczej. Nie da się go kupić ani wyrzucić.
 
+## Noc Żywych Warzyw — namiot „Anty-Bul”
+
+Gdy trwa ten event, na farmie poniżej domu, przy drodze do Sowiogrodu, stoi **biały namiot** przychodni „Anty-Bul” (na nowej farmie
+od drugiego dnia). Czekają przy nim dr Bulisław i Sowa Zombie. Stuknij namiot, żeby przyjąć dyżur i zobaczyć, co dalej. Wykrzyknik
+nad namiotem znaczy, że lekarze mają dla Ciebie coś do zrobienia już teraz.
+
+- **Nocna obrona pola** jest w okienku namiotu. Na pierwszą noc nie trzeba czekać, a przed każdą następną połóż Sówkę spać.
+  Zombiaki usypia się poduszkami: stuknij w nie. Twoje prawdziwe grządki są bezpieczne.
+- **Badania** (mikroskop, bank śliny, ziewnięcie do słoika) też są w namiocie, a lek miesza się w Sowich Fiolkach.
+- Po ścieżce spacerują zaspane warzywa. Niczego nie psują i nie przeszkadzają. Po wyleczeniu podskakują z radości.
+
+Cały event opisuje instrukcja Sowich Eventów.
+
+## Koza Kamerdyner w domu
+
+Po evencie „Noc Żywych Warzyw” Koza Kamerdyner zamieszka w Twoim domu na zawsze. Stoi obok Sowiego Drzewka. Stuknij ją, żeby
+porozmawiać i wybrać, w czym ma pomagać każdego ranka:
+
+| Pomoc      | Co robi rano                                                 |
+| ---------- | ------------------------------------------------------------ |
+| Podlewanie | podlewa 3 suche grządki na polu                              |
+| Znaczki    | nakleja znaczki na pocztę Sowiogrodu i przynosi 60 Dziupaków |
+| Taca       | przynosi 2 nasiona na pole, dobre na tę porę roku            |
+
+Pomaga w jednej rzeczy naraz. Możesz ją zmienić, kiedy chcesz, a zmiana działa od następnego ranka. Co zrobiła, przeczytasz
+na karcie „Poranek”. Codziennie ma też nowe zdanie do powiedzenia. Zostaje w domu także po „Zacznij od nowa”.
+
 ## Plecak i skrzynia
 
 - Plecak ma na start **12 miejsc** (stos do 99 sztuk — kolejne marchewki dokładają się do tego samego stosu). Na górze plecaka

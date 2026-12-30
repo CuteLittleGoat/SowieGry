@@ -48,6 +48,7 @@ import {
   postapoSwatch,
   duszkolapSwatch,
   sowiedzminSwatch,
+  zombieSwatch,
 } from "../ui/swatch.js";
 import { SPECIES } from "../world/species.js";
 import { WYPLUFFKA_SVG, vipIcon } from "./art.js";
@@ -310,6 +311,7 @@ export function tileArt(tile) {
   if (tile.pattern === "postapo") return postapoSwatch("dz-tile-swatch");
   if (tile.pattern === "sowiedzmin") return sowiedzminSwatch("dz-tile-swatch");
   if (tile.pattern === "duszkolap") return duszkolapSwatch("dz-tile-swatch");
+  if (tile.pattern === "zombie") return zombieSwatch("dz-tile-swatch");
   if (tile.colors) return owlSwatch(tile.colors, "dz-tile-swatch");
   return `<span class="dz-tile-icon" aria-hidden="true">${tile.icon || uiIcon("prezent")}</span>`;
 }

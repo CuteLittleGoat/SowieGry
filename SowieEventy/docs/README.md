@@ -10,7 +10,7 @@ Specjalne historie, które łączą gry SowieGry. Nie ma ich na co dzień: włą
 4. Postęp jest zawsze pod tą samą kartą. Są tam też podpowiedzi i przycisk **Graj**.
 5. Gdy masz komplet, wróć do Dziupli i dokończ historię. Nagroda zostaje z Tobą na zawsze.
 
-Zadania robisz w dowolnej kolejności (tylko u Sowiedźmina są dwie części po kolei, a duszka trzeba najpierw wytropić), także na kilku telefonach. Bez internetu też się liczą — wyślą się później.
+Zadania robisz w dowolnej kolejności (tylko u Sowiedźmina są dwie części po kolei, duszka trzeba najpierw wytropić, a w namiocie „Anty-Bul” zawsze jest jedno zadanie naraz), także na kilku telefonach. Bez internetu też się liczą — wyślą się później.
 
 Admin może event wyłączyć i włączyć (nic nie ginie) albo powtórzyć od nowa. Po powtórce zaczynasz od zera, ale zdobyte
 nagrody masz dalej.
@@ -197,3 +197,43 @@ Nagrody zostają na zawsze:
 - **Lampka z duszkami** — zawiesisz ją od razu po finale, a potem zmienisz w Dekoratorze (miejsce „Sufit”).
 
 Gdy złapiesz duszki drugi raz i kolejne, dostajesz 15 piórek i nową pieczątkę.
+
+## Noc Żywych Warzyw
+
+Na polu wybuchła zaraza. Wszystko, co polizała Koza Kamerdyner, wstaje o północy i szuka wolnej grządki, żeby się wyspać.
+Twojej grządki. Zombiaki nie gryzą, tylko ziewają. Pomóż lekarzom z przychodni „Anty-Bul” obronić pole i znaleźć lek.
+
+Dyżur przyjmiesz w Dziupli albo w **białym namiocie** na **Sowiej Farmie**. Stoi poniżej domu, przy drodze do Sowiogrodu (na zupełnie
+nowej farmie od drugiego dnia). Stuknij namiot, a lekarze powiedzą, co teraz robić.
+
+| Zadanie                 | Co zrobić                                                                          |
+| ----------------------- | ---------------------------------------------------------------------------------- |
+| Pierwsza noc            | obroń pole poduszkami                                                              |
+| Pod mikroskopem         | znajdź zarazek w muszce, w trzech kroplach rosy                                    |
+| Druga noc               | prześpij noc na Farmie i wróć do namiotu; idą cebule w piżamach                    |
+| Bank śliny              | sprawdź, od czego pocieknie ślinka Kozie Kamerdyner                                |
+| Lek na zombie, wersja 1 | ułóż receptę w **Sowich Fiolkach**, na karcie „Recepta z „Anty-Bulu””              |
+| Trzecia noc             | prześpij noc na Farmie; idzie Wielka Dynia                                         |
+| Brakujący składnik      | złap do słoika trzy ziewnięcia Niekcieja: zamknij słoik, gdy kreska jest na złotym |
+| Wielkie leczenie        | prześpij noc na Farmie i podlej wszystkich lekiem                                  |
+
+**Jak bronić pola**
+
+- Stuknij zombiaka, a poleci w niego poduszka. Trafiony zasypia i trafia na nosze. Na komputerze możesz rzucać Spacją.
+- Ziemniak i kalafior potrzebują dwóch poduszek, cebula trzech, bo ma na sobie trzy piżamy.
+- Ktoś położył się na grządce? Dwie poduszki i grządka jest wolna.
+- Od Wielkiej Dyni poduszki się odbijają. Stuknij Niekcieja w rogu pola, a jego ziewnięcie ją uśpi.
+- **Pomóż mi**: dr Klekot też rzuca. Stuknięte drugi raz spowalnia zombiaki.
+- Gdy zachrapią wszystkie grządki, nic nie przepada. Ta sama noc zaczyna się od nowa i jest lżejsza.
+
+Twoim prawdziwym grządkom nic się nie dzieje. Warzywa, które w dzień spacerują po ścieżce, też niczego nie psują.
+
+Na koniec wróć do Dziupli i spisz z Kozą Kamerdyner umowę o pracę. Każda odpowiedź jest dobra.
+
+Nagrody zostają na zawsze:
+
+- strój **Sowa Zombie** do założenia w Szafie;
+- **Koza Kamerdyner zamieszka w Twoim domu na Farmie** i codziennie rano w czymś pomoże. Stoi przy Sowim Drzewku. Stuknij
+  ją i wybierz: podlewanie, znaczki albo taca z nasionami. Więcej w instrukcji Sowiej Farmy.
+
+Gdy wyleczysz warzywa drugi raz i kolejne, dostajesz 15 piórek i nową pieczątkę.

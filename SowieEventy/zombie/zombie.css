@@ -1,0 +1,835 @@
+/* Event „Noc Żywych Warzyw” — wygląd w Sowiej Dziupli i w oknie namiotu na Farmie: miętowe płótno przychodni, granatowa noc
+   i nocne pole, na które lecą poduszki. */
+.se-karta[data-event-karta="zombie"] {
+  background: #cdeee2;
+}
+
+.se-zombie.se-arkusz {
+  background: linear-gradient(180deg, #2f3566, #4b7a68);
+}
+
+.se-zombie .se-scena {
+  background: #fff8ea;
+}
+
+.se-zombie .se-kwestia,
+.se-zombie .se-postep,
+.se-zombie .se-wybor,
+.se-zombie .se-nagroda,
+.se-zombie .se-dowod {
+  background: #fff9ea;
+}
+
+.se-zombie .se-dowod:not(.is-znaleziony) {
+  background: #e2efe6;
+}
+
+.se-zombie .se-dowod-obraz {
+  background: #ffffff;
+}
+
+.se-zombie .se-przycisk {
+  background: #cdeee2;
+}
+
+.se-zombie .se-przycisk.is-glowny {
+  background: #ffd23f;
+}
+
+.se-zombie .se-przycisk:disabled {
+  opacity: 0.55;
+}
+
+.se-zombie .se-rozdzial h3 {
+  color: #ffffff;
+}
+
+.se-zombie .se-podejrzany {
+  background: #dff3e6;
+}
+
+.se-zombie .se-podejrzany.is-dobra {
+  background: #ffe9a0;
+}
+
+/* Wyleczona marchewka nie może przestać tańczyć. */
+.se-tanczy > g {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+}
+
+.se-tanczy {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: se-tanczy 0.42s ease-in-out infinite alternate;
+}
+
+@keyframes se-tanczy {
+  from {
+    transform: rotate(-9deg);
+  }
+
+  to {
+    transform: rotate(9deg) translateY(-6px);
+  }
+}
+
+/* --- okno w namiocie na Farmie --- */
+.se-zombie .se-portal > * + *,
+.se-badanie > * + *,
+.se-obrona > * + * {
+  margin-top: 10px;
+}
+
+.se-zombie .se-portal .se-kwestia {
+  margin-bottom: 0;
+}
+
+.se-zombie .se-portal-tytul {
+  margin-bottom: 0;
+  font-weight: 700;
+}
+
+/* Osiem zadań: zrobione mają rysunek, reszta znak zapytania. */
+.se-dyzur {
+  display: grid;
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+  gap: 5px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.se-dyzur li {
+  position: relative;
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1;
+  border: 2px dashed var(--kontur, #3b2f4a);
+  border-radius: 9px;
+  background: #e2efe6;
+  color: #3b2f4a;
+  font-weight: 700;
+  font-size: 17px;
+}
+
+.se-dyzur li.is-zbadany {
+  border-style: solid;
+  background: #ffffff;
+}
+
+.se-dyzur svg {
+  display: block;
+  width: 88%;
+  height: auto;
+}
+
+.se-zombie .se-ukryte {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* --- nocna obrona pola --- */
+.se-obrona .se-kwestia {
+  min-height: 62px;
+  font-size: 16px;
+}
+
+.se-pole {
+  position: relative;
+  box-sizing: border-box;
+  overflow: hidden;
+  width: min(100%, 48vh);
+  min-width: min(100%, 250px);
+  aspect-ratio: 320 / 380;
+  margin: 10px auto 0;
+  border: 3px solid var(--kontur, #3b2f4a);
+  border-radius: 16px;
+  background: #4b7a68;
+  cursor: crosshair;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+@supports (height: 1dvh) {
+  .se-pole {
+    width: min(100%, 48dvh);
+  }
+}
+
+.se-pole:focus-visible {
+  outline: 3px solid #6b3fb8;
+  outline-offset: 2px;
+}
+
+.se-pole svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+.se-pole .se-pole-tlo {
+  position: absolute;
+  inset: 0;
+  height: 100%;
+  pointer-events: none;
+}
+
+.se-fala {
+  z-index: 500;
+}
+
+.se-fala path {
+  fill: #d9ccf5;
+  fill-opacity: 0.6;
+}
+
+.se-zombiak,
+.se-rzut,
+.se-puch {
+  position: absolute;
+  top: 0;
+  left: 0;
+  pointer-events: none;
+  will-change: transform;
+}
+
+.se-rzut {
+  z-index: 520;
+}
+
+.se-puch {
+  z-index: 510;
+}
+
+.se-zombiak > svg {
+  transform-origin: 50% 85%;
+  transition: opacity 0.4s;
+}
+
+.se-zombiak.is-trafiony > svg {
+  animation: se-puff 0.22s ease-out;
+}
+
+.se-zombiak.is-ziewa > svg {
+  animation: se-ziewa 0.9s ease-in-out infinite alternate;
+}
+
+.se-zombiak[data-stan="spi"] > svg {
+  animation: se-chrapie 0.8s ease-in-out infinite alternate;
+}
+
+@keyframes se-puff {
+  from {
+    transform: scale(1.2, 0.8);
+  }
+}
+
+@keyframes se-ziewa {
+  to {
+    transform: scale(0.94, 1.1);
+  }
+}
+
+@keyframes se-chrapie {
+  to {
+    transform: scale(1.06, 0.95);
+  }
+}
+
+.se-puch i {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 34%;
+  aspect-ratio: 1;
+  border: 2px solid var(--kontur, #3b2f4a);
+  border-radius: 50%;
+  background: #ffffff;
+  animation: se-puch 0.5s ease-out forwards;
+}
+
+.se-puch.is-lek i {
+  background: #8fdc9a;
+}
+
+.se-puch i:nth-child(1) {
+  --dx: -110%;
+  --dy: -90%;
+}
+
+.se-puch i:nth-child(2) {
+  --dx: 60%;
+  --dy: -120%;
+}
+
+.se-puch i:nth-child(3) {
+  --dx: 90%;
+  --dy: 20%;
+}
+
+.se-puch i:nth-child(4) {
+  --dx: -150%;
+  --dy: 20%;
+}
+
+.se-puch i:nth-child(5) {
+  --dx: -30%;
+  --dy: 60%;
+}
+
+@keyframes se-puch {
+  from {
+    transform: translate(-50%, -50%) scale(0.5);
+  }
+
+  to {
+    opacity: 0;
+    transform: translate(var(--dx), var(--dy)) scale(0.8);
+  }
+}
+
+.se-grzadka {
+  position: absolute;
+  width: 11%;
+  pointer-events: none;
+  transform: translate(-50%, -88%);
+}
+
+.se-grzadka.is-zajeta {
+  width: 18%;
+}
+
+.se-sowka-rzuca {
+  position: absolute;
+  bottom: -2%;
+  left: 50%;
+  z-index: 400;
+  width: 17%;
+  pointer-events: none;
+  transform: translateX(-50%);
+}
+
+.se-sowka-rzuca > svg:nth-child(2):last-child {
+  position: relative;
+}
+
+.se-obrona[data-obrona="leczenie"] .se-sowka-rzuca > svg:first-child {
+  position: absolute;
+  bottom: 42%;
+  left: 62%;
+  width: 92%;
+}
+
+.se-sowka-rzuca.is-rzuca {
+  animation: se-rzuca 0.22s ease-out;
+}
+
+@keyframes se-rzuca {
+  50% {
+    transform: translate(-50%, -14%) rotate(-5deg);
+  }
+}
+
+.se-niekciej {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  z-index: 410;
+  width: 27%;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  touch-action: none;
+}
+
+.se-niekciej:focus-visible {
+  outline: 3px solid #ffd23f;
+  border-radius: 12px;
+}
+
+.se-niekciej svg {
+  pointer-events: none;
+}
+
+.se-niekciej.is-gotowy {
+  animation: se-gotowy 0.7s ease-in-out infinite alternate;
+}
+
+.se-niekciej.is-gotowy::before {
+  position: absolute;
+  inset: 8%;
+  z-index: -1;
+  border-radius: 50%;
+  background: rgb(255 210 63 / 0.55);
+  content: "";
+}
+
+@keyframes se-gotowy {
+  to {
+    transform: scale(1.07);
+  }
+}
+
+.se-pole-licznik {
+  position: absolute;
+  bottom: 6px;
+  left: 8px;
+  z-index: 420;
+  margin: 0;
+  padding: 2px 8px;
+  border: 2px solid var(--kontur, #3b2f4a);
+  border-radius: 10px;
+  background: #fff9ea;
+  color: #3b2f4a;
+  font-size: 14px;
+  pointer-events: none;
+}
+
+.se-pole::after {
+  position: absolute;
+  inset: 0;
+  z-index: 530;
+  background: linear-gradient(180deg, rgb(255 214 153 / 0.75), rgb(255 240 200 / 0.2));
+  content: "";
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 1.4s ease-out;
+}
+
+.se-pole.is-swit::after {
+  opacity: 1;
+}
+
+.se-pole.is-chrapie::after {
+  background: rgb(47 53 102 / 0.55);
+  opacity: 1;
+}
+
+/* --- badania --- */
+.se-okular {
+  box-sizing: border-box;
+  width: min(100%, 44vh);
+  min-width: min(100%, 240px);
+  margin: 0 auto;
+  padding: 10px;
+  border: 3px solid var(--kontur, #3b2f4a);
+  border-radius: 50%;
+  background: #6b7fa8;
+}
+
+.se-kropla {
+  position: relative;
+  box-sizing: border-box;
+  aspect-ratio: 1;
+  overflow: hidden;
+  border: 3px solid var(--kontur, #3b2f4a);
+  border-radius: 50%;
+  background: radial-gradient(circle at 34% 28%, #ffffff 0 9%, #dff6ff 26%, #b9e6f7);
+}
+
+.se-zarazek {
+  position: absolute;
+  width: 23%;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  touch-action: manipulation;
+  transform: translate(-50%, -50%);
+}
+
+.se-zarazek svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  animation: se-plywa 1.9s ease-in-out var(--po, 0s) infinite alternate;
+}
+
+.is-szara .se-zarazek:not(.is-swieci, .is-znaleziony) svg {
+  filter: grayscale(1);
+}
+
+.se-zarazek:focus-visible {
+  outline: 3px solid #6b3fb8;
+  border-radius: 50%;
+}
+
+.se-zarazek.is-niewinny {
+  opacity: 0.45;
+}
+
+.se-zarazek.is-swieci::before,
+.se-zarazek.is-znaleziony::before {
+  position: absolute;
+  inset: -12%;
+  z-index: -1;
+  border-radius: 50%;
+  background: #ffd23f;
+  content: "";
+}
+
+.se-zarazek.is-znaleziony svg {
+  animation: se-ucieka 1s 0.2s ease-in forwards;
+}
+
+.se-kropla.is-kraza {
+  animation: se-kraza 24s linear infinite;
+}
+
+/* Zarazki krążą z kroplą, ale zostają prosto. */
+.se-kropla.is-kraza .se-zarazek {
+  animation: se-prosto 24s linear infinite;
+}
+
+@keyframes se-plywa {
+  from {
+    transform: translate(-4%, 3%) rotate(-6deg);
+  }
+
+  to {
+    transform: translate(4%, -4%) rotate(6deg);
+  }
+}
+
+@keyframes se-ucieka {
+  40% {
+    transform: scale(1.2) rotate(-10deg);
+  }
+
+  to {
+    opacity: 0;
+    transform: translateY(-160%) scale(0.6);
+  }
+}
+
+@keyframes se-kraza {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes se-prosto {
+  from {
+    transform: translate(-50%, -50%);
+  }
+
+  to {
+    transform: translate(-50%, -50%) rotate(-360deg);
+  }
+}
+
+.se-slina {
+  display: flex;
+  gap: 8px;
+  align-items: flex-end;
+  justify-content: center;
+  padding: 6px 10px;
+  border: 2px solid var(--kontur, #3b2f4a);
+  border-radius: 12px;
+  background: linear-gradient(180deg, #e6f7f0 0 82%, #c98f55 82%);
+}
+
+.se-slina > span {
+  display: block;
+  width: 142px;
+}
+
+.se-slina > .se-slina-sloik {
+  width: 78px;
+}
+
+.se-slina svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.se-proby {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.se-proby .se-podejrzany svg {
+  width: 72%;
+}
+
+.se-ziew {
+  position: relative;
+  height: 30px;
+  overflow: hidden;
+  border: 2px solid var(--kontur, #3b2f4a);
+  border-radius: 15px;
+  background: #d9ccf5;
+}
+
+.se-ziew-pole {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  background: #ffd23f;
+  box-shadow: 0 0 0 2px var(--kontur, #3b2f4a);
+}
+
+.se-ziew-kreska {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 6px;
+  margin-left: -3px;
+  border-radius: 3px;
+  background: var(--kontur, #3b2f4a);
+}
+
+.se-ziew-kreska.is-stoi {
+  opacity: 0.25;
+}
+
+/* --- finał: umowa z Kozą Kamerdyner --- */
+.se-umowa {
+  display: grid;
+  gap: 10px;
+}
+
+.se-umowa .se-kwestia {
+  margin: 0;
+}
+
+.se-umowa-papier {
+  position: relative;
+  display: grid;
+  gap: 10px;
+  padding: 12px 12px 16px;
+  border: 2px solid var(--kontur);
+  border-radius: 6px;
+  background: repeating-linear-gradient(180deg, #ffffff 0 27px, #dfe8f5 27px 28px);
+  color: var(--kontur);
+}
+
+.se-umowa-papier h3 {
+  margin: 0;
+  text-align: center;
+}
+
+.se-umowa-papier fieldset {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.se-umowa-papier legend {
+  padding: 0;
+  font-weight: 700;
+}
+
+.se-umowa-opcja {
+  min-height: 48px;
+  padding: 6px 8px;
+  border: 2px solid var(--kontur);
+  border-radius: 10px;
+  background: #eef7f2;
+  color: var(--kontur);
+  font:
+    600 15px/1.2 "Fredoka",
+    system-ui,
+    sans-serif;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.se-umowa-opcja[aria-pressed="true"] {
+  background: #ffd23f;
+  box-shadow: inset 0 0 0 2px var(--kontur);
+}
+
+.se-umowa-opcja:focus-visible {
+  outline: 3px solid #6b3fb8;
+  outline-offset: 2px;
+}
+
+.se-umowa-znaczek {
+  position: absolute;
+  right: 10px;
+  bottom: -12px;
+  width: 52px;
+  animation: se-puff 0.3s ease-out;
+}
+
+.se-umowa-znaczek svg {
+  display: block;
+  width: 100%;
+}
+
+.se-umowa-koza {
+  display: grid;
+  grid-template-columns: 104px minmax(0, 1fr);
+  gap: 10px;
+  align-items: center;
+}
+
+.se-umowa-koza svg {
+  display: block;
+  width: 104px;
+  height: 104px;
+}
+
+.se-umowa-koza .se-kwestia {
+  min-height: 0;
+  font-size: 16px;
+}
+
+/* Telefon trzymany poziomo: rysunek obok tekstu i przycisków — w rozmowach po lewej, a pole, okular i badania po prawej. */
+@media (orientation: landscape) and (max-height: 560px) {
+  .se-zombie .se-portal:not([data-portal="obrona"], [data-portal="badanie"]) {
+    display: grid;
+    grid-template-rows: repeat(4, auto) 1fr;
+    grid-template-columns: 1.1fr 1fr;
+    gap: 10px 14px;
+    align-items: start;
+  }
+
+  .se-zombie .se-portal:not([data-portal="obrona"], [data-portal="badanie"]) > * {
+    margin: 0;
+  }
+
+  .se-zombie .se-portal > .se-scena {
+    grid-row: 1 / 3;
+  }
+
+  .se-zombie .se-portal > .se-kwestia {
+    grid-row: 1;
+    grid-column: 2;
+    min-height: 84px;
+    font-size: 16px;
+  }
+
+  .se-zombie .se-portal > .se-przyciski {
+    grid-row: 2 / 5;
+    grid-column: 2;
+  }
+
+  .se-zombie .se-portal > :is(.se-portal-tytul, .se-dyzur) {
+    grid-column: 1;
+  }
+
+  .se-badanie .se-przyciski {
+    grid-auto-columns: minmax(0, 1fr);
+    grid-auto-flow: column;
+  }
+
+  .se-badanie .se-przycisk {
+    padding: 8px 6px;
+  }
+
+  .se-obrona,
+  .se-badanie {
+    display: grid;
+    grid-template-rows: repeat(3, auto) 1fr;
+    grid-template-columns: 1fr auto;
+    gap: 10px 14px;
+    align-items: start;
+  }
+
+  .se-obrona > * + *,
+  .se-badanie > * + * {
+    margin-top: 0;
+  }
+
+  .se-obrona .se-pole,
+  .se-badanie .se-okular {
+    grid-row: 1 / 5;
+    grid-column: 2;
+    margin: 0;
+  }
+
+  .se-obrona .se-pole {
+    width: calc((88vh - 78px) * 0.842);
+    width: calc((88dvh - 78px) * 0.842);
+    min-width: 170px;
+  }
+
+  .se-badanie .se-okular {
+    width: calc(88vh - 78px);
+    width: calc(88dvh - 78px);
+    min-width: 200px;
+  }
+
+  .se-badanie .se-slina {
+    grid-row: 1 / 5;
+    grid-column: 2;
+  }
+
+  .se-badanie .se-slina > span {
+    width: 124px;
+  }
+
+  /* Bank śliny: pod rysunkiem trzy rzeczy do pokazania. */
+  .se-badanie[data-badanie="slina"] {
+    grid-template-rows: auto 1fr;
+    grid-template-columns: 1fr 1.15fr;
+  }
+
+  .se-badanie[data-badanie="slina"] .se-slina {
+    grid-row: 1;
+  }
+
+  .se-badanie[data-badanie="slina"] .se-slina > span {
+    width: 92px;
+  }
+
+  .se-badanie[data-badanie="slina"] .se-slina > .se-slina-sloik {
+    width: 58px;
+  }
+
+  .se-badanie[data-badanie="slina"] .se-kwestia {
+    grid-row: 1;
+    grid-column: 1;
+  }
+
+  .se-badanie[data-badanie="slina"] .se-proby {
+    grid-row: 2;
+    grid-column: 2;
+  }
+
+  .se-badanie[data-badanie="slina"] .se-podejrzany svg {
+    width: 38px;
+  }
+
+  .se-badanie[data-badanie="slina"] .se-przyciski {
+    grid-row: 2;
+    grid-column: 1;
+  }
+}
+
+.sowie-reduced-effects :is(.se-tanczy, .se-zombiak > svg, .se-niekciej, .se-kropla, .se-zarazek, .se-zarazek svg) {
+  animation: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .se-tanczy,
+  .se-zombiak > svg,
+  .se-niekciej,
+  .se-kropla,
+  .se-zarazek,
+  .se-zarazek svg {
+    animation: none !important;
+  }
+
+  .se-pole::after {
+    transition: none;
+  }
+}

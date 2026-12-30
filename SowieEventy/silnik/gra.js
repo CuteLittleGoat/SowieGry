@@ -17,6 +17,9 @@ import {
   zastosujPodglad,
 } from "./stan.js";
 
+// Rodzaje zadań, które gracz kończy sam w oknie albo w innej grze (`zrobione`).
+const SAMODZIELNE = new Set(["eliksir", "zasadzka", "badanie", "warta"]);
+
 /**
  * createTropy({ gameId, cloud, toasts, play, now }) — `toasts` z shared/ui/toasts.js, `play(nazwa)` — dźwięk gry.
  * Wskazówka zapisuje się od razu, w edycji, w której zaczął się bieg.
@@ -165,10 +168,11 @@ export function createTropy({
             duration: 3200,
           });
       }
-      // Nowe skrzynki (albo ślady) po nocy: jeden napis, nawet gdy przybyło ich kilka.
+      // Nowe skrzynki, ślady albo następna warta po nocy: jeden napis, nawet gdy przybyło ich kilka.
       for (const [typ, napis] of [
         ["skrzynka", event.znajdzka.nowa],
         ["slad", event.znajdzka.nowySlad],
+        ["warta", event.znajdzka.nowaWarta],
       ]) {
         const nowe = zmienione.some(
           ({ zadanie, przed, po }) =>
@@ -245,13 +249,26 @@ export function createTropy({
       }));
     },
 
-    /** Zadanie, które gracz robi sam (`eliksir`, `zasadzka`): zapis zrobionego, jeśli jest już otwarte. → treść albo null. */
+    /** Czy na zadanie rodzaju `warta` przyszła już pora: jest otwarte, a licznik (przespane noce) doszedł do celu. */
+    pora(id) {
+      const current = sprawa();
+      const warta = current?.zadania.find((entry) => entry.id === id);
+      return (
+        Boolean(warta) &&
+        czyOtwarte(warta, current.postep) &&
+        (current.postep.liczniki[id]?.zrobione || 0) >= (warta.cel || 0)
+      );
+    },
+
+    /**
+     * Zadanie, które gracz robi sam (`eliksir`, `zasadzka`, `badanie`, `warta`): zapis zrobionego, jeśli jest już otwarte
+     * (a na wartę przyszła pora). → treść albo null.
+     */
     zrobione(id, { pelny = true } = {}) {
       const current = sprawa();
-      const wskazowka = current?.zadania.find(
-        (entry) => entry.id === id && (entry.typ === "eliksir" || entry.typ === "zasadzka"),
-      );
+      const wskazowka = current?.zadania.find((entry) => entry.id === id && SAMODZIELNE.has(entry.typ));
       if (!wskazowka || current.postep.wskazowki[id] || !czyOtwarte(wskazowka, current.postep)) return null;
+      if (wskazowka.typ === "warta" && !this.pora(id)) return null;
       return zapisz({ ...current, wskazowka }, { pelny });
     },
 

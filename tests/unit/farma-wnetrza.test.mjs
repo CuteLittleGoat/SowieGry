@@ -80,7 +80,8 @@ test("dom: pokoje obok siebie (Chatka → Oranżeria), każda doniczka z zapisu 
       reachable(scene, state, slot.x, slot.y);
     }
     assert.equal(walkable(scene, state, scene.entry.x, scene.entry.y), true, "wejście");
-    for (const object of scene.objects) {
+    // Lokator z eventu (`reward`) stoi w domu tylko z nagrodą — osobny test w farma-lokator.test.mjs.
+    for (const object of scene.objects.filter((entry) => !entry.reward)) {
       for (let dy = 0; dy < object.h; dy += 1)
         for (let dx = 0; dx < object.w; dx += 1)
           assert.equal(spotAt(scene, state, object.x + dx, object.y + dy).object?.id, object.id, object.id);

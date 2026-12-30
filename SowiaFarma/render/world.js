@@ -31,15 +31,8 @@ import { gladeOpen, lanternHung } from "../sim/forest.js";
 import { drawOutfit } from "./art/outfits.js";
 import { roundRectPath, shadow } from "./art/kit.js";
 import { festivalToday, rank, shopOpen } from "../sim/economy.js";
-import {
-  farmMarks,
-  farmVisitors,
-  goatBells,
-  ownedUniques,
-  streetMarks,
-  streetPeople,
-  visitorIds,
-} from "../sim/friends.js";
+import { farmMarks, farmVisitors, goatBells, streetMarks, streetPeople, visitorIds } from "../sim/friends.js";
+import { ownedRewards } from "../sim/lodger.js";
 import { visitorOn } from "../sim/visitors.js";
 import { treeView } from "../sim/tree.js";
 import { DECOR_SLOTS, itemInfo } from "../data/items.js";
@@ -82,6 +75,8 @@ export function createWorldRenderer({
   // Wskazówka Sowiego Eventu (SowieEventy/silnik/znajdzka.js) albo null.
   clue = null,
   kettle = null,
+  // Koza Kamerdyner w domu (ui/lodger.js) albo null.
+  lodger = null,
 }) {
   // Płótno nieprzezroczyste: każda klatka zamalowuje cały ekran (trawa albo żywopłot), więc przeglądarka nie musi
   // mieszać go z tłem strony (Analiza 6).
@@ -212,7 +207,7 @@ export function createWorldRenderer({
   // roku…).
   function ensureTerrain(scene, state, letters, ppu) {
     const unit = terrainUnit(scene, ppu);
-    const owned = ownedUniques(state);
+    const owned = ownedRewards(state);
     const objects = scene.objects.filter((object) => objectShown(object, state.levels, owned));
     const indoor = ["dom", "szklarnia", "pralnia", "przychodnia"].includes(scene.kind);
     const key = [
@@ -579,7 +574,7 @@ export function createWorldRenderer({
         npcWhale(context, object.x + 1, object.y + 1.1, whalePose({ time, reducedMotion: reducedMotion() }));
       } else if (
         object.kind === "helperGoat" &&
-        objectShown(object, state.levels, ownedUniques(state)) &&
+        objectShown(object, state.levels, ownedRewards(state)) &&
         inView(rect, object.x, object.y)
       ) {
         peopleSeen += 1;
@@ -638,6 +633,15 @@ export function createWorldRenderer({
       if (lazy) drawSnooze(context, x, y, still ? 0 : time);
       if (wanted === id) drawDoctorCall(context, x - 0.62, y - 1.5 + (still ? 0 : Math.sin(time * 3) * 0.06));
     }
+  }
+
+  // Koza Kamerdyner w domu (nagroda eventu, ui/lodger.js): stoi obok Sowiego Drzewka, macha, gdy Sówka jest blisko.
+  function drawLodger(scene, state, time, { rect, owl }) {
+    const object = scene.objects.find((item) => item.kind === "lodger");
+    if (!lodger || !object || !objectShown(object, state.levels, ownedRewards(state))) return;
+    if (!inView(rect, object.x, object.y)) return;
+    shadow(context, object.x + 0.5, object.y + 0.9, 0.42, 0.08);
+    lodger.draw(context, object, { time: reducedMotion() ? 0 : time, near: owlNear(owl, object.x, object.y) });
   }
 
   // Kropki drogi przeciągnięcia.
@@ -825,12 +829,15 @@ export function createWorldRenderer({
               ? drawClinicPeople(scene, state, time, { ppu, owl })
               : scene.kind === "las"
                 ? drawWoodsActors(scene, state, time, scared, ppu, evening)
-                : (drawPests(scene, state, time, scared, ppu), drawTownPeople(scene, state, time, { rect, ppu, owl })),
+                : scene.kind === "dom"
+                  ? drawLodger(scene, state, time, { rect, owl })
+                  : (drawPests(scene, state, time, scared, ppu),
+                    drawTownPeople(scene, state, time, { rect, ppu, owl })),
       );
       // Skrzynki z zapasami Sowiego Eventu (`main.js` — `cratesHere`): rysunek znajdźki działającego eventu.
       for (const { x, y } of crates)
         if (inView(rect, x, y)) clue?.rysuj(context, x + 0.5, y + 0.5, 0.95, reducedMotion() ? 0 : time);
-      // Portal Sowiedźmina, ekwipunek i ślady z własnymi rysunkami (ui/event-portal.js).
+      // Portal Sowiedźmina z ekwipunkiem i śladami albo namiot „Anty-Bul” (ui/event-place.js).
       event?.rysuj(context, { time, inView: (x, y) => inView(rect, x, y) });
       drawTarget(target);
       drawPath(path);

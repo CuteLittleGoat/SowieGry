@@ -36,6 +36,12 @@ Gdy trwa event „Sowiedźmin i Potwór z Grządek”, w Pracowni jest karta z t
 znajdziesz przepis na Sowiej Farmie. Układa się ją jak każdą inną, z podpowiedziami i cofaniem. Przerwany eliksir czeka
 (**Wróć do mieszania**), a Twoja zwykła plansza zostaje tam, gdzie była. Eliksiry nie zmieniają licznika ułożonych plansz.
 
+## Recepta z „Anty-Bulu”
+
+Gdy trwa event „Noc Żywych Warzyw”, w Pracowni wisi karta z jedną receptą: **lek na zombie**. Plansza otwiera się, gdy w namiocie na
+Sowiej Farmie napełnisz słoik śliną Kozy Kamerdyner. Ma pięć kolorów i działa tak samo jak eliksiry Sowiedźmina. Gotowy lek
+zanieś lekarzom do namiotu.
+
 ## Jak przelewać
 
 1. Stuknij fiolkę — podniesie się.

@@ -8,7 +8,8 @@
 // ze skrótami). Kroki klawiaturą mają te same kolizje. Czyste funkcje (testy jednostkowe).
 import { buildingAt, isTree, objectAt } from "../data/maps.js";
 import { coords, indexAt, tilesOf } from "../sim/areas.js";
-import { ownedUniques, personAt, visitorAt } from "../sim/friends.js";
+import { personAt, visitorAt } from "../sim/friends.js";
+import { ownedRewards } from "../sim/lodger.js";
 import { visitorOn } from "../sim/visitors.js";
 import { impAt, woodsSpotAt } from "./forest-scene.js";
 import { mineSpotAt, mineWalkable } from "./mine-scene.js";
@@ -64,7 +65,7 @@ export function spotAt(scene, state, x, y) {
     const [dx, dy] = building.door;
     return { kind: dx === x && dy === y ? "door" : "building", building };
   }
-  const object = objectAt(scene, x, y, state.levels, ownedUniques(state));
+  const object = objectAt(scene, x, y, state.levels, ownedRewards(state));
   // Wóz gościa na Placu wędrowców (P5a) stoi tylko wtedy, gdy gość jest w mieście.
   if (object && !(object.visitor && !visitorOn(state))) return { kind: "object", object };
   // Ulica Sowiogrodu (etap 3, P2): przyjaciel na bruku (sklepikarz obok drzwi albo kózka dnia) — kafelek zajęty,

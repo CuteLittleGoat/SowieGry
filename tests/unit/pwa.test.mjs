@@ -108,6 +108,9 @@ test("service worker: menu działa bez zasięgu — moduły, czcionki, grafiki p
         assert.ok(shell.includes(`assets/audio/sfx/${name}.mp3`), `dźwięk eventu ${name} nie jest w SHELL`);
   for (const name of Object.values(DZWIEKI))
     assert.ok(shell.includes(`assets/audio/sfx/${name}.mp3`), `dźwięk strychu ${name} nie jest w SHELL`);
+  // Finał Nocy Żywych Warzyw jest w Dziupli; obrona i badania dzieją się na Farmie, która ma swoje dźwięki.
+  for (const [, name] of read("SowieEventy/zombie/final.js").matchAll(/sound\("([a-z-]+)"/g))
+    assert.ok(shell.includes(`assets/audio/sfx/${name}.mp3`), `dźwięk umowy ${name} nie jest w SHELL`);
   // Finał eventu Sowa Alchemik używa modułów i stylów gry Sowie Fiolki.
   for (const file of moduleGraph("SowieEventy/silnik/dziupla.js"))
     assert.ok(shell.includes(file), `moduł eventu ${file} nie jest w SHELL`);

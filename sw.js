@@ -11,10 +11,11 @@
 // jego finał z gry Sowie Fiolki; od v29 — 2026-12-29 — karta i obrazki instrukcji Sowiego Pupila assets/svg/pupil/;
 // od v30 — 2026-12-30 — event Sowa Czarodziej SowieEventy/czarodziej/; od v31 — 2026-12-30 — eventy Sowa Cyberpunk
 // SowieEventy/cyberpunk/ i Sowa Postapo SowieEventy/postapo/; od v32 — 2026-12-30 — event „Sowiedźmin i Potwór
-// z Grządek” SowieEventy/sowiedzmin/; od v33 — 2026-12-30 — event „Pogotowie Duszkowe” SowieEventy/duszki/), a dawne menu
-// — jako menu.html. Pliki gier trafiają do pamięci przy pierwszym wejściu do gry.
+// z Grządek” SowieEventy/sowiedzmin/; od v33 — 2026-12-30 — event „Pogotowie Duszkowe” SowieEventy/duszki/; od v34 —
+// 2026-12-30 — event „Noc Żywych Warzyw” SowieEventy/zombie/), a dawne menu — jako menu.html. Pliki gier trafiają do
+// pamięci przy pierwszym wejściu do gry.
 // Nie obsługuje żądań do Firestore (firestore.googleapis.com) — zapisami offline zajmuje się SDK (IndexedDB).
-const VERSION = "sowiegry-v33";
+const VERSION = "sowiegry-v34";
 const SHELL = [
   "./",
   "index.html",
@@ -141,6 +142,7 @@ const SHELL = [
   "SowieEventy/silnik/dziupla.js",
   "SowieEventy/silnik/eventy.css",
   "SowieEventy/silnik/gra.js",
+  "SowieEventy/silnik/kamerdyner.js",
   "SowieEventy/silnik/panel.js",
   "SowieEventy/silnik/podejrzani.js",
   "SowieEventy/silnik/rysunki.js",
@@ -157,6 +159,19 @@ const SHELL = [
   "SowieEventy/sowiedzmin/sowiedzmin.css",
   "SowieEventy/sowiedzmin/swiat.js",
   "SowieEventy/sowiedzmin/zasadzka.js",
+  "SowieEventy/zombie/badania.js",
+  "SowieEventy/zombie/event.js",
+  "SowieEventy/zombie/fabula.js",
+  "SowieEventy/zombie/final.js",
+  "SowieEventy/zombie/grafiki.js",
+  "SowieEventy/zombie/lekarze.js",
+  "SowieEventy/zombie/lokator.js",
+  "SowieEventy/zombie/namiot.js",
+  "SowieEventy/zombie/obrona.js",
+  "SowieEventy/zombie/pole.js",
+  "SowieEventy/zombie/swiat.js",
+  "SowieEventy/zombie/warzywa.js",
+  "SowieEventy/zombie/zombie.css",
   "assets/audio/audio.json",
   "assets/audio/sfx/klik.mp3",
   "assets/audio/sfx/hu-hu.mp3",
@@ -172,6 +187,7 @@ const SHELL = [
   "assets/audio/sfx/puf.mp3",
   "assets/audio/sfx/apsik.mp3",
   "assets/audio/sfx/tupot.mp3",
+  "assets/audio/sfx/siorb.mp3",
   "assets/svg/amic/barierka.svg",
   "assets/svg/amic/cysterna.svg",
   "assets/svg/amic/dystrybutor.svg",

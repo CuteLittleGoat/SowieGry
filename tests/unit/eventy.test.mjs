@@ -102,6 +102,7 @@ const PIECZATKI = {
   postapo: "WSZYSTKO CZYSTE",
   sowiedzmin: "HU. ROZWIĄZANE",
   duszki: "STRYCH ŚWIECI",
+  zombie: "POLE WYSPANE",
 };
 
 test("sceny: każdy event ma fabułę i rysunki do wszystkich zadań, a śledztwo — podejrzanych z jednym winnym", () => {

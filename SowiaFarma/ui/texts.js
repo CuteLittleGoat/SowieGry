@@ -253,6 +253,25 @@ export function helperGoatMorningText(event) {
   return `Kózka-pomocnica zebrała plony z ${beds}: ${items} — leżą w skrzyni w domu.`;
 }
 
+/**
+ * Linijka Poranka o Kozie Kamerdyner (zdarzenie `lodger`, sim/lodger.js): co dziś rano zrobiła — także wtedy, gdy nie było
+ * nic do zrobienia.
+ */
+export function lodgerMorningText(event) {
+  if (event?.help === "podlewanie") {
+    const n = event.count || 0;
+    return n
+      ? `Koza Kamerdyner podlała ${n} ${plural(n, ["grządkę", "grządki", "grządek"])} na polu. Konewką!`
+      : "Koza Kamerdyner wyszła z konewką, ale na polu wszystko mokre. Wytarła konewkę.";
+  }
+  if (event?.help === "znaczki") return `Koza Kamerdyner nakleiła znaczki na pocztę: ${dziupaki(event.money || 0)}.`;
+  if (event?.help !== "taca") return "";
+  const items = countsText(event.items);
+  return items
+    ? `Koza Kamerdyner przyniosła na tacy ${items}${LETTER_PLACE[event.where] || ""}.`
+    : "Koza Kamerdyner przyniosła pustą tacę. Za to jak wypolerowaną!";
+}
+
 /** „Najbliższe urodziny: …” pod kalendarzem w chatce (etap P3) — dwie najbliższe; pusty, gdy Sówka nikogo nie zna. */
 export function nextBirthdaysText(state) {
   const next = upcomingBirthdays(state, state.day, 2);

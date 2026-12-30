@@ -8,8 +8,9 @@ import { DUSZKI } from "./duszki/event.js";
 import { NOIR } from "./noir/event.js";
 import { POSTAPO } from "./postapo/event.js";
 import { SOWIEDZMIN } from "./sowiedzmin/event.js";
+import { ZOMBIE } from "./zombie/event.js";
 
-export const EVENTY = Object.freeze([NOIR, ALCHEMIK, CZARODZIEJ, CYBERPUNK, POSTAPO, SOWIEDZMIN, DUSZKI]);
+export const EVENTY = Object.freeze([NOIR, ALCHEMIK, CZARODZIEJ, CYBERPUNK, POSTAPO, SOWIEDZMIN, DUSZKI, ZOMBIE]);
 
 /** Event po identyfikatorze (null, gdy ta wersja strony go nie zna). */
 export const eventById = (id) => EVENTY.find((event) => event.id === id) || null;

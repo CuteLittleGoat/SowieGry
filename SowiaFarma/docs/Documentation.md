@@ -112,6 +112,12 @@ SowiaFarma/
   world/event-crates.js rzeczy Sowich Eventów w świecie gry: kafelki na farmie, ulicy, dachu i w Lesie (rozdz. 9zzw, 9zzx)
   world/event-portal.js portal Sowiedźmina: miejsce, pierwsza scena, amulet, oblizane grządki — czyste funkcje (rozdz. 9zzx)
   ui/event-portal.js    portal Sowiedźmina: rysowanie, stuknięcia, amulet, okno eventu (rozdz. 9zzx)
+  ui/event-place.js     miejsce eventu na mapie: portal albo namiot, zależnie od tego, który event trwa (rozdz. 9zzy)
+  world/event-namiot.js namiot „Anty-Bul”: miejsce, goście, spacerujące warzywa — czyste funkcje (rozdz. 9zzy)
+  ui/event-namiot.js    namiot „Anty-Bul”: rysowanie, stuknięcie, okno eventu (rozdz. 9zzy)
+  data/lodger.js        Koza Kamerdyner w domu: pomoc do wyboru i zdania na każdy dzień (rozdz. 9zzy)
+  sim/lodger.js         zasady lokatora: nagroda, wybór pomocy, ranek, zapis `state.lokator` (rozdz. 9zzy)
+  ui/lodger.js          rysunek lokatora w domu i okno rozmowy (rozdz. 9zzy)
   render/art/leszy.js   strach na wróble „Leszy” (rozdz. 9zzx)
   render/art/neon.js    rysunki Neonowa — miejsca wypraw eventu „Bunt Tostera 3000” (rozdz. 9zzv)
   sim/normalize.js      wspólne pomocniki wczytywania zapisu: count, isObject, strings, ints (moduł bez importów)
@@ -720,6 +726,7 @@ są w `sim/normalize.js` (bez importów): `count(value)` — liczba całkowita �
   pralnia: { baskets, machines, … },      // Pralnia (PR1, rozdz. 9zzb.4 i dalsze)
   przychodnia: { open, case, … },         // Przychodnia (rozdz. 9zzt.3)
   las: { version: 1, open, glades, … },   // Las za farmą (L1, rozdz. 9zzk)
+  lokator: { pomoc: "podlewanie", od: 0 }, // Koza Kamerdyner w domu: wybrana pomoc i dzień powitania (rozdz. 9zzy)
   tutorial: { letters: [], seen: [], goals: [] }, report: { day, events, seen }, savedAt: 0,
 }
 ```
@@ -11119,6 +11126,67 @@ export function drawLeszy(context, x, y, { season = "wiosna", time = 0 } = {}) {
 
 `tests/unit/eventy-sowiedzmin.test.mjs` (kafelki, dach, trop, portal, scena, amulet, grządki, Leszy), `tests/unit/farma-katalog.test.mjs`
 (strachy), `tests/e2e/telefon/eventy-sowiedzmin.spec.js` (cały event, scena, amulet, Leszy).
+
+## 9zzy. Namiot „Anty-Bul” i lokator — event „Noc Żywych Warzyw” (uwaga K37, 2026-12-30)
+
+Zadania, okno w namiocie, obronę pola i badania opisuje `SowieEventy/docs/Documentation.md`. Tu jest to, co robi Farma. Postęp eventu
+jest w profilu gracza, nie w zapisie Farmy; w zapisie Farmy jest tylko wybór porannej pomocy.
+
+### 9zzy.1. Miejsce eventu (`ui/event-place.js`)
+
+`createEventPlace(host)` ma te same funkcje co `createEventPortal` (rozdz. 9zzx.2) i oddaje je modułowi eventu, który trwa: `event.portal ===
+true` — portal, `"namiot"` — `createEventNamiot`. Bez eventu działa portal, który nic nie robi. `odswiez()` odświeża oba. Nowe miejsce
+to moduł z tymi samymi nazwami i wpis w `miejsca`. `main.js` trzyma je w `portal`.
+
+### 9zzy.2. Namiot (`world/event-namiot.js`, `ui/event-namiot.js`)
+
+- `NAMIOT`: kafelki [3, 21], [3, 22], [4, 21], [4, 22], [5, 21], [5, 22], [6, 22] (nie blokują Sówki), Sówka ląduje na [7, 22]. Środki i szerokości:
+  namiot (4,5; 21,55) 2,9 (wysokość 0,875 szerokości), Sowa Zombie (3,6; 22,35) 1,3, dr Bulisław (5,45; 22,3) 1,25, Koza Kamerdyner (6,6; 22,5)
+  1,25. To samo miejsce co portal: dwa eventy nigdy nie trwają naraz. Przed przyjęciem dyżuru namiot widać od drugiego dnia
+  farmy (`PORTAL_FROM_DAY`).
+- Koza Kamerdyner stoi przy namiocie od zrobienia zadania `mikroskop` (`KOZA_OD`), a po wyleczeniu warzyw trzyma walizkę. Przy powtórce
+  eventu, gdy mieszka już w domu (`hasLodger()`), przy namiocie jej nie ma.
+- **Spacer** `SPACER`: dolny rząd ścieżki, y 15,1, od x 7 do 21, trzy warzywa (0,42, 0,33 i 0,5 kafelka na sekundę; szerokość 1,05).
+  `spacerAt(numer, czas, { zdrowy })` → `{ x, y, wLewo, obrot, podskok, slowo }`: chodzą tam i z powrotem, zaspane się zataczają (0,13 rad),
+  zdrowe idą 1,8 raza szybciej i podskakują. Co 11 s przez 3,4 s dymek z `swiat.napisy` (Fredoka 14 px, biały, kontur 2 px).
+  Tylko ozdoba: nie zajmują kafelków, nie psują upraw i nie przeszkadzają w stukaniu.
+- `createEventNamiot(host)`: stuknięcie kafelka albo Spacja przed namiotem otwiera okno (`pokazOkno`, dźwięk `ziewniecie`); wykrzyknik nad
+  namiotem, gdy jest co robić od razu (`wola()`: dyżur do przyjęcia, badanie albo warta, na którą przyszła noc, i komplet zadań).
+  Raz na otwarcie strony napis `swiat.napisy.przyszli`. Rysunki i napisy wczytują się z eventu dopiero, gdy trwa.
+- `SowiaFarma.portal()` → `{ widac, gotowy, rysunki, wykrzyknik, zdrowi, koza }`.
+
+### 9zzy.3. Lokator (`data/lodger.js`, `sim/lodger.js`)
+
+- Prawdą jest nagroda w profilu: `eventy.nagrody["lokator:kamerdyner"]`. `countForEvents()` w `main.js` woła `setLodger(…)`, tak jak
+  `setRewardClasses`. Bez nagrody Farma działa dokładnie jak wcześniej, a „Zacznij od nowa” niczego nie odbiera.
+- `ownedRewards(state)` = `ownedUniques(state)` i — z nagrodą — `"lokator:kamerdyner"`; używają go `spotAt` i `render/world.js`, więc obiekt domu
+  `{ id: "kamerdyner", kind: "lodger", x: 6, y: 6, reward }` (na lewo od Sowiego Drzewka, na każdym poziomie domu) istnieje
+  tylko z nagrodą. Bez niej to zwykła podłoga.
+- `state.lokator = { pomoc, od }`: `pomoc` z `LODGER_HELP` (domyślnie `podlewanie`), `od` — dzień pierwszej rozmowy, 0 przed nią.
+  `normalizeLodger(raw)` naprawia stary i uszkodzony wpis.
+- `lodgerMorning(state)` — w `morning()` zaraz po `helperGoat`: `podlewanie` podlewa 3 suche grządki pola (`waterArea(state, "pole", 3)`), `znaczki`
+  dają 60 Dziupaków (także do `stats.earned`), `taca` przynosi 2 nasiona z `visitSeeds(state, "lokator:taca")` (pole, bieżąca pora
+  roku, bez premium) przez `deliver` — do plecaka albo skrzyni. Zdarzenie `{ type: "lodger", help, count | money | items, where }`.
+- W `sim/friends.js` `waterArea(state, areaId, limit = Infinity)` ma limit, a `visitSeeds(state, salt)` jest eksportowane.
+- `lodgerLine(state)` — `LODGER.welcome` przed pierwszą rozmową, potem jedno z dwunastu zdań `LODGER_LINES` (numer dnia). `greetLodger`,
+  `chooseHelp(state, id)`.
+
+### 9zzy.4. Wygląd (`ui/lodger.js`, `render/world.js`, `style.css`)
+
+- Rysunki `SowieEventy/zombie/lokator.js` wczytują się dopiero, gdy ktoś mieszka w domu; bez sieci Koza Kamerdyner jest niewidoczna, ale
+  rozmawia i pomaga. `lodgerPose(time, near)`: obok Sówki `radosna`, przez 3,2 s z każdych 13 s `znaczek`, poza tym `stoi`. Szerokość 1,42
+  kafelka, oddech 1,2%, podskok 0,05 obok Sówki; przy „Mniej ruchu” stoi.
+- Okno rozmowy (`.farma-talk.farma-lodger`, arkusz `is-lodger`): portret 84 px na jasnoszarym tle, „Pokój przy drzewku, dwa znaczki
+  tygodniowo”, dymek dnia i trzy przyciski `[data-lodger-help]` (`aria-pressed`; ramka 2 px, promień 14 px, tło `#fffaf2`, wybrany
+  `#fff0b3` z ptaszkiem). „Zmiana działa od jutra rana.” Dźwięk `koza-meee` (0,4, ton 0,8).
+- `announceLodger()` — raz na otwarcie strony, dopóki `od` jest 0: „Koza Kamerdyner rozpakowała walizkę w Twoim domu. Stoi obok drzewka!”.
+- Karta „Poranek”: `.farma-lodger-line` ze zdaniem `lodgerMorningText(event)`.
+
+### 9zzy.5. Testy
+
+`tests/unit/farma-lokator.test.mjs` (obiekt tylko z nagrodą, dojście do wszystkiego na każdym poziomie domu, trzy rodzaje pomocy, noc,
+stary i zepsuty zapis, teksty, pozy), `tests/unit/eventy-zombie.test.mjs` (namiot, spacer), `tests/e2e/telefon/eventy-zombie.spec.js` (cały
+event, lokator po evencie i bez niego).
 
 ## 10. Style (`style.css`)
 
