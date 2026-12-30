@@ -12,15 +12,12 @@ Ten plik opisuje **tylko obecne zadanie** i służy do wznowienia pracy po przer
 
 ## Gdzie jesteśmy
 
-| Zadanie                      | Co                                                                         | Stan |
-| ---------------------------- | -------------------------------------------------------------------------- | ---- |
-| K35, pilne                   | Większy plecak (do 80) i skrzynia (do 300), commit `c6b4ef7`               | ✅   |
-| K35, publikacja              | Pełne testy `c6b4ef7`, wypchnięcie na `main`, sprawdzenie strony           | 🔶   |
-| K31–K34, etapy 1–6           | Silnik, rysunki, portal, eliksiry, śledztwo, zasadzka, finał, nagrody      | ✅   |
-| K31–K34, etap 7              | Testy, dokumentacja, instrukcje, Atlas grafik, `gotowy: true`, `sw.js` v32 | ✅   |
-| K31–K34, etap 8 (publikacja) | Pełne testy, wypchnięcie na `main`, sprawdzenie strony z `?cloud=memory`   | 🔶   |
-
-Kolejność publikacji: najpierw sama poprawka plecaka (`c6b4ef7`), potem gałąź robocza z eventem.
+| Zadanie            | Co                                                                                            | Stan |
+| ------------------ | --------------------------------------------------------------------------------------------- | ---- |
+| K35, pilne         | Większy plecak (do 80) i skrzynia (do 300): na `main` od commita `f27df34`, strona sprawdzona | ✅   |
+| K31–K34, etapy 1–6 | Silnik, rysunki, portal, eliksiry, śledztwo, zasadzka, finał, nagrody                         | ✅   |
+| K31–K34, etap 7    | Testy, dokumentacja, instrukcje, Atlas grafik, `gotowy: true`, `sw.js` v32                    | ✅   |
+| K31–K34, etap 8    | Pełne testy commita `c39078b`, wypchnięcie na `main`, sprawdzenie strony z `?cloud=memory`    | 🔶   |
 
 ## Najważniejsze: gra jest na produkcji i gracz cały czas gra
 
