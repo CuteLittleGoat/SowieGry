@@ -699,7 +699,8 @@ test("Sowia Farma: ekwipunek (F6) — rysowane ikony, plecak w grupach, „Pleca
     window.SowiaFarma.setHearts(3);
     window.SowiaFarma.setMoney(5000);
   });
-  await page.locator("[data-bag]").click();
+  // Pełny plecak pulsuje bez końca, więc Playwright nie doczekałby się „nieruchomego” przycisku — stukamy jak palcem.
+  await page.locator("[data-bag]").tap({ force: true });
   await expect(sheet.locator('[data-bigger="plecak"]')).toContainText("„Plecak (18)” zamówisz w Przytulnym Gniazdku");
   // W Gniazdku plecak, pasek i skrzynia są na górze listy; po zamówieniu podpowiedź mówi, że większy będzie rano.
   expect(await farm(page, () => window.SowiaFarma.shop("gniazdko"))).toBe(true);
@@ -709,7 +710,7 @@ test("Sowia Farma: ekwipunek (F6) — rysowane ikony, plecak w grupach, „Pleca
   await sheet.locator('[data-buy="ulepszenie:plecak"]').click();
   await expect(sheet.locator('[data-buy="ulepszenie:plecak"]')).toBeDisabled();
   await sheet.getByRole("button", { name: "Wróć na ulicę" }).click();
-  await page.locator("[data-bag]").click();
+  await page.locator("[data-bag]").tap({ force: true });
   await expect(sheet.locator('[data-bigger="plecak"]')).toHaveText("„Plecak (18)” będzie jutro rano.");
   await sheet.getByRole("button", { name: "Zamknij" }).first().click();
   // Skrzynia w domu: trufla do skrzyni i z powrotem; „Odłóż wszystkie plony” robi miejsce w plecaku.
