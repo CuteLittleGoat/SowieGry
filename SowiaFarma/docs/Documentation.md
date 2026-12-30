@@ -109,6 +109,8 @@ SowiaFarma/
   data/town.js          ulica Sowiogrodu: sklepy, tablica, Plac wędrowców (P5a), port z pomostem, stragan, humbak
   data/mine.js          kopalnia (K1): strefy, kamienie, kilof, skamieniałości, ćmy i pająki, boss, wydarzenia, klasy,
                         ekwipunek, mikstury, Iskierki wyprawy, skrzynki, kózka, omdlenie; miejsca wypraw i Ciemny Las (K5b)
+  world/event-crates.js skrzynki z zapasami Sowiego Eventu: kafelki na farmie, ulicy i w Lesie (rozdz. 9zzw)
+  render/art/neon.js    rysunki Neonowa — miejsca wypraw eventu „Bunt Tostera 3000” (rozdz. 9zzv)
   sim/normalize.js      wspólne pomocniki wczytywania zapisu: count, isObject, strings, ints (moduł bez importów)
   sim/bag.js            plecak i skrzynia (stosy do 99)
   sim/areas.js          miejsca uprawy w zapisie (siatki i miejsca nazwane)
@@ -2523,7 +2525,8 @@ zwija się / chowa i ucieka.
 "Królowa Bielinków" }`, `grota { name: "Górska Grota", short: "kryształy, rudy, górskie zioła", open: 20, boss:
 "Turkuć Olbrzym" }` (do 2026-12-03 z `soon: true` — rozdz. 9l), `lochy { name: "Lochy pod starym zamkiem", short: "dawne monety, skrzynie, ozdoby
 z zamku", open: 30, boss: "Królowa Mszyc" }` (do 2026-12-03 z `soon: true` — rozdz. 9m). `open` — rekord w kopalni
-  potrzebny do otwarcia, `soon` — jeszcze nie w grze (dziś żadne miejsce). `PLACE_IDS = Object.keys(PLACES)` (kolejność: kopalnia, las, grota, lochy).
+  potrzebny do otwarcia, `soon` — jeszcze nie w grze (dziś żadne miejsce). `PLACE_IDS = Object.keys(PLACES)` (kolejność: kopalnia, las, grota, lochy, neonowo).
+  Piąte miejsce, `neonowo`, ma pole `event` i jest otwarte tylko w czasie Sowiego Eventu — rozdz. 9zzv.
 - `FOREST_ZONES` — trzy strefy lasu co 10 poziomów (potem od nowa z „II”), `rocks` — wagi przeszkód: `paprocie`
   „Paprociowy gąszcz” `{ krzak: 45, pniak: 25, swierczyna: 20, dziupla: 10 }`, `swietliki` „Polana świetlików”
   `{ krzak: 35, pniak: 20, swierczyna: 20, "pniak-opienki": 15, dziupla: 10 }`, `mglisty` „Mglisty bór” `{ krzak: 30,
@@ -2569,7 +2572,8 @@ pniak: 25, swierczyna: 15, "pniak-opienki": 15, dziupla: 15 }`. `FOREST_MUSHROOM
   i bez `soon`), inaczej „kopalnia”; `places` — `normalizePlaces` (tylko znane miejsca poza kopalnią, liczby ≥ 0).
   `normalizeRun`: `run.place` — tak samo (stare zapisy — kopalnia).
 - `placeBest(mine, id)` — kopalnia: `mine.best`, inne: `mine.places[id].best` albo 0. `placeOpen(mine, id)` —
-  `playable(id) && mine.best ≥ PLACES[id].open`. `choosePlace(state, id)` → `{ ok }` (zapisuje `mine.place`) albo
+  `playable(id) && mine.best ≥ PLACES[id].open`; miejsce eventu — tylko gdy ustawił je `setEventPlace` (rozdz. 9zzv).
+  `choosePlace(state, id)` → `{ ok }` (zapisuje `mine.place`) albo
   `{ ok: false, reason }`: „nic-tu-nie-ma” (nieznane), „w-wyprawie”, „miejsce-zamkniete”.
 - `levelKey` — dla kopalni bez zmian (`farma:<ziarno>:kopalnia:<nr>:<poziom>`), dla lasu
   `farma:<ziarno>:las:<nr>:<poziom>` (inne poziomy niż w kopalni).
@@ -2673,7 +2677,9 @@ time, reducedMotion, size = 2,4, scared })` — fazy 1–2: wielka gąsienica (6
 "sign" }` na drogowskazie.
 - `paintMineScene` — `scene.place === "las"`: tło `forest.paintForest`, przeszkody `forest.drawObstacle`, grzyby
   `forest.drawForestPickup`; w Przedsionku drogowskaz `forest.drawSignpost(sign.x + 0,5, sign.y + 0,45)` z kolorami
-  `SIGN_COLORS` (kopalnia `#c9c3d3`, las `#8ed16a`, grota `#8fc3ff`, lochy `#e8a0a0`) i kłódkami dla nieotwartych.
+  `SIGN_COLORS` (kopalnia `#c9c3d3`, las `#8ed16a`, grota `#8fc3ff`, lochy `#e8a0a0`, neonowo `#ff9ad2`) i kłódkami dla
+  nieotwartych; deseczka miejsca eventu jest tylko wtedy, gdy jest otwarte. Od 2026-12-30 rysunki każdego miejsca wybiera
+  tablica `PLACE_ART` (rozdz. 9zzv.4), a teksty — `PLACE_TEXTS` (rozdz. 9zzv.1); opis niżej mówi, co w nich jest dla lasu.
 - `drawMineActors` — w lesie pęknięte przeszkody `drawObstacle(…, { crack })`; śluz (`fight.slime`) pod stworzeniami
   (`drawSlime(x, y + 0,32, life / slimeLife)` — na wysokości stópki ślimaka); szkodniki z `PESTS` (mszyca, ślimak, gąsienica) — `drawPest(foe.x,
 foe.y + 0,35, …, { shell: shellT > 0, sister })`, ćma bukszpanowa — `drawMoth`; boss w lesie — `drawQueen` (zamiast
@@ -2730,7 +2736,8 @@ hełmy klas, Wagonik-rakieta) doszedł 2026-12-06 — rozdz. 9q.
   `astronautka` „Sowa-Astronautka” (serduszka 4, obrażenia 1.2, łupy 1, skrzynki 1, `orbita`, strój `helm-banka`,
   „gwiezdny pył · Orbita”), `piratka` „Sowa-Piratka” (5, 1, 1, 1.1, `abordaz`, `kapelusz-piratki`, „armatka z konfetti ·
   Abordaż”), `ogrodniczka` „Sowa-Ogrodniczka-Ninja” (4, 1.1, 1, 1, `deszczyk`, `opaska-ninja`, „konewka-wyrzutnia ·
-  Deszczyk”). `CLASS_IDS` — wszystkie sześć; **`BASIC_CLASS_IDS`** (bez `premium`) i **`PREMIUM_CLASS_IDS`**;
+  Deszczyk”). `CLASS_IDS` — wszystkie (od 2026-12-30 siedem, z klasą-nagrodą `postapo` — rozdz. 9zzw.4);
+  **`BASIC_CLASS_IDS`** (bez `premium` i bez `nagroda`) i **`PREMIUM_CLASS_IDS`**;
   **`classKey(cls)`** → `"klasa:<cls>"` (klucz zapasu wypraw w `mine.premium`).
 - `ABILITIES` (nowe): `orbita` „Orbita” (`cooldown: 14`, `radius: 2.5`, `power: 1.5`, `push: 2`, `shield: 1.2`),
   `abordaz` „Abordaż” (`perLevel: 1` — raz na poziom), `deszczyk` „Deszczyk” (`cooldown: 15`, `radius: 3.5`, `sleep: 4`,
@@ -10605,42 +10612,227 @@ pacjenta, druga opinia, kolejka i dyplom, zabieg i jego działanie, ulica i wnę
 `tests/e2e/telefon/farma-przychodnia.spec.js` (zabita deskami — komunikat i zapis bez zmian; cała droga pacjenta z zapisem na
 emulatorze). Przesunięte kolumny: `farma-pralnia`, `farma-wedrowcy`.
 
-## 9zzu. Sowie Eventy na Farmie (Analizy 15, 16 i 18, od 2026-12-28)
+## 9zzu. Sowie Eventy na Farmie (Analizy 15, 16, 18, 19 i 20, od 2026-12-28)
 
 Farma podaje silnikowi eventów kilka liczników, a event wybiera swoje. „Kto liże cukierki?” liczy przespane noce i po trzech
 kładzie lupę na ulicy; „Listy z Wysokiej Dziupli” liczą dwie noce i stawiają tam skrzynkę na listy Wujka Romana; „Eliksir Dobrego Hu-hu” napełnia pięć esencji tym, co gracz i tak robi, i stawia na ulicy
-kociołek z postępem. Cele i teksty są w `SowieEventy/<event>/event.js`, silnik (`createTropy`) opisuje
+kociołek z postępem. „Bunt Tostera 3000” liczy przegonionych mieszkańców Neonowa (rozdz. 9zzv), a „Ostatnia czysta skarpetka”
+kładzie na farmie, ulicy i w Lesie skrzynki z zapasami i stawia na ulicy wannę (rozdz. 9zzw). Cele i teksty są w
+`SowieEventy/<event>/event.js`, silnik (`createTropy`) opisuje
 `SowieEventy/docs/Documentation.md`. Bez eventu gra działa i wygląda jak zwykle.
 
-Liczniki — `countForEvents()` w `main.js` woła `tropy.licznik({ noce, plony, kwiaty, las, sprzedaz })`:
+Liczniki — `countForEvents()` w `main.js` woła `tropy.licznik({ noce, plony, kwiaty, las, sprzedaz, reklamy, ciasteczka,
+odkurzacze, drony, toster, kosze })`:
 
-| Licznik    | Skąd                | Kiedy rośnie                                                                      |
-| ---------- | ------------------- | --------------------------------------------------------------------------------- |
-| `noce`     | `stats.sleeps`      | przespana noc                                                                     |
-| `plony`    | `stats.greens`      | `harvest()` rośliny z `category` `warzywo` albo `owoc` — o liczbę zebranych sztuk |
-| `kwiaty`   | `stats.flowers`     | `harvest()` rośliny z `category` `kwiat`                                          |
-| `las`      | `las.stats.foraged` | podniesione runo                                                                  |
-| `sprzedaz` | `stats.soldTotal`   | sprzedane sztuki                                                                  |
+| Licznik                                                  | Skąd                                                                 | Kiedy rośnie                                                                      |
+| -------------------------------------------------------- | -------------------------------------------------------------------- | --------------------------------------------------------------------------------- |
+| `noce`                                                   | `stats.sleeps`                                                       | przespana noc                                                                     |
+| `plony`                                                  | `stats.greens`                                                       | `harvest()` rośliny z `category` `warzywo` albo `owoc` — o liczbę zebranych sztuk |
+| `kwiaty`                                                 | `stats.flowers`                                                      | `harvest()` rośliny z `category` `kwiat`                                          |
+| `las`                                                    | `las.stats.foraged`                                                  | podniesione runo                                                                  |
+| `sprzedaz`                                               | `stats.soldTotal`                                                    | sprzedane sztuki                                                                  |
+| `reklamy`, `ciasteczka`, `odkurzacze`, `drony`, `toster` | `mine.shooed.reklama`, `.ciasteczko`, `.odkurzacz`, `.dron`, `.boss` | przegoniony mieszkaniec Neonowa albo Prezes Toster                                |
+| `kosze`                                                  | `stats.washed`                                                       | kosz wydany w Pralni pod Bąbelkiem (dodatkowa kostka mydła)                       |
 
 `greens` i `flowers` są od 2026-12-29 (starszy zapis dostaje 0) i liczą także zbiór prosto do skrzyni. Eventy liczą przyrost
 od przyjęcia zlecenia, więc dawny dorobek Farmy nic nie daje z góry.
 
 - `data/town.js`: `townWithClue(name = "Wskazówka!")` — kopia `TOWN` z jednym obiektem więcej: `{ id: "wskazowka",
 kind: "clue", name, x: 5, y: 7, w: 1, h: 1 }`, dla tej samej nazwy zawsze ten sam obiekt (dolny rząd bruku obok Koziego Sklepiku; nikt tam nie stoi). Kafelek jest zajęty
-  jak każdy obiekt, więc Sówka staje obok. `TOWN_WITH_KETTLE` — to samo miejsce, ale `{ id: "kociolek", kind: "kettle",
-name: "Kociołek Sowy Alchemik" }`.
+  jak każdy obiekt, więc Sówka staje obok. `TOWN_THING = { x: 5, y: 7 }` to ten kafelek. `townWithKettle(name)` — to samo miejsce,
+  ale `{ id: "kociolek", kind: "kettle", name }` z nazwą z danych eventu (kociołek, winda do Neonowa, wanna na kółkach); jeden
+  obiekt sceny na nazwę.
 - `main.js`: `tropy = createTropy({ gameId: GAME_ID, cloud, toasts, play })`; `townScene()` →
-  `townWithClue(tropy.napisy().nazwa)` („Wskazówka!” albo „Skrzynka na listy Wujka Romana”), gdy `tropy.czeka()`, `TOWN_WITH_KETTLE`, gdy jest `tropy.przedmiot()`, inaczej `TOWN` — przy każdym wejściu na ulicę
+  `townWithClue(tropy.napisy().nazwa)` („Wskazówka!” albo „Skrzynka na listy Wujka Romana”), gdy `tropy.czeka()`, `townWithKettle(tropy.przedmiot().nazwa)`, gdy event ma rzecz na ulicy, inaczej `TOWN` — przy każdym wejściu na ulicę
   (`enterScene`, `leaveScene` z pralni). `countForEvents()` — po starcie, w każdym `save()` (czyli po każdej czynności
   i po śnie), w `adoptState()` i przy każdej zmianie eventu — podaje liczniki, a gdy Sówka jest na ulicy, wymienia scenę. „Zacznij od nowa” cofa licznik snu, ale policzone noce zostają (`przelicz` w `silnik/stan.js`).
 - `useObject()`: rodzaj `clue` → `tropy.podnies()` (zapis od razu, dźwięk `rekord`, pełna treść w komunikacie 6,5 s).
   Lupa leży, aż gracz ją podniesie. Rodzaj `kettle` → dźwięk `humbak-plusk` (głośność 0,4, wysokość 1,3) i — wczytany
   dopiero wtedy przez `import()` — `pokazZbiory(tropy.zbiory(), { show: sheets.show })`: arkusz „Kociołek Sowy Alchemik”
-  z pięcioma fiolkami i licznikami („7 z 12”).
+  z pięcioma fiolkami i licznikami („7 z 12”). Przy windzie dźwięk to `dzwonek`, a okno dostaje `zjazd` — `enterMine({ lift:
+true })`; przy wannie — `tropy`, `play` i `skrzynki()` z prawdziwymi miejscami skrzynek.
 - `render/world.js`: `createWorldRenderer({ …, clue, kettle })` (oba z `createZnajdzka` w `SowieEventy/silnik/znajdzka.js`);
   `drawTownPeople()` rysuje je co klatkę: lupa albo skrzynka (`tropy.rysunek()`) — środek kafelka, bok 0,85; kociołek — 0,2 kafelka wyżej, bok 1,25, pulsuje
   dwa razy wolniej. Przy ograniczonym ruchu stoją.
 - Napisy „Połowa fiolki! …” i „Esencja gotowa! …” pokazuje silnik w zwykłych komunikatach gry.
+
+## 9zzv. Neonowo — miejsce wypraw eventu „Bunt Tostera 3000” (Analiza 19, 2026-12-30)
+
+Sowa Cyberpunk prosi o pomoc: Prezes Toster kazał wszystkim wstawać o czwartej rano. Na czas eventu na ulicy Sowiogrodu stoi
+**winda do Neonowa** — piątego miejsca wypraw. Silnik poziomów i walki jest ten sam co w kopalni, więc wyprawy, klasy,
+ekwipunek, potki, dania i łupy działają jak zwykle. Nikt nie ginie: reklamę się pomija, ciasteczko odrzuca, odkurzacz jedzie się
+ładować, a dron zostawia awizo.
+
+### 9zzv.1. Katalog (`data/mine.js`)
+
+- `PLACES.neonowo { name: "Neonowo", short: "kable, srebro, kolorowe szkło", open: 0, boss: "Prezes Toster", event:
+"cyberpunk" }` — pole `event` oznacza miejsce, które otwiera tylko działający event.
+- **`NEON_ZONES`** (co 10 poziomów, potem od nowa z „II”), `rocks` — wagi przeszkód: `aleja` „Aleja Neonów” `{ karton: 45,
+kable: 30, "neon-rozowy": 15, serwer: 10 }`, `serwerownia` „Serwerownia” `{ karton: 35, kable: 20, serwer: 25,
+"neon-blekitny": 20 }`, `dachy` „Dachy nad smogiem” `{ karton: 30, serwer: 20, "neon-rozowy": 10, "neon-blekitny": 15,
+antena: 25 }`. `PLACE_ZONES.neonowo = NEON_ZONES`.
+- `ROCKS` (wszystkie `place: "neonowo"`): `karton` „Karton po kartonach” (2 uderzenia, bez łupu), `kable` „Kłębek kabli” (3,
+  `ruda:miedz`), `serwer` „Stary serwer” (3, `ruda:srebro`), `neon-rozowy` „Różowy neon” (3, `krysztal:rozowy`),
+  `neon-blekitny` „Błękitny neon” (3, `krysztal:blekitny`), `antena` „Złota antena” (4, kilof 1, `ruda:zloto`). Łupy są te
+  same co w kopalni, więc po evencie nic nie traci sensu.
+- `FOES` (wszystkie `from: 1`, `damage: 1`, `place: "neonowo"`):
+
+| Rodzaj       | Nazwa                | Zdrowie | Prędkość | Waga | Zachowanie                                    | `bye` (raz na wyprawę)                            |
+| ------------ | -------------------- | ------- | -------- | ---- | --------------------------------------------- | ------------------------------------------------- |
+| `reklama`    | Latająca reklama     | 1       | 1.5      | 35   | leci prosto do Sówki                          | Pominięto reklamę!                                |
+| `ciasteczko` | Natrętne ciasteczko  | 2       | 1.1      | 25   | `breed: 7` — przyprowadza drugie (jak mszyca) | Ciasteczko odrzucone. Zapytało, czy na pewno.     |
+| `odkurzacz`  | Zbuntowany odkurzacz | 4       | 0.8      | 20   | `dash` — celuje strzałką i rusza (jak stonka) | Odkurzacz oddał skarpetkę i pojechał się ładować. |
+| `dron`       | Dron z paczką        | 2       | 1.4      | 20   | `circle` — krąży dookoła (jak świetlik)       | Dron zostawił awizo i odleciał.                   |
+
+- `tip` w `FOES` — podpowiedź przy pierwszym takim zachowaniu (mszyca, stonka, ciasteczko, odkurzacz); dawniej była wpisana
+  w `main.js`.
+- **`NEON_CREW`** `["reklama", "reklama", "ciasteczko", "odkurzacz", "dron"]` — stały skład każdego poziomu Neonowa.
+- `PLACE_BOSS.neonowo` — `summon: "ciasteczko"`, warianty „Prezes Toster”, „… Plus”, „… Premium”, „… Na Zawsze” (kolor zmienia
+  się co 3 pokonania), `always: true` (czeka na każdym poziomie podzielnym przez 5, bez losowania) i `hp: 0.6` (mnożnik
+  zdrowia bossa — `foeHp("boss", level, { cozy, place })`), bo schodzi się tu także na młodej farmie.
+- Wydarzenia: `EARTH = ["kopalnia", "las", "grota", "lochy"]` — miejsca wydarzeń, których w Neonowie nie ma (kózka z pająkami,
+  Złota ćma, zawalony tunel). Własne teksty w Neonowie mają: boss, fontanna z napojem (`zrodelko`), gołąb z listem, zagadka
+  („Udowodnij, że nie jesteś robotem”) i awaria prądu (ciemny poziom).
+- **`PLACE_TEXTS`** — teksty wszystkich pięciu miejsc w jednej tablicy: `go` (przycisk zejścia), `ladder` (wysunęła się drabina),
+  `phase2` i `phase3` bossa („{boss}” — jego nazwa), `away` (co robi pokonany boss) i `hint` (podpowiedź na dole). Dla kopalni,
+  lasu, groty i lochów to te same zdania co wcześniej; Neonowo: „Zjeżdżam do Neonowa! ↓”, „Wszyscy przegonieni — drabina w dół
+  wysunęła się zza kartonu!”, „{boss} woła na pomoc ciasteczka. Nie akceptuj!”, „{boss} się przegrzewa! …”, „wypada z gniazdka”.
+
+### 9zzv.2. Logika (`sim/mine.js`)
+
+- **`setEventPlace(id)`** — otwiera miejsce eventu (albo zamyka: `null`, nieznane, zwykłe miejsce). To stan modułu, nie zapisu:
+  prawdą jest działający event. `placeOpen` dla miejsca z polem `event` sprawdza tylko to.
+- **`openPlaces(state)`** — dokąd dziś można: miejsca kopalni (gdy kopalnia jest otwarta) i miejsce eventu. **`nextPlace(state)`**
+  — wybrane miejsce, a gdy jest zamknięte (event się skończył), pierwsze otwarte. Używają ich `choosePlace`, `canStartRun`,
+  `startRun`, `lobbyScene` i arkusz Przedsionka.
+- `startRun` do Neonowa nie ustawia `mine.unlocked`, więc kopalnia Wujka Romana dalej czeka na jego list. Wyprawa w toku
+  przeżywa wyłączenie eventu: poziomy, łupy i powrót działają do końca.
+- Poziom: przeszkoda podstawowa to `karton`; najpierw cały `NEON_CREW`, a od 4. poziomu dodatkowi przeciwnicy z wag
+  (`floor(poziom / 4)`, razem najwyżej `MAX_FOES − 2`). Poziom przed Prezesem (4, 9, 14…) ma zawsze wydarzenie `zrodelko` —
+  pełne serduszka i Iskierka przed walką. Rekord i wyprawy zapisują się w `mine.places.neonowo`.
+- **`mine.shooed`** `{ reklama, ciasteczko, odkurzacz, dron, boss }` — ilu mieszkańców Sówka przegoniła (brak w starym zapisie =
+  0; `normalizeCounts`). **`countEventFoe(state, kind)`** dolicza tylko mieszkańców miejsca z polem `event`; wołają je `shooFoe`,
+  wygrana z bossem i — dla ciasteczek przyprowadzonych w walce — `main.js`.
+- `bestOre` Neonowa (skrzynie) to `ruda:srebro`, a `zoneCrystal` — szkło neonów ze strefy.
+
+### 9zzv.3. Gra (`main.js`, `ui/mine-sheets.js`, `ui/svg-icons.js`)
+
+- `countForEvents()` woła `setEventPlace(tropy.przedmiot()?.miejsce)`; gdy Sówka stoi wtedy w Przedsionku, drogowskaz dostaje
+  nowe deseczki. Winda (rodzaj `kettle`) → okno z pięcioma zadaniami i „Zjeżdżam!” → `enterMine({ lift: true })`: `byLift = true`,
+  `choosePlace(state, "neonowo")` i Przedsionek, także przed otwarciem kopalni. Powrót (`leaveMine`) prowadzi wtedy na ulicę obok
+  windy, a przyciski mówią „Do Sowiogrodu”. Odświeżenie strony w trakcie wyprawy wraca na jej poziom.
+- `eventFoeGone(index, { extra })` — po przegonieniu: żart `bye` raz na wyprawę i licznik eventu od razu.
+- Karta Neonowa na drogowskazie jest tylko w czasie eventu, a przed otwarciem kopalni — jako jedyna. `placeIcon("neonowo")` —
+  trzy wieżowce `#7a6fc4` i `#4c4680` z serduszkiem `#ff7cc4` i oknami `#ffe066`, `#6ff2e4`.
+- Dźwięki kilofa: karton — `szelest` i `drewno` (1,3), neony — `kilof` i `krysztal` (1,5), kable, serwer i antena — `kilof`
+  i `kamien` (1,6).
+
+### 9zzv.4. Rysunki (`render/art/neon.js`, `render/mine.js`)
+
+`render/mine.js` wybiera rysunki miejsca z tablicy **`PLACE_ART`**: `{ paint, zone, rock, pickup, boss, shot }` (tło poziomu,
+strefa domyślna, przeszkoda, rzecz do zebrania, boss, to, czym rzuca) — nieznane miejsce wygląda jak kopalnia. W Neonowie świecą
+neony, więc półmrok daleko od Sówki ma krycie 0,28 zamiast 0,6 (przy awarii prądu 0,82 jak wszędzie).
+
+- `NEON_ART` — strefy (chodnik, chodnik 2, kratka, ściana, wierzch, światła): `aleja` `#6a659c`, `#625d92`, `#ff8fd0`, `#3d3868`,
+  `#4c4680`, światła `#ff7cc4`, `#6ff2e4`, `#ffe066`; `serwerownia` `#5d7fa0`, `#557696`, `#6ff2e4`, `#2f4763`, `#3c5877`, światła
+  `#6ff2e4`, `#9dff8f`, `#7cb8ff`; `dachy` `#8b78b4`, `#816eaa`, `#ffe066`, `#4d3d74`, `#5f4d8a`, światła `#ffe066`, `#ff9d6f`,
+  `#ff7cc4`. Stałe: `STEEL` `#cfd8e6`, `TOAST` `#f0c27b`, `CRUST` `#b9793c`.
+- `paintNeonFloor(context, x, y, zone)` — szachownica dwóch odcieni ze świecącą kratką (0,025 kafelka, krycie 0,32); z ziarna
+  kafelka: kałuża z odbiciem neonu (12%), podwójna strzałka na chodniku (8%) albo ulotka z procentem (6%).
+- `paintNeonWall(…, { floorBelow, floorAbove, floorLeft, floorRight })` — dach z sześcioma oknami (co trzecie świeci), na „Dachach”
+  czasem gwiazdka; nad chodnikiem fasada (dolne 44%) z szyldem `sign` (50%: sowa, serduszko, grzanka, gwiazdka, strzałka), w
+  Serwerowni z dwoma rzędami lampek, a gdzie indziej z pionowymi rurkami neonu (`tube`: poświata, kolor, jasny środek).
+  `paintNeon(context, level, zone)` — cały poziom.
+- `drawNeonRock(context, cx, cy, kind, { crack })` — `carton` (pudło `#d9a066` z taśmą i strzałkami do góry nogami), `cables` (cztery
+  splątane pętle `#e8604a`, `#4fb0e8`, `#f4c542` i wtyczka z buzią), `server` (szafka `#7f8fae` ze śpiącą buzią i lampkami),
+  `neonLamp` (różowe serduszko `#ff7cc4` albo błękitna gwiazda `#7ce4ff` na stojaku, z poświatą), `antenna` (złoty telewizorek
+  `#f4c542` z buzią i dwiema gwiazdkami na antenkach); `cracks` — pęknięcia jak w kopalni.
+- `drawNeonFoe(context, x, y, kind, { time, warn, aim, dash, flip, scared, reducedMotion, size })` i `NEON_FOES`; wielkości
+  `{ reklama: 0.82, ciasteczko: 0.8, odkurzacz: 0.9, dron: 0.88 }`: `advert` (różowy ekranik z buzią, procentem, megafonem i śmigłem),
+  `cookie` (ciastko `#e3a85f` z czekoladą i tabliczką z „ptaszkiem”, podskakuje), `vacuum` (okrągły robot `#e6ecf7` z brewkami,
+  czerwoną lampką, szczoteczkami i skarpetką), `drone` (`#7ce4d6`, dwa śmigła i bujająca się paczka z kokardką). Reklama i dron
+  unoszą się. Przed atakiem jasna poświata i wykrzyknik, przy szarży trzy białe smugi. Przegoniony: reklama i dron odlatują,
+  ciasteczko się toczy, odkurzacz odjeżdża — i bledną.
+- `drawToastShot` — wirująca grzanka z buzią i dymkiem zamiast pyłku bossa. `TOASTER_ART` — cztery kolory (obudowa, bok, krawat):
+  `#d5deec` / `#a9b6cc` / `#e8465a`, `#ffb3d6` / `#e487b4` / `#6a5be8`, `#9deee0` / `#6cc9ba` / `#ff8a3d`, `#ffd86b` / `#dfae35` /
+  `#8f5bd9`. **`drawToaster(context, x, y, { variant, phase, charge, time, reducedMotion, size, scared })`** — toster z oczami,
+  rumieńcami, krawatem, dwiema grzankami, dźwignią, kółkami i kablem z wtyczką; od fazy 2 marszczy brewki, w fazie 3 żarzy się
+  (`#ff8a4d`) i wyżej podrzuca grzanki, przed szarżą świeci, pokonany odjeżdża i blednie.
+
+### 9zzv.5. Testy
+
+`tests/unit/eventy-cyberpunk.test.mjs` i `tests/e2e/telefon/eventy-cyberpunk.spec.js` (opis w `SowieEventy/docs/Documentation.md`),
+a rysunki i dane miejsc także w `tests/unit/farma-kopalnia.test.mjs`.
+
+## 9zzw. Skrzynki, wanna i Sowa z Pustkowia — event „Ostatnia czysta skarpetka” (Analiza 20, uwagi K29 i K30, 2026-12-30)
+
+### 9zzw.1. Skrzynki z zapasami (`world/event-crates.js`, `main.js`, `render/world.js`)
+
+- **`CRATE_TILES`** — po dwa kafelki na miejsce: `farma` [4, 22] i [9, 23], `miasto` [7, 7] i [25, 7], `las` [4, 23] i [9, 19] (pierwsza
+  polana), `zastepcze` [14, 20] i [13, 22] — na farmie, dla skrzynek z Lasu, gdy Las jest zamknięty. Kafelki są zawsze wolne: nie ma
+  tam grządek (także po wszystkich ulepszeniach), rzeczy, drzew, postaci, dzikich nasion, runa ani chochlików.
+- `cratePlace(crate, { forest })` — gdzie skrzynka naprawdę leży; `cratesOn(scene, crates, { forest })` → `[{ id, x, y }]` na tej scenie;
+  `crateAt(scene, crates, x, y, options)` — skrzynka na kafelku albo `null`.
+- `main.js`: `eventCrates = tropy.skrzynki()` (odświeża `countForEvents`). `takeCrate(x, y)` sprawdza najpierw lądowanie na kafelku
+  i stuknięcie rzeczy: `tropy.znajdz(id)`, iskry `harvest`, radość Sówki, odświeżenie. Skrzynka leży jak runo — Sówka na niej ląduje.
+  Renderer dostaje `crates: cratesHere()` i rysuje je znajdźką eventu (`clue.rysuj`, bok 0,95, pulsuje; bez ruchu przy „Mniej ruchu”).
+- Nowa farma ma na początku skrzynkę na farmie i w Sowiogrodzie, następne spadają po pierwszej i drugiej nocy.
+
+### 9zzw.2. Wanna na kółkach
+
+Stoi w miejscu kociołka. Stuknięcie otwiera okno z `SowieEventy/postapo/wanna.js` (mydło, sznurek z praniem, szorowanie palcem) —
+opis w `SowieEventy/docs/Documentation.md`. Farma daje mu tylko `sheets.show`, `play` i miejsca skrzynek.
+
+### 9zzw.3. Mydło z pralni
+
+Licznik `kosze` = `stats.washed`: każdy kosz wydany w Pralni pod Bąbelkiem od przyjęcia zlecenia to jedna dodatkowa kostka mydła.
+Pralnia nie jest potrzebna — w sześciu skrzynkach jest mydło na całe pranie.
+
+### 9zzw.4. Klasa-nagroda „Sowa z Pustkowia” (`data/mine.js`, `sim/mine.js`, `sim/combat.js`)
+
+- `CLASSES.postapo { name: "Sowa z Pustkowia", short: "trzy skarpetki naraz · Wirowanie", hearts: 5, damage: 0.9, loot: 1, chest: 1.1,
+ability: "wirowanie", outfit: "kurtka-bez-rekawa", nagroda: true }`. `nagroda: true` — klasa zdobyta w evencie: na zawsze, bez
+  licznika wypraw. **`REWARD_CLASS_IDS`** — wszystkie takie klasy; **`isSpecialClass(cls)`** — premium albo nagroda: własna broń
+  i strój, w plecaku tylko sloty `bron` i `amulet`, siła jak najlepsza broń z Kuźni dowolnej klasy, Kapeć i Packa działają.
+- Prawdą jest profil gracza: `eventy.nagrody["klasa:postapo"]`. `countForEvents()` woła **`setRewardClasses(ids)`**; w zapisie Farmy nic
+  o tym nie ma. `classRuns` zdobytej klasy to `Infinity`, niezdobytej — 0 (`classReady` → `false`, karty nie widać).
+- `bron:strzelba` „Strzelba na skarpetki” (`kind: "strzelba"`, zasięg 3, `ranged`, `forged`, `start`, `effect: "wachlarz"`, `side: 0.35`,
+  `extra: 2`). `sockFan(star)` w `sim/combat.js`: środkowa skarpetka z pełną siłą i `extra` bocznych na zmianę w lewo i w prawo, co
+  `COMBAT.fan` = 0,35 radiana, z siłą `side`; `tint` to numer koloru. Najmocniej działa z bliska, gdy trafiają wszystkie.
+- `ABILITIES.wirowanie` „Wirowanie MAX” (`cooldown: 14`, `radius: 3.5`, `keep: 1.1`, `sleep: 2.5`, `bossSleep: 1`): kto jest w promieniu,
+  leci do Sówki krokami po 0,3 kafelka na odległość `keep` (nie przez ściany), traci zaczęty atak i przez `sleep` sekund kręci mu się
+  w głowie (`sleepT`, `dizzy`). Boss stoi w miejscu, przerywa szarżę i dochodzi do siebie po `bossSleep`. Turkuć pod ziemią i ci,
+  którzy już uciekli, są pomijani. Zdarzenie `whirl { count }`, `combat.whirl` = 0,9 s animacji, dźwięk `beben` (0,5, ton 1,4).
+- Iskierka `druga-para` „Druga para” — strzelba strzela pięcioma skarpetkami (`heroStats.extra` + 2).
+- `packLocked` (`sim/forge.js`) i `forgedPower` (`sim/mine.js`) traktują klasę-nagrodę jak premium.
+
+### 9zzw.5. Wygląd i rysunki
+
+- Karta klasy (`ui/mine-sheets.js`): osobny rząd „Nagroda z Sowiego Eventu · na zawsze” pod klasami premium, tylko gdy gracz ją ma.
+  Style: rozdz. 10.
+- `ui/svg-icons.js`: `classIcon("postapo")` — strzelba z szerokim lejkiem `#f0b45a`, serduszkiem i wystającą skarpetką; ikona
+  umiejętności `wirowanie` — pralka z kręcącym się praniem.
+- `render/art/mine.js`: `drawStarShot(…, { look: "strzelba", tint })` — zwinięta skarpetka z białym paskiem (`#ff9fb2`, `#8fd3ff`, `#ffe066`,
+  `#9be08a`, `#c9a7f0`), **`drawWhirl(context, x, y, alpha, time)`** — trzy łuki piany (promienie 0,62, 1,04 i 1,46) i cztery krążące
+  skarpetki, **`drawDizzyMark(context, x, y, time)`** — trzy gwiazdki krążące nad głową zamiast „zzz”. `drawMineEffects` rysuje wir przy
+  Sówce, gdy `fight.whirl > 0`.
+- Strój `kurtka-bez-rekawa` (`render/art/outfits.js`, siatka 128 × 128 jak stroje klas premium, rozdz. 9k.4): `wastelandJacket` — poły
+  `#5a4653`, rękaw tylko na lewym skrzydle, po prawej postrzępiona dziura, pas na skos `#8a5a3b` z czterema zwiniętymi skarpetkami,
+  czerwona chusta w kropki `#e0574a` i naramiennik z opony `#6d6676`; `wastelandGoggles` — potargany czubek `#7a5638`, pasek i gogle ze
+  szkłami `#ffb347`. Broń w skrzydle: drewniana kolba `#a8743f`, krótka lufa z mosiężnym lejkiem `#f0b45a`, serduszko `#e8465a`
+  i wystająca różowa skarpetka; odchylona o 0,38 radiana, żeby nie zasłaniała oka. Rysunki rysują krzywe z pomocnika `shape`.
+
+### 9zzw.6. Strojenie (`scripts/farma-kopalnia-symulacja.mjs`)
+
+Symulator zna klasę-nagrodę (`setRewardClasses(REWARD_CLASS_IDS)`), a zmienna `KLASY=a,b` liczy tylko wybrane klasy. Po 30 dniach na
+4 farmach najgłębszy poziom (mediana): Sowa z Pustkowia 18, Wojowniczka 18, Piratka 18, Poszukiwaczka 17, Ogrodniczka 17,
+Czarodziejka 19, Astronautka 25 — nagroda jest inna, a nie mocniejsza.
+
+### 9zzw.7. Testy
+
+`tests/unit/eventy-postapo.test.mjs` (skrzynki, wolne kafelki, mydło, szorowanie, klasa, wachlarz, Wirowanie), `farma-bronie-dziupaki`
+i `farma-kopalnia` (klasa i broń w katalogu), `tests/e2e/telefon/eventy-postapo.spec.js`: cały event, skrzynki w otwartym Lesie, wyprawa
+nową klasą, brak karty bez nagrody.
 
 ## 10. Style (`style.css`)
 
@@ -10694,6 +10886,8 @@ name: "Kociołek Sowy Alchemik" }`.
   wewnętrzna obwódka 1 px `#fffaf2`; nazwa 13 px, wysokość linii 1,2; `.is-chosen` — ramka `#e09b1a`, gradient
   `#fff3c4 → #f9d77a`; `.is-locked` — ramka `#d8cfc0`, tło `#f1ede6`, `grayscale(0.85)`, przezroczystość 0,7),
   `.farma-mine-class-runs` (plakietka: wypełnienie 1 × 6 px, zaokrąglenie 999 px, tło `#f4c542`, 11 px, pogrubiona).
+- Klasa-nagroda (9zzw): `.farma-mine-classes.is-reward` (jedna kolumna — szeroka karta), `.farma-mine-class.is-reward` (ramka
+  `#c98d5e`, gradient 160° `#ffeccb → #f6c98f`; `.is-chosen` — ramka `#a5552f`, gradient `#ffdba6 → #f0a868`).
 - Czcionka: Fredoka (`var(--czcionka-sowia)`, 500 / 700 — `shared/world/tokens.css`), kolory tokenów (`--kontur`, `--zloto`,
   `--niebieski`, `--fiolet`, `--bialy`).
 - `.farma`: siatka `auto auto 1fr auto` (HUD, notka podglądu, świat, dół), `100dvh`, max 1280 px, marginesy z

@@ -1,7 +1,7 @@
 # Analiza 19 — event „Bunt Tostera 3000” (Sowa Cyberpunk)
 
 Data: 2026-12-30. Prośba właściciela: `UWAGI_WLASCICIELA.md`, wiersz K29 („Cyberpunk. Ma być nastawiony na walkę w grze
-Sowia Farma. Pamiętaj o cute stylistyce i humorze.”). Plan i od razu wdrożenie; opis gotowego kodu będzie w
+Sowia Farma. Pamiętaj o cute stylistyce i humorze.”). Plan i od razu wdrożenie; opis gotowego kodu jest w
 `../SowieEventy/docs/Documentation.md` i w dokumentacji Sowiej Farmy.
 
 ## 1. W skrócie

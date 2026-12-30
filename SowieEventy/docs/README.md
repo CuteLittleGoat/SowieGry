@@ -77,3 +77,51 @@ Farmie** i robią się same, gdy grasz jak zwykle. Niczego nie oddajesz: plony, 
 
 Nagroda: nowa gra **Sowie Fiolki** i strój **Sowa Alchemik** do założenia w Szafie. Gdy uwarzysz eliksir drugi raz i kolejne,
 dostajesz 15 piórek i nową pieczątkę.
+
+## Bunt Tostera 3000
+
+Sowa Cyberpunk przylatuje z Neonowa, miasta, w którym wszystko jest inteligentne. Toster został tam prezesem i budzi
+wszystkich o czwartej rano. Pomóż go wyłączyć. Cały event dzieje się na **Sowiej Farmie**.
+
+1. Przyjmij zadanie w Dziupli i idź do **Sowiogrodu**. Na ulicy stoi **winda** — stuknij ją, a potem „Zjeżdżam!”.
+2. Wybierz klasę i ekwipunek jak przed każdą wyprawą i zejdź do **Neonowa**. Kopalnia nie musi być jeszcze otwarta. Jak
+   zawsze jest jedna wyprawa na dzień gry, a łupy zostają u Ciebie.
+3. Przeganiaj mieszkańców, a na poziomie 5 czeka Prezes Toster:
+
+| Zadanie            | Co zrobić                                                        |
+| ------------------ | ---------------------------------------------------------------- |
+| Pomiń reklamę      | przegoń 12 latających reklam                                     |
+| Odrzuć wszystkie   | przegoń 8 natrętnych ciasteczek, zanim przyprowadzą następne     |
+| Oddaj skarpetkę!   | przegoń 6 odkurzaczy; gdy odkurzacz pokaże strzałkę, odleć w bok |
+| Zwrot do nadawcy   | przegoń 5 dronów z paczkami                                      |
+| Rozmowa z prezesem | pokonaj Prezesa Tostera (poziom 5, a potem co pięć poziomów)     |
+
+- Postęp widać w oknie windy i na fioletowej karcie w Dziupli. Liczy się też po omdleniu Sówki i po powrocie na górę.
+- Gdy masz komplet, wróć do Dziupli. Toster chce jeszcze **hasła**: patrz, które przyciski świecą, i powtórz je po kolei.
+  Hasła są trzy, coraz dłuższe. Po pomyłce toster pokaże je jeszcze raz, a „Pokaż jeszcze raz” nic nie kosztuje.
+- Nie ma czasu ani przegranej. Jeśli wyjdziesz w trakcie hasła, zaczniesz je od nowa, ale zadania zostaną zrobione.
+
+Nagroda: strój **Sowa Cyberpunk** do założenia w Szafie. Gdy wyłączysz toster drugi raz i kolejne, dostajesz 15 piórek i nową
+pieczątkę.
+
+## Ostatnia czysta skarpetka
+
+Ktoś nastawił wielką pralkę na wirowanie MAX i zawirował cały świat. Sowa Postapo przetrwała, ale nie ma już nic czystego.
+Pomóż zebrać zapasy i zrobić pranie. Cały event dzieje się na **Sowiej Farmie**.
+
+1. Wiatr zrzuca **sześć skrzynek z zapasami**. Świecą na farmie, na ulicy Sowiogrodu i w Lesie. Dwie leżą od razu, dwie spadną
+   po pierwszej nocy i dwie po drugiej. Stuknij skrzynkę, a Sówka ją podniesie. Gdy Las jest jeszcze zamknięty, leśne skrzynki
+   spadają na farmę.
+2. W każdej skrzynce jest **kostka mydła**. Dodatkowe mydło dostajesz za każdy kosz wydany w Pralni pod Bąbelkiem.
+3. Na ulicy w Sowiogrodzie stoi **wanna na kółkach**. Stuknij ją i trzyj plamy palcem (albo przyciskiem „Szoruj”), aż spod błota
+   wyjdzie ubranie. Jedno mydło pierze jedno ubranie, a ubrań jest sześć. Gdy przerwiesz w połowie, mydło zostaje.
+4. Gdy wszystko jest czyste, wróć do Dziupli i dobierz **skarpetki w pary**. Pomyłka nic nie kosztuje. Jedna skarpetka nie ma
+   pary… i nie jest skarpetką.
+
+Nagrody zostają na zawsze:
+
+- strój **Sowa Postapo** do założenia w Szafie;
+- **Sowa z Pustkowia** — nowa postać do walki na wyprawach Sowiej Farmy. Ma kurtkę bez jednego rękawa i strzelbę na skarpetki.
+  Znajdziesz ją przed wyprawą, pod klasami premium („Nagroda z Sowiego Eventu”). Więcej w instrukcji Sowiej Farmy.
+
+Gdy zrobisz pranie drugi raz i kolejne, dostajesz 15 piórek i nową pieczątkę.

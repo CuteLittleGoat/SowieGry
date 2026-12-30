@@ -424,6 +424,12 @@ i ozdobach Dziupli (rozdział „Farma w SowieGry”). Jak działa kopalnia:
   wyprawy. Bronie klas premium są tak silne jak Twoja najlepsza broń z Kuźni. Klasy premium noszą swoją broń, Kapeć,
   amulety i mikstury (bez drugiej ręki i stroju — mają własny).
 
+- **Sowa z Pustkowia** — klasa do zdobycia w Sowim Evencie „Ostatnia czysta skarpetka”. Zostaje na zawsze i nie zużywa żadnych
+  wypraw. Jej karta jest pod klasami premium, w rzędzie „Nagroda z Sowiego Eventu · na zawsze”. Sówka nosi skórzaną kurtkę bez
+  jednego rękawa, gogle i chustę, a strzela ze **strzelby na skarpetki**: trzy zwinięte skarpetki naraz, w wachlarz. Najmocniej
+  działa z bliska, gdy trafiają wszystkie. Umiejętność **Wirowanie MAX** (przycisk z pralką) wciąga wszystkich dookoła i przez chwilę
+  kręci im się w głowach; boss stoi, ale przestaje szarżować. Broń jest tak silna jak Twoja najlepsza broń z Kuźni.
+
 - **Kapeć i Packa na muchy** (za Wypluffki): **Kapeć** to broń dla każdej klasy — Sówka rzuca nim z 3 kafelków,
   a jest bardzo mocny. **Packa** uderza z bliska. Oba się **zużywają**: Kapeć ma 10 rzutów, Packa 10 uderzeń (na liście
   w Skrzyni górniczej widać, ile zostało). Gdy zostaną 3, gra o tym przypomni, a po ostatnim Sówka sama bierze swoją
@@ -1143,6 +1149,29 @@ W evencie **Listy z Wysokiej Dziupli** prześpij dwie noce. Na ulicy w Sowiogrod
 Gdy przyjmiesz zlecenie Sowy Alchemik w Dziupli, na ulicy Sowiogrodu stanie **kociołek**. Graj jak zwykle: warzywa i owoce,
 kwiaty, runo z Lasu, przespane noce i sprzedane rzeczy same napełniają pięć fiolek. Niczego nie oddajesz. Stuknij kociołek,
 żeby zobaczyć, ile jeszcze brakuje. Po komplecie wróć do Dziupli.
+
+## Bunt Tostera 3000 — Neonowo
+
+Gdy przyjmiesz zadanie Sowy Cyberpunk w Dziupli, na ulicy Sowiogrodu stanie **winda**. Stuknij ją i wybierz „Zjeżdżam!”.
+Wyprawa działa jak w kopalni (klasa, ekwipunek, jedna dziennie), ale na dole jest **Neonowo**. Można tam zjechać, nawet gdy
+kopalnia jest jeszcze zamknięta. Do góry wracasz na ulicę Sowiogrodu.
+
+- Zamiast kamieni są **kartony**, a w elektronice to, co w kopalni: miedź w **kablach**, srebro w **serwerach**, kolorowe kryształy
+  w **neonach** i złoto w **złotej antenie** (potrzebny miedziany kilof).
+- **Latające reklamy** przylatują parami. **Natrętne ciasteczko** po chwili przyprowadza drugie. **Zbuntowany odkurzacz** celuje
+  świecącą strzałką i rusza prosto — odleć w bok. **Dron z paczką** krąży dookoła.
+- Poziom przed bossem ma zawsze **fontannę z napojem**, która leczy serduszka. Na poziomie 5 (i co pięć następnych) czeka
+  **Prezes Toster**: rzuca grzankami, woła ciasteczka, a na końcu rusza na kółkach. Gdy pokaże strzałkę, odleć w bok.
+- Gdy admin wyłączy event w trakcie wyprawy, dokończysz ją normalnie, z łupami. Potem winda znika, a rekord Neonowa zostaje.
+
+## Ostatnia czysta skarpetka — zapasy i pranie
+
+Gdy przyjmiesz zadanie Sowy Postapo w Dziupli, na farmie, w Sowiogrodzie i w Lesie pojawią się świecące **skrzynki z zapasami**.
+Dwie leżą od razu, następne spadają po pierwszej i drugiej nocy. Stuknij skrzynkę, a Sówka po nią podleci. W każdej jest mydło.
+
+Na ulicy stoi **wanna na kółkach**. Stuknij ją i trzyj brudne ubranie palcem. Jedno mydło pierze jedno ubranie. Gdy brakuje mydła,
+okno wanny powie, gdzie leżą skrzynki. Każdy kosz wydany w Pralni pod Bąbelkiem to jedna dodatkowa kostka. Po szóstym ubraniu
+wróć do Dziupli.
 
 ## Plecak i skrzynia
 

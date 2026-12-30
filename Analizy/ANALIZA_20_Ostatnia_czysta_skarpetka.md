@@ -1,7 +1,7 @@
 # Analiza 20 — event „Ostatnia czysta skarpetka” (Sowa Postapo)
 
 Data: 2026-12-30. Prośba właściciela: `UWAGI_WLASCICIELA.md`, wiersz K29 („Post-apo. Głównym motywem ma być zbieranie
-zapasów i pranie ubrań w grze Sowia Farma.”) oraz K30 (nagroda: nowa postać do walki). Plan i od razu wdrożenie; opis gotowego kodu będzie w
+zapasów i pranie ubrań w grze Sowia Farma.”) oraz K30 (nagroda: nowa postać do walki). Plan i od razu wdrożenie; opis gotowego kodu jest w
 `../SowieEventy/docs/Documentation.md` i w dokumentacji Sowiej Farmy.
 
 ## 1. W skrócie

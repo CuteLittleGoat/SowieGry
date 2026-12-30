@@ -1,31 +1,32 @@
-# Stan prac — event „Listy z Wysokiej Dziupli” (Sowa Czarodziej)
+# Stan prac — eventy „Bunt Tostera 3000” i „Ostatnia czysta skarpetka”
 
 Ten plik opisuje **tylko obecne zadanie** i służy do wznowienia pracy po przerwie. Aktualizujemy go po każdym etapie
-(razem z commitem etapu). Poprzednie zadania są skończone i opublikowane: „Sowi Pupil” i poprawki zapisu
-(`git show c478dc1:Analizy/STAN_PRAC.md`), Sowie Fiolki, event „Sowa Alchemik” i mapa „post-apo”
-(`git show be5498b:Analizy/STAN_PRAC.md`), „Kto liże cukierki?” (`git show 09c1cca:Analizy/STAN_PRAC.md`).
+(razem z commitem etapu). Poprzednie zadania są skończone i opublikowane: „Listy z Wysokiej Dziupli” (commit `abb328e`,
+`git show abb328e:Analizy/STAN_PRAC.md`), „Sowi Pupil” i poprawki zapisu (`git show c478dc1:Analizy/STAN_PRAC.md`), Sowie Fiolki,
+event „Sowa Alchemik” i mapa „post-apo” (`git show be5498b:Analizy/STAN_PRAC.md`), „Kto liże cukierki?”
+(`git show 09c1cca:Analizy/STAN_PRAC.md`).
 
-- Prośba właściciela słowo w słowo: `UWAGI_WLASCICIELA.md`, tabela „Prośby bieżące”, wiersz K28.
-- Plan: `ANALIZA_18_Listy_z_Wysokiej_Dziupli.md`.
+- Prośby właściciela słowo w słowo: `UWAGI_WLASCICIELA.md`, tabela „Prośby bieżące”, wiersze K29 i K30.
+- Plany: `ANALIZA_19_Bunt_Tostera_3000.md` i `ANALIZA_20_Ostatnia_czysta_skarpetka.md`.
 - Stałe zasady pracy, testy i baza: `../docs/Documentation.md`, rozdz. „Stałe zasady pracy i decyzje”.
 
 ## Gdzie jesteśmy
 
-| Etap | Co                                                   | Stan |
-| ---- | ---------------------------------------------------- | ---- |
-| 1    | Plan                                                 | ✅   |
-| 2    | Silnik i dane eventu (`gotowy: false`)               | ✅   |
-| 3    | Rysunki, strój „Sowa Czarodziej”, finał z zaklęciami | ✅   |
-| 4    | Testy i dokumentacja                                 | ✅   |
-| 5    | Pełne testy, `gotowy: true`, publikacja na `main`    | 🔶   |
-| 6    | Atlas grafik (razem z eventem, test go wymaga)       | ✅   |
+| Etap | Co                                                                    | Stan |
+| ---- | --------------------------------------------------------------------- | ---- |
+| 1    | Plany obu eventów                                                     | ✅   |
+| 2    | Cyberpunk: Neonowo na Farmie, Prezes Toster, hasło, strój             | ✅   |
+| 3    | Post-apo: skrzynki, wanna, skarpetki, strój                           | ✅   |
+| 4    | Sowa z Pustkowia — nowa postać na wyprawy (K30)                       | ✅   |
+| 5    | Testy, dokumentacja, instrukcje, Atlas grafik                         | ✅   |
+| 6    | Pełne testy, `gotowy: true`, publikacja na `main`, sprawdzenie strony | 🔶   |
 
-Etap 5 — zostało: pełne testy, wypchnięcie na `main`, sprawdzenie strony z `?cloud=memory` i wynik testów na GitHubie.
+Etap 6 — zostało: pełne testy, wypchnięcie na `main`, sprawdzenie strony z `?cloud=memory` i wynik testów na GitHubie.
 
 ## Najważniejsze: gra jest na produkcji i gracz cały czas gra
 
-1. Zapis gracza jest najważniejszy: zdobyte stroje (Noir, Alchemik), Sowie Fiolki i postęp eventów muszą zostać.
-2. Event ma `gotowy: true`, ale nic się nie dzieje, dopóki właściciel go nie włączy. Rules bez zmian.
+1. Zapis gracza jest najważniejszy: zdobyte stroje, Sowie Fiolki i postęp eventów muszą zostać.
+2. Eventy mają `gotowy: true`, ale nic się nie dzieje, dopóki właściciel ich nie włączy. Rules bez zmian.
 3. Eventy włącza tylko właściciel w panelu admina, naraz trwa jeden (K23).
 4. Sprawdzanie tylko na emulatorze Firestore (`demo-sowiegry`) albo z `?cloud=memory`. Nigdy na bazie produkcyjnej.
 
