@@ -3164,6 +3164,8 @@ Zostają:
   „testy na telefonie md”).
 - `Analizy/ANALIZA_17_Sowi_Pupil.md` (2026-12-29) — plan gry „Sowi Pupil”: opieka nad kózką, sówką albo humbakiem, który
   dorasta w czterech etapach; 72 godziny bez logowania bez strat. Wdrożony 2026-12-29 (`SowiPupil/`).
+- `Analizy/ANALIZA_22_Sowie_Trojki_zaciecie_przy_starcie.md` (2026-12-31) — zacięcie Sowich Trójek przy pierwszej planszy po
+  otwarciu gry: przyczyna, pomiary i gotowa treść poprawki. Czeka na wdrożenie w osobnym zadaniu.
 - `Analizy/CRACK_Dokumentacja_minigier.md` — materiał do przyszłej funkcji (minigry; analiza jeszcze nie powstała).
 - `Analizy/Mechaniki_Littlewood_Stardew_Valley_Sprout_Valley_Fields_of_Mistria.md` — atlas mechanik gier
   farmerskich, podstawa rozwoju Sowiej Farmy.
