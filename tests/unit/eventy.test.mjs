@@ -193,7 +193,7 @@ test("karta w panelu admina: przyciski zależą od stanu, niegotowego eventu nie
 });
 
 test("postęp edycji: uszkodzony albo brakujący zapis daje pusty postęp", () => {
-  const empty = { start: 0, wskazowki: {}, liczniki: {}, proby: {}, wyniki: {}, final: 0 };
+  const empty = { start: 0, wskazowki: {}, liczniki: {}, proby: {}, wyniki: {}, stoly: {}, final: 0 };
   for (const profil of [
     undefined,
     null,

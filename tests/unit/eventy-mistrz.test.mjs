@@ -1,13 +1,15 @@
-// Testy jednostkowe eventu „Krytyczne Hu-hu”: trzynaście zadań w pięciu częściach, zasady kostek czterech gier, teksty przygód,
-// własne nazwy, najlepszy wynik sesji, Kalendarz oraz Złota k20 w Dziupli z rzutem dnia.
+// Testy jednostkowe eventu „Krytyczne Hu-hu”: trzynaście zadań w pięciu częściach i dziewięć z dodatku, zasady kostek siedmiu
+// gier, teksty przygód, własne nazwy, najlepszy wynik sesji, Kalendarz oraz Złota k20 w Dziupli z rzutem dnia. Postacie,
+// rozmowy, rozdroża i zapis w połowie przygody: eventy-mistrz-postacie.test.mjs.
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import { createRequire } from "node:module";
+import path from "node:path";
 import { test } from "node:test";
-import { ileTrzeba } from "../../SowieEventy/mistrz/final.js";
+import { ileTrzeba, wylosujArgumenty } from "../../SowieEventy/mistrz/final.js";
 import { PRZYGODY, punkty } from "../../SowieEventy/mistrz/przygody.js";
 import { obrazekRzeczy } from "../../SowieEventy/mistrz/rzeczy.js";
-import { CECHY, ZASADY, createRzut, kostka, setka, szansaSlowem } from "../../SowieEventy/mistrz/zasady.js";
+import { CECHY, ZASADY, createRzut, kostka, setka } from "../../SowieEventy/mistrz/zasady.js";
 import { eventById } from "../../SowieEventy/rejestr.js";
 import { scenyEventu } from "../../SowieEventy/sceny.js";
 import { createTropy } from "../../SowieEventy/silnik/gra.js";
@@ -35,6 +37,7 @@ const { MemoryBackend, createCloud, DEVICE_KEY, GAME_IDS } = require("../../shar
 
 const MISTRZ = eventById("mistrz");
 const GRY = ["neurosowa", "wypad", "mlotek", "mlotek40"];
+const DODATEK = ["lochy", "kapciulhu", "sowampir"];
 const RZECZY = MISTRZ.wskazowki.filter((entry) => entry.typ !== "sesja");
 const SESJE = MISTRZ.wskazowki.filter((entry) => entry.typ === "sesja");
 
@@ -91,11 +94,22 @@ async function gra(gameId) {
 }
 
 test("dziewięć rzeczy z dziewięciu gier i cztery sesje: każda czeka na swój podręcznik i kostki, a Złota k20 na wszystkie", () => {
-  assert.equal(MISTRZ.wskazowki.length, 13);
-  assert.deepEqual(RZECZY.map((entry) => entry.gra).sort(), [...GAME_IDS].sort());
+  const glowne = MISTRZ.wskazowki.filter((entry) => !entry.dodatek);
+  assert.equal(glowne.length, 13);
+  assert.deepEqual(
+    MISTRZ.wskazowki.slice(0, 13),
+    glowne,
+    "dodatek stoi na końcu, więc nie zasłania zadań do zakończenia",
+  );
+  assert.deepEqual(
+    RZECZY.filter((entry) => !entry.dodatek)
+      .map((entry) => entry.gra)
+      .sort(),
+    [...GAME_IDS].sort(),
+  );
   assert.deepEqual(
     SESJE.map((entry) => entry.przygoda),
-    GRY,
+    [...GRY, ...DODATEK],
   );
   const nazwy = new Map(MISTRZ.wskazowki.map((entry) => [entry.id, entry]));
   for (const { po, tytul, tresc, podpowiedz, przygoda } of SESJE) {
@@ -109,33 +123,44 @@ test("dziewięć rzeczy z dziewięciu gier i cztery sesje: każda czeka na swój
   }
   assert.deepEqual(
     [...nazwy.get("zlota-k20").po],
-    SESJE.map((entry) => entry.id),
+    SESJE.filter((entry) => !entry.dodatek).map((entry) => entry.id),
   );
   assert.deepEqual([...nazwy.get("cola").po], ["ksiega-wypad"]);
+  assert.deepEqual([...nazwy.get("barszcz").po], ["ksiega-sowampir"]);
   assert.deepEqual(MISTRZ.nagrody, ["skorka:mistrz", "ozdoba:zabawka:zlota-k20"]);
   assert.equal(itemById("skorka:mistrz").event, "mistrz");
 });
 
-test("cola w Sowich Fiolkach da się ułożyć i jest łagodna: pięć kolorów i dwie puste fiolki", () => {
-  const { start, options } = ZLECENIA.cola;
-  assert.deepEqual([options.kolory, options.puste, new Set(start.join("")).size], [5, 2, 5]);
-  const { solved, path } = solve(start, options.pojemnosc);
-  assert.ok(solved);
-  assert.ok(path.length >= 10 && path.length <= 24, `ruchów: ${path.length}`);
+test("cola i barszcz w Sowich Fiolkach dają się ułożyć i są łagodne: pięć kolorów i dwie puste fiolki", () => {
+  for (const id of ["cola", "barszcz"]) {
+    const { start, options } = ZLECENIA[id];
+    assert.deepEqual([options.kolory, options.puste, new Set(start.join("")).size], [5, 2, 5], id);
+    const { solved, path } = solve(start, options.pojemnosc);
+    assert.ok(solved, id);
+    assert.ok(path.length >= 10 && path.length <= 24, `${id}, ruchów: ${path.length}`);
+  }
+  assert.notDeepEqual(ZLECENIA.cola.start, ZLECENIA.barszcz.start);
 });
 
 test("event ma własny świat: żadnych nazw z cudzych gier, żadnych kopytek, a Niekciej mówi tylko jedno zdanie", () => {
   const cudze =
-    /neuroshim|fallout|warhammer|moloch|pip-?boy|nuka|vault|skaven|space marine|adeptus|waaagh|middenheim|deathclaw|brahmin|sigmar|games workshop|bethesda|portal games|dungeons/i;
-  for (const file of fs.readdirSync("SowieEventy/mistrz")) {
-    const tekst = fs.readFileSync(`SowieEventy/mistrz/${file}`, "utf8");
+    /neuroshim|fallout|warhammer|moloch|pip-?boy|nuka|vault|skaven|space marine|adeptus|waaagh|middenheim|deathclaw|brahmin|sigmar|games workshop|bethesda|portal games|dungeons|dragons|beholder|owlbear|wizards|cthulhu|lovecraft|chaosium|maskarad|masquerade|camarill|sabat|toreador|ventrue|nosferat|malkav|brujah|gangrel|tremere|paradox/i;
+  const pliki = fs.readdirSync("SowieEventy/mistrz", { recursive: true, withFileTypes: true });
+  const teksty = pliki.filter((entry) => entry.isFile()).map((entry) => path.join(entry.parentPath, entry.name));
+  assert.ok(teksty.length >= 30, "także podfoldery przygody i kwestie");
+  for (const file of teksty) {
+    const tekst = fs.readFileSync(file, "utf8");
     assert.doesNotMatch(tekst, cudze, file);
-    assert.doesNotMatch(tekst, /kopyt|trup|śmier|\bkrew\b|zabij/i, file);
+    assert.doesNotMatch(tekst, /kopyt|trup|śmier|\bkrew\b|zabij|detektywk/i, file);
   }
   const { fabula } = scenyEventu("mistrz");
-  const glosy = GRY.flatMap((id) => PRZYGODY[id].sceny.map((scena) => scena.glos));
+  const glosy = [...GRY, ...DODATEK].flatMap((id) => PRZYGODY[id].sceny.map((scena) => scena.glos));
   const niekciej = glosy.filter((glos) => glos.kto === "Niekciej");
-  assert.equal(niekciej.length, 4, "raz w każdej przygodzie");
+  for (const id of [...GRY, ...DODATEK])
+    assert.ok(
+      PRZYGODY[id].sceny.some((scena) => scena.glos.kto === "Niekciej"),
+      id,
+    );
   for (const glos of niekciej) assert.ok(glos.tekst === "Nie kce mi się." && glos.dopisek.startsWith("Zapisuję: "));
   const osoba = fabula.kalendarz.druzyna.find((entry) => entry.id === "niekciej");
   assert.deepEqual(
@@ -144,25 +169,37 @@ test("event ma własny świat: żadnych nazw z cudzych gier, żadnych kopytek, a
   );
 });
 
-test("przygody: trzy sceny po trzy pomysły na trzy różne cechy, trzech bohaterów i cztery zakończenia", () => {
+test("siedem przygód: sześć scen z czterema pomysłami na cztery cechy, sześć postaci i cztery zakończenia", () => {
   const { grafiki } = scenyEventu("mistrz");
   const rysunki = [];
-  for (const id of GRY) {
-    const { bohaterowie, sceny, konce, zasada, wstep, powitanie, krytyk } = PRZYGODY[id];
-    assert.ok(zasada && wstep && powitanie.kto && powitanie.tekst && krytyk, id);
-    assert.deepEqual([bohaterowie.length, sceny.length, konce.length, new Set(konce).size], [3, 3, 4, 4], id);
+  const sceny = [];
+  for (const id of [...GRY, ...DODATEK]) {
+    const przygoda = PRZYGODY[id];
+    const { bohaterowie, konce, zasada, wstep, powitanie, krytyk } = przygoda;
+    assert.ok(zasada && wstep && krytyk && powitanie.kto && powitanie.tekst, id);
+    assert.ok(
+      powitanie.odpowiedzi.length === 3 && powitanie.odpowiedzi.every(({ tekst, reakcja }) => tekst && reakcja),
+    );
+    assert.deepEqual([bohaterowie.length, przygoda.sceny.length, konce.length, new Set(konce).size], [6, 6, 4, 4], id);
     for (const { id: kto, cechy } of bohaterowie) {
       assert.ok(Object.values(cechy).every((ile) => ile >= 1 && ile <= 5));
       rysunki.push(grafiki.postac(kto), grafiki.zakonczenie(id, kto));
     }
-    for (const scena of sceny) {
-      assert.equal(new Set(scena.pomysly.map((entry) => entry.cecha)).size, 3, scena.id);
-      for (const { cecha, tekst, udany, nieudany } of scena.pomysly)
-        assert.ok(CECHY.some((entry) => entry.id === cecha) && tekst && udany && nieudany && udany !== nieudany);
+    for (const [numer, scena] of przygoda.sceny.entries()) {
+      assert.deepEqual(
+        scena.pomysly.map((entry) => entry.cecha),
+        CECHY.map((entry) => entry.id),
+        scena.id,
+      );
+      for (const { tekst, udany, nieudany } of scena.pomysly)
+        assert.ok(tekst && udany && nieudany && udany !== nieudany);
+      assert.equal(Boolean(scena.zajawka), numer > 0 && numer < 5, `${scena.id}: zajawka jest tylko na rozdrożu`);
       for (const udany of [undefined, true, false]) rysunki.push(grafiki.przygoda(scena.id, udany, bohaterowie[0].id));
+      sceny.push(scena.id);
     }
     rysunki.push(grafiki.stolik(id));
   }
+  assert.equal(new Set(sceny).size, 42, "każda scena ma własną nazwę");
   for (const svg of [...rysunki, ...RZECZY.map((entry) => obrazekRzeczy(entry.id))])
     assert.doesNotMatch(svg, /undefined|NaN/);
   assert.equal(new Set(rysunki).size, rysunki.length, "każdy rysunek jest inny");
@@ -170,24 +207,24 @@ test("przygody: trzy sceny po trzy pomysły na trzy różne cechy, trzech bohate
 });
 
 test("Neurosowa: dwie z trzech k20 pod próg, punkty wprawy obniżają kostkę, a liźnięcie rzuca najgorszą", () => {
-  const rzut = createRzut({ gra: "neurosowa", cecha: 2, los: rzuty(20, 4, 12, 19, 13, 1) });
+  const rzut = createRzut({ gra: "neurosowa", cecha: 2, los: rzuty(20, 4, 10, 17, 11, 1) });
   const { stan } = rzut;
-  assert.deepEqual([stan.prog, stan.wprawa, rzut.obniz(1)], [10, 2, false], "przed rzutem nic się nie obniża");
+  assert.deepEqual([stan.prog, stan.wprawa, rzut.obniz(1)], [8, 2, false], "przed rzutem nic się nie obniża");
   assert.deepEqual(rzut.rzuc(), [0, 1, 2]);
   assert.deepEqual([stan.ile, stan.udany, stan.starczy], [1, false, true]);
   assert.equal(rzut.obniz(0), false, "dobrej kostki nie trzeba");
   assert.ok(rzut.obniz(2));
   assert.equal(stan.starczy, false, "został jeden punkt, a brakuje dwóch");
   assert.deepEqual(rzut.poliz(), [2]);
-  assert.deepEqual([stan.kostki[2].wartosc, stan.kostki[2].polizana, stan.udany], [13, true, false]);
+  assert.deepEqual([stan.kostki[2].wartosc, stan.kostki[2].polizana, stan.udany], [11, true, false]);
   assert.deepEqual(rzut.poliz(), [2]);
   assert.deepEqual([stan.udany, stan.krytyk], [true, true], "jedynka to najlepszy rzut");
   assert.deepEqual(rzut.poliz(), [], "udanego się nie liże");
 });
 
 test("Wypad 2½: procent na ekranie zgadza się z rzutem, a do 5 jest trafienie krytyczne", () => {
-  const rzut = createRzut({ gra: "wypad", cecha: 5, los: rzuty(100, 89, 88) });
-  assert.equal(szansaSlowem("wypad", 5), "88%");
+  const rzut = createRzut({ gra: "wypad", cecha: 5, los: rzuty(100, 90, 89) });
+  assert.equal(ZASADY.wypad.szansa(5), 0.89);
   rzut.rzuc();
   assert.equal(rzut.stan.udany, false);
   assert.deepEqual(rzut.poliz(), [0]);
@@ -205,7 +242,7 @@ test("Młotek Fantasy: 00 to sto, kostki można zamienić raz, a dublet to Furia
   assert.ok(rzut.zamien());
   assert.deepEqual([rzut.stan.liczba, rzut.stan.udany, rzut.zamien()], [28, true, false]);
   for (const [cyfra, furia] of [
-    [3, true],
+    [2, true],
     [9, false],
   ]) {
     const dublet = createRzut({ gra: "mlotek", cecha: 2, los: rzuty(10, cyfra + 1, cyfra + 1) });
@@ -215,7 +252,7 @@ test("Młotek Fantasy: 00 to sto, kostki można zamienić raz, a dublet to Furia
 });
 
 test("Młotek 40 000: odpadłe kostki nie lecą drugi raz, czerwone zostają od trójki, a liźnięcie jest hurtowe", () => {
-  const rzut = createRzut({ gra: "mlotek40", cecha: 1, los: rzuty(6, 4, 5, 3, 1, 2, 2, 1, 2, 6, 6) });
+  const rzut = createRzut({ gra: "mlotek40", cecha: 2, los: rzuty(6, 4, 5, 3, 1, 2, 2, 1, 2, 6, 6) });
   const { stan } = rzut;
   assert.equal(rzut.rzuc().length, 6);
   assert.deepEqual([stan.ile, rzut.maDrugiRzut()], [2, true]);
@@ -224,9 +261,51 @@ test("Młotek 40 000: odpadłe kostki nie lecą drugi raz, czerwone zostają od 
   assert.deepEqual([stan.etap, stan.ile, stan.udany], [2, 0, false]);
   assert.deepEqual(rzut.poliz(), [0, 1], "wszystkie złe naraz, bez odłożonych");
   assert.ok(stan.udany && !rzut.maDrugiRzut());
-  const czerwone = createRzut({ gra: "mlotek40", cecha: 1, czerwone: true, los: rzuty(6, 3, 3, 2, 2, 2, 2) });
+  const czerwone = createRzut({ gra: "mlotek40", cecha: 2, czerwone: true, los: rzuty(6, 3, 3, 2, 2, 2, 2) });
   czerwone.rzuc();
   assert.equal(czerwone.stan.ile, 2);
+});
+
+test("Lochy i Smoczki: liczy się lepsza k20 z premią, bard dorzuca k6 raz, a liże się gorszą kostkę", () => {
+  const rzut = createRzut({
+    gra: "lochy",
+    cecha: 3,
+    los: (() => {
+      const kolejka = [0.45, 0.05, 0.5, 0.99];
+      return () => kolejka.shift();
+    })(),
+  });
+  const { stan } = rzut;
+  assert.deepEqual([stan.trudnosc, stan.premia, stan.prog], [24, 9, 15]);
+  assert.deepEqual(rzut.rzuc(), [0, 1], "kostka barda leży obok");
+  assert.deepEqual([stan.suma, stan.udany, stan.brakuje, stan.warto], [19, false, 5, true]);
+  assert.deepEqual(rzut.bard(), [2]);
+  assert.deepEqual([stan.kostki[2].wartosc, stan.suma, stan.udany, rzut.bard().length], [4, 23, false, 0]);
+  assert.deepEqual(rzut.poliz(), [1]);
+  assert.deepEqual([stan.kostki[1].wartosc, stan.udany, stan.krytyk], [20, true, true], "naturalna dwudziestka");
+});
+
+test("Zew Kapciulhu: lepsza z dwóch dziesiątek, raz powtórka na siłę wszystkimi kostkami", () => {
+  const rzut = createRzut({ gra: "kapciulhu", cecha: 2, los: rzuty(10, 9, 5, 4, 3, 10, 1) });
+  const { stan } = rzut;
+  rzut.rzuc();
+  assert.deepEqual([stan.prog, stan.liczba, stan.udany], [18, 43, false]);
+  assert.deepEqual(rzut.naSile(), [0, 1, 2]);
+  assert.deepEqual([stan.liczba, stan.udany, rzut.naSile().length], [20, false, 0]);
+  assert.deepEqual(createRzut({ gra: "kapciulhu", cecha: 2 }).naSile(), [], "przed rzutem nie ma czego powtarzać");
+});
+
+test("Sowampir: cztery sukcesy od szóstki, siła woli przerzuca trzy najsłabsze, a głodna jedynka tylko burczy", () => {
+  const rzut = createRzut({ gra: "sowampir", cecha: 2, los: rzuty(10, 1, 7, 5, 3, 8, 10, 2, 10) });
+  const { stan } = rzut;
+  assert.deepEqual(
+    [stan.kostki.length, stan.prog, stan.kostki.filter(({ kolor }) => kolor === "barszcz").length],
+    [5, 4, 2],
+  );
+  rzut.rzuc();
+  assert.deepEqual([stan.ile, stan.udany, stan.glod], [2, false, true]);
+  assert.deepEqual(rzut.silaWoli(), [0, 3, 2], "od najsłabszej");
+  assert.deepEqual([stan.ile, stan.udany, stan.krytyk, rzut.silaWoli().length], [4, true, true, 0]);
 });
 
 test("napis „pewniak” nie kłamie: rozegrane tysiące razy rzuty zgadzają się z obiecaną szansą", () => {
@@ -238,6 +317,9 @@ test("napis „pewniak” nie kłamie: rozegrane tysiące razy rzuty zgadzają s
       rzut.rzuc();
     }
     if (rzut.stan.gra === "mlotek" && rzut.stan.warto) rzut.zamien();
+    rzut.bard();
+    rzut.naSile();
+    rzut.silaWoli();
     while (!rzut.stan.udany && rzut.stan.starczy)
       rzut.obniz(
         rzut.stan.kostki
@@ -247,8 +329,8 @@ test("napis „pewniak” nie kłamie: rozegrane tysiące razy rzuty zgadzają s
       );
     return rzut.stan.udany;
   };
-  for (const id of GRY)
-    for (let cecha = 1; cecha <= 5; cecha += 1) {
+  for (const id of [...GRY, ...DODATEK])
+    for (let cecha = 1; cecha <= 6; cecha += 1) {
       let dobre = 0;
       for (let raz = 0; raz < 4000; raz += 1) dobre += Number(najlepiej(createRzut({ gra: id, cecha, los })));
       const obiecane = ZASADY[id].szansa(cecha);
@@ -276,8 +358,8 @@ test("kolejność przygód wybiera gracz: sesja otwiera się po swoim podręczni
   );
   dopiszWskazowke(profil, "mistrz", 1, "ksiega-wypad", 9);
   assert.ok(dostepne().includes("cola"));
-  for (const { id } of SESJE) dopiszWskazowke(profil, "mistrz", 1, id, 9);
-  assert.ok(dostepne().includes("zlota-k20"));
+  for (const { id, dodatek } of SESJE) if (!dodatek) dopiszWskazowke(profil, "mistrz", 1, id, 9);
+  assert.ok(dostepne().includes("zlota-k20"), "bez dodatku");
 });
 
 test("w grach: podręcznik w biegu, właz na ulicy Sowiogrodu, a komplet woła do stołu", async () => {
@@ -306,9 +388,15 @@ test("Kalendarz: każdy nieudany rzut pomaga następnemu, więc nikt nie utknie"
   for (const { argumenty, nie, wymowka } of druzyna) {
     assert.ok(nie && wymowka);
     assert.ok(
-      argumenty.length === 3 && argumenty.every(({ prog, tekst, tak }) => prog >= 2 && prog <= 10 && tekst && tak),
+      argumenty.length === 5 && argumenty.every(({ prog, tekst, tak }) => prog >= 2 && prog <= 10 && tekst && tak),
     );
   }
+  // Za każdym razem trzy z pięciu argumentów, w kolejności z listy.
+  const [{ argumenty }] = druzyna;
+  const los = ziarno(7);
+  const zestawy = Array.from({ length: 40 }, () => wylosujArgumenty(argumenty, los));
+  assert.ok(zestawy.every((zestaw) => zestaw.length === 3 && new Set(zestaw).size === 3));
+  assert.equal(new Set(zestawy.flat()).size, 5);
   const kroki = [0, 1, 2, 3].map((ile) =>
     grafiki.walka(
       ile,
