@@ -1150,7 +1150,8 @@ grafiki się wczytały, gra tworzyła nowe płótno na każdy kafelek w każdej 
   `HTMLImageElement.decode` i nowe płótna): (1) po otwarciu gry poziomy 1 i 90 z powrotem na mapę nie dodają ani jednego
   rysunku SVG, a zmiana wysokości okna na mapie nie pokazuje ekranu gry i nie rusza przewinięcia; (2) „Graj” przy
   wstrzymanych grafikach — mniej niż 20 nowych płócien na sekundę, a po ich wczytaniu następna plansza nie przebudowuje
-  atlasu.
+  atlasu. Test Trybu Przytulnego po „Wznów” czeka, aż plansza wróci do rozmiaru sprzed pauzy: menu pauzy stoi pod grą
+  jako element siatki i ją zmniejsza, a pełny rozmiar wraca dopiero w następnej klatce (`ResizeObserver`).
 - Testy wspólne (M5): `tests/unit/sowie-cloud.test.mjs` (`trojki` w `GAME_IDS`, zapis stanu i podsumowania
   w `records.trojki`, `setMergeHandler` — nowszy zapis z drugiego urządzenia trafia do gry zamiast okna konfliktu,
   następny zapis ma wyższy `rev`), `tests/unit/academy.test.mjs` (zdarzenie `IDLE` Trójek → metryki, zadania

@@ -338,6 +338,7 @@ test("Sowie Trójki: Tryb Przytulny włączony w pauzie działa od razu — zami
   const errors = watchErrors(page);
   await openGame(page, testInfo);
   await startLevel(page, 1, THREE_GOLD);
+  const size = await page.evaluate(() => window.SowieTrojki.cellSize());
   await page.locator(".trojki-pause").click();
   const pause = page.locator(".sowie-ui-pause");
   await pause.getByRole("button", { name: "Ustawienia" }).click();
@@ -347,6 +348,8 @@ test("Sowie Trójki: Tryb Przytulny włączony w pauzie działa od razu — zami
   await pause.getByRole("button", { name: "Gotowe" }).click();
   await pause.getByRole("button", { name: "Wznów" }).click();
   await expect(pause).toBeHidden();
+  // Menu pauzy stoi pod grą i zmniejsza planszę; pełny rozmiar wraca klatkę po „Wznów” — wcześniej środki pól są inne.
+  await page.waitForFunction((cell) => window.SowieTrojki.cellSize() === cell, size);
 
   await page.evaluate(() => {
     window.SowieTrojki.setGoalDone(0, 0);
