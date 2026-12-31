@@ -15,9 +15,9 @@ i opublikowane (`git show 3e98db8:Analizy/STAN_PRAC.md`).
 | 2    | Teksty: trzy nowe przygody, nowe sceny z rozdrożem, nowi bohaterowie, talenty, rozmowy | ✅   |
 | 2b   | K46: własny pomysł i własna kwestia każdej postaci w każdej scenie, różne szanse       | ✅   |
 | 3    | Rysunki; podgląd dla właściciela                                                       | ✅   |
-| 4    | Testy, dokumentacja, instrukcje                                                        | ⏳   |
+| 4    | Testy (całość na zielono dla `ab4dc85`), dokumentacja, instrukcje                      | ✅   |
 | 5    | Atlas grafik w osobnym commicie (nowy dział `eventy-dalej`, numery od 20000)           | ✅   |
-| 6    | Publikacja na `main`: dopiero po zgodzie właściciela, gdy gracz ma wyłączoną grę       |      |
+| 6    | Publikacja na `main`: dopiero po zgodzie właściciela, gdy gracz ma wyłączoną grę       | ⏳   |
 
 ## Najważniejsze: gracz jest w połowie tego eventu
 
