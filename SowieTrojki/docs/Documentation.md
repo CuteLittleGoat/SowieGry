@@ -938,7 +938,12 @@ none`): stuknięcie w trakcie animacji przyspiesza ją (`skip`); przesunięcie �
   i Hoduj i w Ogrodach: Akademia („Zadanie wykonane”, „Osiągnięcie: …”) i Galeria („Nowa fotografia w Galerii Sów!”)
   pokazują komunikat `toasts.show("tytuł · opis · nagroda", { kind: "reward", duration: 3200 })`.
 - **Pauza i tło:** `createPauseMenu({ gameId: "trojki", guide: GUIDE, onRestart, onExit })` — przycisk pauzy
-  tylko w grze; przejście do innej karty / aplikacji otwiera pauzę („tło”) i woła `save()`.
+  tylko w grze; przejście do innej karty / aplikacji otwiera pauzę („tło”) i woła `save()`. Warstwa pauzy zakrywa cały
+  ekran, gra pod nią zostaje bez zmian: `.trojki > .sowie-pause-overlay` (`style.css`) — `position: fixed; inset: 0`,
+  z-index 50, `display: flex` z kartą na dole na środku, `box-sizing: border-box`, wypełnienie z `env(safe-area-inset-*)`
+  (co najmniej 16 px, na dole 24 px), tło rgba(59, 47, 74, 0.45), `touch-action: manipulation`. Poprawka 2026-12-31:
+  Trójki nie wczytują `shared/engine/shell.css`, więc warstwa nie miała stylu — stała pod grą jak zwykły element siatki,
+  zmniejszała planszę na czas pauzy, a „Mapa” u góry dalej działała.
 - **Pętla** (`requestAnimationFrame`): cel klatek — `quality.fps()` (60) gdy coś się dzieje (`busy`: przeciąganie,
   1,5 s po dotyku, animacja planszy lub Sówki, reakcja, podpowiedź, ręka), inaczej najwyżej 30; ogranicznik klatek,
   próbka automatu płynności, licznik `?perf=1`; w grze `renderer.update/draw` (rysowanie na żądanie) i
@@ -1150,8 +1155,9 @@ grafiki się wczytały, gra tworzyła nowe płótno na każdy kafelek w każdej 
   `HTMLImageElement.decode` i nowe płótna): (1) po otwarciu gry poziomy 1 i 90 z powrotem na mapę nie dodają ani jednego
   rysunku SVG, a zmiana wysokości okna na mapie nie pokazuje ekranu gry i nie rusza przewinięcia; (2) „Graj” przy
   wstrzymanych grafikach — mniej niż 20 nowych płócien na sekundę, a po ich wczytaniu następna plansza nie przebudowuje
-  atlasu. Test Trybu Przytulnego po „Wznów” czeka, aż plansza wróci do rozmiaru sprzed pauzy: menu pauzy stoi pod grą
-  jako element siatki i ją zmniejsza, a pełny rozmiar wraca dopiero w następnej klatce (`ResizeObserver`).
+  atlasu. Trzeci test: menu pauzy i ustawienia zakrywają cały ekran, karta mieści się w oknie, plansza ma ten sam
+  rozmiar i miejsce, a stuknięcie w „Mapa” pod warstwą nic nie robi. Test Trybu Przytulnego sprawdza też rozmiar planszy
+  zaraz po „Wznów”.
 - Testy wspólne (M5): `tests/unit/sowie-cloud.test.mjs` (`trojki` w `GAME_IDS`, zapis stanu i podsumowania
   w `records.trojki`, `setMergeHandler` — nowszy zapis z drugiego urządzenia trafia do gry zamiast okna konfliktu,
   następny zapis ma wyższy `rev`), `tests/unit/academy.test.mjs` (zdarzenie `IDLE` Trójek → metryki, zadania

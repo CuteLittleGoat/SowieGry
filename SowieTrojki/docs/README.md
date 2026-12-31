@@ -232,7 +232,8 @@ Przełącznik działa od razu, także w trwającym poziomie i w trybie bez końc
 
 ## Pauza
 
-Przycisk **II** (albo przejście do innej aplikacji) zatrzymuje grę. Menu pauzy: **Wznów**, **Zacznij od nowa**,
+Przycisk **II** (albo przejście do innej aplikacji) zatrzymuje grę. Plansza przygasa, a menu pojawia się na niej u dołu
+ekranu. Do gry wracasz przyciskiem **Wznów**. Menu pauzy: **Wznów**, **Zacznij od nowa**,
 **Jak grać**, **Ustawienia** (głośność ogólna, muzyka, efekty dźwiękowe, efekty wizualne, płynność, wibracje,
 Tryb Przytulny), **Garderoba** (strój Sówki — widać go też w tej grze) i **Wyjdź do menu**.
 

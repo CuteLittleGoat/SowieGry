@@ -703,6 +703,25 @@ body {
   }
 }
 
+/* ---------- Pauza ---------- */
+
+/* Warstwa pauzy (shared/ui/pause-menu.js). Trójki nie wczytują shared/engine/shell.css, więc jej styl jest tutaj (jak
+   w Sowiej Farmie): zakrywa cały ekran, karta na dole. Bez tego menu stoi pod grą jak zwykły element siatki i zmniejsza
+   planszę na czas pauzy. */
+.trojki > .sowie-pause-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  box-sizing: border-box;
+  padding: max(16px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right))
+    max(24px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
+  background: rgba(59, 47, 74, 0.45);
+  touch-action: manipulation;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .trojki-level.is-current,
   .trojki-hand,

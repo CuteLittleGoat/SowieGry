@@ -348,8 +348,8 @@ test("Sowie Trójki: Tryb Przytulny włączony w pauzie działa od razu — zami
   await pause.getByRole("button", { name: "Gotowe" }).click();
   await pause.getByRole("button", { name: "Wznów" }).click();
   await expect(pause).toBeHidden();
-  // Menu pauzy stoi pod grą i zmniejsza planszę; pełny rozmiar wraca klatkę po „Wznów” — wcześniej środki pól są inne.
-  await page.waitForFunction((cell) => window.SowieTrojki.cellSize() === cell, size);
+  // Plansza od razu po „Wznów” ma rozmiar sprzed pauzy (stuknięcia poniżej trafiają we właściwe pola).
+  expect(await page.evaluate(() => window.SowieTrojki.cellSize())).toBe(size);
 
   await page.evaluate(() => {
     window.SowieTrojki.setGoalDone(0, 0);
@@ -361,6 +361,40 @@ test("Sowie Trójki: Tryb Przytulny włączony w pauzie działa od razu — zami
   await quiet(page);
   expect((await state(page)).phase).toBe("play");
   expect((await owl(page)).last.reaction).toBe("gift");
+  expect(errors).toEqual([]);
+});
+
+test("Sowie Trójki: menu pauzy zakrywa cały ekran, a plansza zostaje tej samej wielkości", async ({
+  page,
+}, testInfo) => {
+  const errors = watchErrors(page);
+  await openGame(page, testInfo);
+  await startLevel(page, 1);
+  const board = page.locator("[data-board]");
+  const before = { box: await board.boundingBox(), cell: await page.evaluate(() => window.SowieTrojki.cellSize()) };
+  await page.locator(".trojki-pause").click();
+  const pause = page.locator(".sowie-ui-pause");
+  const viewport = page.viewportSize();
+  // Menu pauzy, potem ustawienia (najwyższa karta): warstwa na całym ekranie, przyciski w oknie, plansza bez zmian.
+  for (const button of ["Wznów", "Gotowe"]) {
+    if (button === "Gotowe") await pause.getByRole("button", { name: "Ustawienia" }).click();
+    await expect(pause.getByRole("button", { name: button })).toBeVisible();
+    await page.waitForTimeout(200);
+    expect(await pause.boundingBox()).toEqual({ x: 0, y: 0, ...viewport });
+    const card = await pause.locator(".sowie-ui-pause-card").boundingBox();
+    expect(card.y).toBeGreaterThanOrEqual(0);
+    expect(card.y + card.height).toBeLessThanOrEqual(viewport.height);
+    expect(await board.boundingBox()).toEqual(before.box);
+    expect(await page.evaluate(() => window.SowieTrojki.cellSize())).toBe(before.cell);
+  }
+  await pause.getByRole("button", { name: "Gotowe" }).click();
+  // Stuknięcie w „Mapa” u góry trafia w warstwę pauzy, nie w grę pod spodem.
+  const map = await page.locator("[data-to-map]").boundingBox();
+  await page.mouse.click(map.x + map.width / 2, map.y + map.height / 2);
+  expect(await page.evaluate(() => window.SowieTrojki.screen())).toBe("game");
+  await pause.getByRole("button", { name: "Wznów" }).click();
+  await expect(pause).toBeHidden();
+  expect(await board.boundingBox()).toEqual(before.box);
   expect(errors).toEqual([]);
 });
 
