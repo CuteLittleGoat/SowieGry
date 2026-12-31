@@ -9,6 +9,8 @@ i opublikowane (`git show 3e98db8:Analizy/STAN_PRAC.md`).
 
 ## Gdzie jesteśmy
 
+**Skończone i opublikowane 2026-12-31** (`079c0eb`, `sw.js` v36), działająca strona sprawdzona z `?cloud=memory`.
+
 | Etap | Co                                                                                     | Stan |
 | ---- | -------------------------------------------------------------------------------------- | ---- |
 | 1    | Silnik: zadania dodatku, zapis w połowie przygody, nagroda za dodatek                  | ✅   |
@@ -17,7 +19,7 @@ i opublikowane (`git show 3e98db8:Analizy/STAN_PRAC.md`).
 | 3    | Rysunki; podgląd dla właściciela                                                       | ✅   |
 | 4    | Testy (całość na zielono dla `ab4dc85`), dokumentacja, instrukcje                      | ✅   |
 | 5    | Atlas grafik w osobnym commicie (nowy dział `eventy-dalej`, numery od 20000)           | ✅   |
-| 6    | Publikacja na `main`: dopiero po zgodzie właściciela, gdy gracz ma wyłączoną grę       | ⏳   |
+| 6    | Publikacja na `main`: dopiero po zgodzie właściciela, gdy gracz ma wyłączoną grę       | ✅   |
 
 ## Najważniejsze: gracz jest w połowie tego eventu
 
