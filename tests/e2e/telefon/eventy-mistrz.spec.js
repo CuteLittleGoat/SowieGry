@@ -90,14 +90,20 @@ async function siadaj(page, gra, rzuty = [], potem = 0) {
   await page.evaluate(
     ([lista, dalej]) => {
       window.prawdziweLosy ||= Math.random;
-      const kolejka = [...lista];
-      Math.random = () => kolejka.shift() ?? dalej;
+      // Każdy, kto sięga po generator, dostaje własną kolejkę, więc iskierki i dźwięki nie zabierają losów kostkom.
+      Object.defineProperty(Math, "random", {
+        configurable: true,
+        get() {
+          const kolejka = [...lista];
+          return () => kolejka.shift() ?? dalej;
+        },
+      });
     },
     [gra === "mlotek" ? [0, ...rzuty] : [0, 0, ...rzuty], potem],
   );
   await page.locator(`[data-event-sesja="sesja-${gra}"]`).tap();
   await page.evaluate(() => {
-    Math.random = window.prawdziweLosy;
+    Object.defineProperty(Math, "random", { configurable: true, writable: true, value: window.prawdziweLosy });
   });
   await expect(akcja(page, "dalej").or(akcja(page, "od-poczatku"))).toBeVisible();
   if (await akcja(page, "od-poczatku").count()) await akcja(page, "od-poczatku").tap();
