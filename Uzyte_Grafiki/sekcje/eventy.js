@@ -8,7 +8,8 @@
 // ekwipunek, eliksiry i ślady, potwory z Księgi, nocna zasadzka, wyrok i sceny (strach „Leszy” jest w dziale „Sowia
 // Farma — elementy farmy”). „Pogotowie Duszkowe”: słoik, osiem duszków, Buurmistrz, strych, Sowa Duszkołap i sceny
 // (Lampka z duszkami jest w dziale „Dziupla, menu i Butik”). „Noc Żywych Warzyw”: namiot, warzywa, nocne pole, badania,
-// lekarze, Koza Kamerdyner (także w domu na farmie), umowa i sceny. Stroje-nagrody są w dziale „Dziupla, menu i Butik”, w grupie skórek, a fiolki z finału
+// lekarze, Koza Kamerdyner (także w domu na farmie), umowa i sceny. „Krytyczne Hu-hu”: podręczniki i kostki, stół,
+// bohaterowie, sceny czterech przygód i Kalendarz (Złota k20 jest w dziale „Dziupla, menu i Butik”). Stroje-nagrody są w dziale „Dziupla, menu i Butik”, w grupie skórek, a fiolki z finału
 // Alchemika w dziale „Sowie Fiolki”. Następny event dostaje tu własne grupy.
 import { ALCHEMIK, FIOLKA_SVG, KOCIOLEK_SVG } from "../../SowieEventy/alchemik/event.js";
 import * as alchemik from "../../SowieEventy/alchemik/grafiki.js";
@@ -20,6 +21,13 @@ import * as czarodziej from "../../SowieEventy/czarodziej/grafiki.js";
 import { BUULECZKI, BUURMISTRZ, KALOSZ, obrazekDuszka } from "../../SowieEventy/duszki/duchy.js";
 import { DUSZKI, SLOIK_SVG } from "../../SowieEventy/duszki/event.js";
 import * as duszki from "../../SowieEventy/duszki/grafiki.js";
+import { glowaKozy } from "../../SowieEventy/silnik/kamerdyner.js";
+import { KOSTKA_SVG, MISTRZ } from "../../SowieEventy/mistrz/event.js";
+import * as mistrz from "../../SowieEventy/mistrz/grafiki.js";
+import { rysunekKostki } from "../../SowieEventy/mistrz/kostki.js";
+import { JEZOR_LIZE, MISTRZ_GRY, oczyLizace } from "../../SowieEventy/mistrz/koza.js";
+import { PRZYGODY } from "../../SowieEventy/mistrz/przygody.js";
+import { obrazekRzeczy } from "../../SowieEventy/mistrz/rzeczy.js";
 import { LUPA_SVG, NOIR } from "../../SowieEventy/noir/event.js";
 import { FABULA } from "../../SowieEventy/noir/fabula.js";
 import { DOWODY, PODEJRZANI, oknoGoscia, pieczatka, portret, scena } from "../../SowieEventy/noir/grafiki.js";
@@ -810,8 +818,301 @@ const SCENY_ZOMBIE = [
 ];
 const wPudelku = (tresc, bok = 64) =>
   `<svg xmlns="http://www.w3.org/2000/svg" viewBox="-6 -10 ${bok + 12} ${bok + 16}" width="${bok}" height="${bok}">${tresc}</svg>`;
+// Rysunek, który w Dziupli stoi w ramce `div`.
+const samRysunek = (html) => html.slice(html.indexOf("<svg"), html.lastIndexOf("</svg>") + 6);
+// Irokez, plecak i karaluch wystają poza ramkę 128 × 128 (w Dziupli widać je w całości) — tu ramka jest większa.
+const calyBohater = (html) => html.replace('viewBox="0 0 128 128"', 'viewBox="-8 -18 144 148"');
 const plansza = (tresc, w, h) =>
   `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}">${tresc}</svg>`;
+
+// ---------- „Krytyczne Hu-hu” ----------
+
+const RZECZ_MISTRZA = {
+  "ksiega-neurosowa": [
+    "Rdzawa książka z sową z anteną, śladem po kawie i napisem „1,5”.",
+    "W Sowiej Ucieczce za Miastem, gdy szuka się podręcznika.",
+    "Sowia Ucieczka",
+  ],
+  "kostki-k20": [
+    "Trzy kostki dwudziestościenne: fioletowa, koralowa i morska. Na każdej jest 13.",
+    "Na Sowich Torach, od półtora kilometra.",
+    "Sowie Tory",
+  ],
+  "ksiega-wypad": [
+    "Granatowo-żółta książka z puszczającą oko sówką, która pokazuje kciuk.",
+    "W Dziupli, na liście zadań i na tacy, gdy gracz znalazł na Farmie właz.",
+    "",
+  ],
+  cola: [
+    "Świecąca, turkusowa butelka coli z sowimi oczami na etykiecie i czerwonym kapslem.",
+    "Na karcie „Przepis z podręcznika” w Sowich Fiolkach.",
+    "Sowie Fiolki",
+  ],
+  "ksiega-mlotek": [
+    "Bordowa książka ze złotą ramką i młotkiem.",
+    "W Sowich Ogrodach, gdy szuka się podręcznika.",
+    "Sowie Ogrody",
+  ],
+  "kostki-k10": [
+    "Różowa i niebieska kostka dziesięciościenna na łodyżce z listkami.",
+    "W Łącz i Hoduj, gdy szuka się kostek.",
+    "Łącz i Hoduj",
+  ],
+  "ksiega-40": [
+    "Czarna książka ze złotymi skrzydłami, młotkiem, świeczką i napisem „40 000”.",
+    "W Sowie w Chmurach, ponad 300 metrów nad ziemią.",
+    "Sowa w Chmurach",
+  ],
+  "wiadro-k6": [
+    "Szare wiadro, pełne białych i czerwonych kostek sześciennych.",
+    "W Sowich Trójkach, gdy szuka się kostek.",
+    "Sowie Trójki",
+  ],
+  "zlota-k20": [
+    "Złota kostka dwudziestościenna w gniazdku. Jest na niej 20.",
+    "W Dziupli, na liście zadań i na tacy, gdy Sowi Pupil odda kostkę.",
+    "",
+  ],
+};
+const SESJA_MISTRZA = {
+  "sesja-neurosowa": ["Kurierką Turbiną", "Neurosowa"],
+  "sesja-wypad": ["Mieszkańcem Schronu", "Wypad 2½"],
+  "sesja-mlotek": ["Szczurołapem", "Młotek Fantasy"],
+  "sesja-mlotek40": ["Kosmicznym Sowiarzem", "Młotek 40 000"],
+};
+const STOLIK_MISTRZA = {
+  neurosowa: [
+    "Neurosowa",
+    "Sowa Cyberpunk",
+    "Na stole wielki kubek z napisem „3½”, rdzawy podręcznik i trzy k20. Lampa świeci na pomarańczowo.",
+  ],
+  wypad: [
+    "Wypad 2½",
+    "Sowa Postapo",
+    "Na stole butelka coli z kapslami, granatowy podręcznik i zielony ekran z liczbą 77. Lampa świeci na zielono.",
+  ],
+  mlotek: [
+    "Młotek Fantasy",
+    "Sowa Czarodziej",
+    "Na stole uśmiechnięta rzepa, świeca, bordowy podręcznik i dwie k10. Lampa świeci na fioletowo.",
+  ],
+  mlotek40: [
+    "Młotek 40 000",
+    "Sowa Duszkołap",
+    "Na stole dwie figurki, czarny podręcznik i wiadro kostek. Lampa świeci na czerwono.",
+  ],
+};
+const KOZA_MISTRZ = {
+  taca: ["z tacą kostek", "Koza trzyma srebrną tacę z kolorowymi kostkami.", "W pierwszej rozmowie i w oknie Dziupli."],
+  pusta: [
+    "z pustą tacą",
+    "Koza patrzy w bok z niepewną miną. Taca jest pusta.",
+    "W rozmowie o przeciągu i gdy gaśnie światło przed finałem.",
+  ],
+  parawan: [
+    "za ekranem Mistrza Gry",
+    "Koza opowiada zza składanego ekranu z zegarem.",
+    "Przy stole, na początku każdej przygody.",
+  ],
+  opowiada: ["opowiada", "Koza z uniesioną brwią i ręką w górze.", "Przy stole, gdy Koza Kamerdyner coś mówi."],
+  lize: ["liże kostkę", "Koza z zamkniętymi oczami liże złotą k20.", "W pierwszej rozmowie, przy otwartym oknie."],
+  radosna: ["cieszy się", "Koza z zamkniętymi oczami i rękami w górze.", "W zakończeniu eventu."],
+};
+const KOSTKA_MISTRZA = [
+  ["k20-fiolet", "Fioletowa k20", "k20", "fiolet", 7, "Neurosowa"],
+  ["k20-koral", "Koralowa k20", "k20", "koral", 13, "Neurosowa"],
+  ["k20-morska", "Morska k20", "k20", "morska", 1, "Neurosowa"],
+  ["k10-roz", "Różowa k10 (dziesiątki)", "k10", "roz", 7, "Młotek Fantasy"],
+  ["k10-blekit", "Niebieska k10 (jedności)", "k10", "blekit", 3, "Młotek Fantasy"],
+  ["k6-bialy", "Biała k6", "k6", "bialy", 5, "Młotek 40 000"],
+  ["k6-czerwony", "Czerwona k6", "k6", "czerwony", 6, "Młotek 40 000, gdy gra Zielony z bandy ŁAAAP!"],
+  ["k20-zloto", "Złota k20 na tacy", "k20", "zloto", 20, ""],
+];
+const BOHATER_MISTRZA = {
+  neurosowa: {
+    kurierka: "Sowa w skórzanej pilotce z goglami i śmigłem, z torbą i listem.",
+    monter: "Sowa z wąsem, w żółtym kasku i ogrodniczkach, z kluczem francuskim.",
+    treserka: "Fioletowa sowa w czerwonej chuście w kropki. Siedzą na niej trzy karaluchy.",
+  },
+  wypad: {
+    schronowiec: "Sowa z czubkiem, w niebieskim kombinezonie z numerem 113½ i z zielonym ekranem na skrzydle.",
+    handlarka: "Sowa w kapeluszu z kapslami, z ogromnym plecakiem.",
+    osilek: "Zielona sowa ze stokrotką na głowie i kaktusem w doniczce.",
+  },
+  mlotek: {
+    szczurolap: "Sowa w zielonym kapeluszu z piórkiem, z serem na kiju i małym pieskiem.",
+    pogromca: "Sowa z wielkim pomarańczowym irokezem i brodą, w fioletowych kapciach.",
+    rzepa: "Sowa w różowej chuście i fartuszku, z koszem uśmiechniętych rzep.",
+  },
+  mlotek40: {
+    sowiarz: "Sowa w niebieskiej zbroi ze złotem i okrągłymi naramiennikami.",
+    kaplan: "Sowa w czerwonym kapturze, z zielonym okiem na lupie i małą drukarką.",
+    zielony: "Zielona sowa w czerwonym hełmie z rogami, z czerwoną packą.",
+  },
+};
+// Scena: nazwa, wspólny opis i to, co się zmienia przed rzutem, po udanym i po nieudanym.
+const SCENA_MISTRZA = {
+  opony: [
+    "Gang Rdzawych Opon",
+    "Rdzawe pustkowie z ruinami miasta.",
+    "Trzy sowy w kolcach stoją z oponą na środku drogi.",
+    "Gang zjechał na pobocze i się śmieje, droga jest wolna.",
+    "Gang stoi na drodze i chichocze: „HI HI HI”.",
+  ],
+  robot: [
+    "Bar Pod Bezpiecznikiem",
+    "Bar z neonem, robotem w muszce i lodówką.",
+    "Robot trzyma bardzo długi rachunek.",
+    "Robot śpi przykryty serwetką.",
+    "Robot trzyma rachunek, a lodówka się uśmiecha i lecą nutki.",
+  ],
+  molokawa: [
+    "Molokawa",
+    "Ogromny czerwony ekspres do kawy na pustkowiu, na górze przycisk „MOCNA”.",
+    "Ekspres jest zły i syczy: „pssss…”.",
+    "Ekspres się uśmiecha, paruje i nalewa kawę z serduszkiem.",
+    "Zdziwiony ekspres stoi w kałuży mleka.",
+  ],
+  nadzorca: [
+    "Drzwi Schronu 113½",
+    "Szary schron z okrągłymi drzwiami, uśmiechnięty Nadzorca i świecący karaluch.",
+    "Drzwi są zamknięte.",
+    "Drzwi są odsunięte i widać słońce, a karaluch dostaje serduszko.",
+    "Drzwi odtoczyły się w drugą stronę, a Nadzorca się dziwi.",
+  ],
+  megatonka: [
+    "Miasteczko Megatonka",
+    "Pustynia z chatkami, wielką fioletową bańką i dwugłową kózką.",
+    "Kózka trzyma czip między głowami.",
+    "Obie głowy się śmieją, a czip jest przy bohaterze.",
+    "Czip leży w kałuży.",
+  ],
+  pazur: [
+    "Pazur Zagłady",
+    "Jar z czerwonymi skałami i ogromnym, rogatym potworem.",
+    "Potwór płacze, bo złamał paznokieć.",
+    "Potwór ma różowe paznokcie i się uśmiecha. Obok serduszka.",
+    "Potwór dalej płacze, a kawałek pazura odpadł.",
+  ],
+  karczma: [
+    "Karczma Pod Zezowatym Gryfem",
+    "Karczma z ladą, karczmarzem i kotłem gulaszu, który ma oczy.",
+    "Gulasz patrzy na bohatera.",
+    "Gulasz i karczmarz się śmieją, obok dymek „Smacznego!”.",
+    "Gulasz i karczmarz się dziwią.",
+  ],
+  kanaly: [
+    "Kanały",
+    "Ciemny kanał z tabliczką „TU NIE MA SZCZUROLUDZI” i suszącymi się skarpetkami.",
+    "W ciemności świecą dwie pary oczu.",
+    "Trzy szczurki świętują z różowym tortem.",
+    "Trzy szczurki wyglądają z tunelu, a jeden mówi: „Przerwa!”.",
+  ],
+  prorok: [
+    "Siwy Prorok",
+    "Prorok w kapturze stoi na murze, a nad nim wisi zielony księżyc z sera.",
+    "Prorok ma wielką łyżkę, a księżyc się boi.",
+    "Łyżka leży na ziemi, księżyc i prorok się uśmiechają.",
+    "Prorok dalej trzyma łyżkę, a księżyc patrzy obojętnie.",
+  ],
+  duch: [
+    "Duch Maszyny",
+    "Fioletowa katedra ze świecami i czytnikiem, w którym mieszka zielony duszek.",
+    "Duszek jest obrażony: „Hmpf!”. Drzwi są zamknięte.",
+    "Duszek się uśmiecha, a drzwi są otwarte.",
+    "Zdziwiony duszek iskrzy, a drzwi są zamknięte.",
+  ],
+  inkwizytor: [
+    "Inkwizytor z pieczątką",
+    "Sowa w wielkim kapeluszu stempluje w katedrze wszystko, nawet paprotkę: „HEREZJA!”.",
+    "Inkwizytor trzyma pieczątkę.",
+    "Inkwizytor się śmieje i mówi: „Papa!”.",
+    "Bohater też dostał stempel.",
+  ],
+  fotel: [
+    "Złoty Fotel",
+    "Imperator w koronie śpi na złotym fotelu wśród gwiazd.",
+    "Kocyk w kaczuszki leży na podłodze.",
+    "Imperator śpi pod kocykiem w kaczuszki.",
+    "Kocyk przykrywa tylko łapki.",
+  ],
+};
+const WERSJA_SCENY = [
+  ["przed", undefined, "przed rzutem", "gdy gracz wybiera pomysł"],
+  ["udany", true, "po udanym rzucie", "gdy rzut się udał"],
+  ["nieudany", false, "po nieudanym rzucie", "gdy rzut się nie udał"],
+];
+const KONIEC_MISTRZA = {
+  neurosowa: ["monter", "Bohater cieszy się obok parującego kubka z napisem „3½”."],
+  wypad: ["handlarka", "Bohater cieszy się obok działającej pralki i baniek."],
+  mlotek: ["pogromca", "Bohater cieszy się obok pomnika sera z napisem „DZIĘKUJEMY”."],
+  mlotek40: ["kaplan", "Bohater cieszy się obok fotela, na którym pod kocykiem śpi Imperator."],
+};
+const WALKA_MISTRZA = [
+  ["Kalendarz: groźny", "Wielki kalendarz „NIE MAM CZASU” ze złą miną macha mazakiem."],
+  ["Kalendarz: jedna osoba", "Trochę mniejszy kalendarz, a obok niego Sowiedźmin."],
+  ["Kalendarz: dwie osoby", "Kalendarz ma niepewną minę. Obok Sowiedźmin i Sowa Postapo."],
+  ["Kalendarz: trzy osoby", "Kalendarz się martwi. Obok trzy sowy z drużyny."],
+  ["Kalendarz: cała drużyna", "Mały, zdziwiony kalendarz, a obok cała drużyna razem z Niekciejem."],
+];
+const DRUZYNA_MISTRZA = ["sowiedzmin", "postapo", "duszkolap", "niekciej"];
+const SCENY_MISTRZA = [
+  [
+    "drzwi",
+    "Ktoś elegancki z tacą",
+    "Koza Kamerdyner z tacą kostek stoi w Dziupli obok dębowych drzwi.",
+    "Pierwsza rozmowa i początek powtórki eventu.",
+  ],
+  [
+    "stol",
+    "Drużyna przy stole",
+    "Sowiedźmin, Koza Kamerdyner za ekranem i Niekciej pod kocem. Na stole ołówki, herbata i paluszki.",
+    "Pierwsza rozmowa, gdy Koza Kamerdyner przedstawia drużynę.",
+  ],
+  [
+    "okno",
+    "Mycie kostek",
+    "Koza Kamerdyner liże złotą kostkę, a reszta schnie na parapecie przy otwartym oknie.",
+    "Pierwsza rozmowa, gdy opowiada, jak umyła kostki.",
+  ],
+  [
+    "przeciag",
+    "Przeciąg",
+    "Podręczniki i kostki wylatują przez okno, a Koza Kamerdyner patrzy w bok z pustą tacą.",
+    "Pierwsza rozmowa, tuż przed przyjęciem zadania.",
+  ],
+  [
+    "cien",
+    "Cień w Dziupli",
+    "Ciemny pokój, wielki cień ze świecącymi oczami, Koza Kamerdyner i Niekciej.",
+    "Na liście zadań, gdy wszystko jest zrobione i czas na finał.",
+  ],
+  [
+    "kalendarz",
+    "Kalendarz",
+    "Kalendarz z groźną miną i błyskawicą, a przed nim zdziwieni Sowiedźmin i Sowa Postapo.",
+    "Rozmowa na początku finału.",
+  ],
+  [
+    "maly",
+    "Kalendarz chce zagrać",
+    "Mały, uśmiechnięty kalendarz z serduszkiem między Sową Duszkołap a Sowiedźminem.",
+    "Zakończenie eventu.",
+  ],
+  [
+    "wszyscy",
+    "Wszyscy przy stole",
+    "Cała drużyna, Koza Kamerdyner i Kalendarz przy stole pod kolorowymi chorągiewkami.",
+    "Zakończenie eventu.",
+  ],
+  [
+    "prezent",
+    "Płaszcz Mistrza Gry",
+    "Koza Kamerdyner cieszy się obok bordowego płaszcza z kapturem i tacy ze złotą k20.",
+    "Ostatnia rozmowa, gdy gracz dostaje nagrody.",
+  ],
+];
+const RZECZY_MISTRZA = MISTRZ.wskazowki.filter(({ typ }) => typ !== "sesja");
 
 export const SECTION = {
   id: "eventy",
@@ -1894,6 +2195,223 @@ export const SECTION = {
           { size: [336, 184] },
         ),
       ),
+    },
+    {
+      title: "Krytyczne Hu-hu — w grach i na liście zadań",
+      items: [
+        item(
+          "event:mistrz:kostka",
+          "Kostka z sowimi oczami",
+          "Fioletowa kostka dwudziestościenna z uszami, oczami i dziobem sowy.",
+          "Znaczek eventu: na karcie w Dziupli, na kartach gier i na karcie z przepisem w Sowich Fiolkach.",
+          ["Sowia Dziupla", "Sowie Fiolki"],
+          rysunek(KOSTKA_SVG, "#f8dfe4", 28),
+        ),
+        ...RZECZY_MISTRZA.map(({ id, tytul }) => {
+          const [co, kiedy, gra] = RZECZ_MISTRZA[id];
+          return item(
+            `event:mistrz:rzecz:${id}`,
+            tytul,
+            co,
+            gra ? `${kiedy} Po znalezieniu także na liście zadań i na tacy w Dziupli.` : kiedy,
+            gra ? [gra, "Sowia Dziupla"] : DZIUPLA,
+            rysunek(obrazekRzeczy(id), "#fff6e3", 18),
+            { size: [150, 150] },
+          );
+        }),
+        item(
+          "event:mistrz:wlaz",
+          "Właz do schronu",
+          "Szary, okrągły właz z żółto-niebieskim środkiem i numerem 113½.",
+          "Na ulicy w Sowiogrodzie, dwie noce po przyjęciu zadania. Pod nim jest podręcznik „Wypad 2½”.",
+          ["Sowia Farma"],
+          rysunek(obrazekRzeczy("wlaz"), "#cfc4b4", 18),
+          { size: [150, 150] },
+        ),
+        ...Object.entries(SESJA_MISTRZA).map(([id, [kto, gra]]) =>
+          item(
+            `event:mistrz:zadanie:${id}`,
+            `Przygoda „${gra}”`,
+            `Karta postaci z ${kto} i mała kostka.`,
+            `Na liście zadań w Dziupli, gdy podręcznik i kostki do gry „${gra}” leżą na stole.`,
+            DZIUPLA,
+            rysunek(mistrz.DOWODY[id], "#fff3c4", 18),
+            { size: [150, 150] },
+          ),
+        ),
+        item(
+          "event:mistrz:taca",
+          "Taca nad listą zadań",
+          "Srebrna taca, a na niej znalezione podręczniki i kostki. Zamiast brakujących są znaki zapytania.",
+          "Na górze listy zadań w Dziupli.",
+          DZIUPLA,
+          rysunek(
+            () => samRysunek(mistrz.nadLista({ sprawa: { znalezione: RZECZY_MISTRZA.slice(0, 5) } })),
+            "#8d4a58",
+            8,
+          ),
+          { size: [336, 100] },
+        ),
+        item(
+          "event:mistrz:gwiazdki",
+          "Wynik przygody",
+          "Trzy gwiazdki: złote za udane sceny, blade za nieudane.",
+          "Przy rozegranej przygodzie na liście zadań i na karcie postaci po przygodzie.",
+          DZIUPLA,
+          rysunek(() => mistrz.wynikSesji(2), "#fff8ea", 14),
+          { size: [180, 80] },
+        ),
+        item(
+          "event:mistrz:okno",
+          "Koza Kamerdyner w oknie",
+          "Okrągłe nocne okno, a w nim czarno-biała koza z tacą kolorowych kostek.",
+          "Zasłania zwykłe okno w Dziupli, gdy event jest włączony.",
+          DZIUPLA,
+          rysunek(() => mistrz.oknoGoscia(), "#f6e3c5"),
+        ),
+        item(
+          "event:mistrz:portret",
+          "Sowa Mistrz Gry",
+          "Sówka w bordowym płaszczu z kapturem, z zapinką z k20 i ołówkiem za uchem. Ma zamknięte oczy.",
+          "Na liście zadań po zakończeniu eventu, obok informacji o nagrodzie.",
+          DZIUPLA,
+          rysunek(() => mistrz.portret("zadowolona"), "#fff6e3"),
+        ),
+        ...[1, 2].map((ile) =>
+          item(
+            `event:mistrz:pieczatka-${ile}`,
+            ile === 1 ? "Pieczątka „Mamy termin”" : "Pieczątka „Mamy termin ×2”",
+            ile === 1
+              ? "Bordowa tabliczka ze złotą k20 i napisem."
+              : "Ta sama tabliczka z liczbą ukończonych edycji (×2, ×3…).",
+            ile === 1
+              ? "Na górze listy zadań, gdy gracz skończył event."
+              : "Gdy właściciel powtórzył event i gracz skończył go jeszcze raz.",
+            DZIUPLA,
+            rysunek(() => mistrz.pieczatka(ile), "#f8dfe4"),
+            { size: [240, 110] },
+          ),
+        ),
+      ],
+    },
+    {
+      title: "Krytyczne Hu-hu — stół, kostki i bohaterowie",
+      items: [
+        ...Object.entries(STOLIK_MISTRZA).map(([gra, [nazwa, gosc, co]]) =>
+          item(
+            `event:mistrz:stolik:${gra}`,
+            `Stół do gry „${nazwa}”`,
+            `Koza Kamerdyner za ekranem, ${gosc} i Niekciej pod kocem. ${co}`,
+            `Na początku przygody „${nazwa}”.`,
+            DZIUPLA,
+            rysunek(() => mistrz.stolik(gra), "#8d4a58", 8),
+            { size: [336, 184] },
+          ),
+        ),
+        ...Object.entries(KOZA_MISTRZ).map(([id, [nazwa, co, kiedy]]) =>
+          item(
+            `event:mistrz:koza:${id}`,
+            `Koza Kamerdyner ${nazwa}`,
+            `Czarno-biała. ${co}`,
+            kiedy,
+            DZIUPLA,
+            rysunek(plansza(MISTRZ_GRY[id], 128, 128), "#ffe9c4", 12),
+          ),
+        ),
+        item(
+          "event:mistrz:lizanie",
+          "Koza Kamerdyner liże kostki",
+          "Głowa czarno-białej kozy z zamkniętymi oczami i bardzo długim językiem.",
+          "Przy stole i w finale: pochyla się nad tacą, gdy gracz poprosi o liźnięcie.",
+          DZIUPLA,
+          rysunek(plansza(glowaKozy(oczyLizace, "") + JEZOR_LIZE, 128, 124), "#dcdbe2", 10),
+        ),
+        ...KOSTKA_MISTRZA.map(([id, nazwa, rodzaj, kolor, liczba, gra]) =>
+          item(
+            `event:mistrz:kostka:${id}`,
+            nazwa,
+            `Kostka z wynikiem ${rodzaj === "k10" && kolor === "roz" ? `${liczba}0` : liczba}. W trakcie rzutu liczba się zmienia.`,
+            gra
+              ? `Na tacy, w przygodzie „${gra.split(",")[0]}”${gra.includes(",") ? `, ${gra.split(", ")[1]}` : "."}`
+              : "Na tacy w finale z Kalendarzem.",
+            DZIUPLA,
+            rysunek(plansza(rysunekKostki({ rodzaj, kolor }, liczba), 64, 64), "#dcdbe2", 18),
+            { size: [120, 120] },
+          ),
+        ),
+        ...Object.entries(PRZYGODY).flatMap(([gra, { bohaterowie }]) =>
+          bohaterowie.map(({ id, imie }) =>
+            item(
+              `event:mistrz:bohater:${id}`,
+              imie,
+              BOHATER_MISTRZA[gra][id],
+              `Bohater do wyboru w przygodzie „${STOLIK_MISTRZA[gra][0]}”. Potem widać go w każdej scenie.`,
+              DZIUPLA,
+              rysunek(() => calyBohater(mistrz.postac(id)), "#cfe4ff", 8),
+            ),
+          ),
+        ),
+      ],
+    },
+    {
+      title: "Krytyczne Hu-hu — sceny przygód",
+      note: "Po lewej stoi bohater wybrany przez gracza. Tu jest pierwszy z trzech.",
+      items: Object.entries(PRZYGODY).flatMap(([gra, { bohaterowie, sceny }]) =>
+        sceny.flatMap(({ id }) => {
+          const [nazwa, tlo, ...zmiany] = SCENA_MISTRZA[id];
+          return WERSJA_SCENY.map(([wersja, udany, podpis, kiedy], index) =>
+            item(
+              `event:mistrz:przygoda:${id}:${wersja}`,
+              `${nazwa} — ${podpis}`,
+              `${tlo} ${zmiany[index]}`,
+              `W przygodzie „${STOLIK_MISTRZA[gra][0]}”, ${kiedy}.`,
+              DZIUPLA,
+              rysunek(() => mistrz.przygoda(id, udany, bohaterowie[0].id), "#8d4a58", 8),
+              { size: [336, 184] },
+            ),
+          );
+        }),
+      ),
+    },
+    {
+      title: "Krytyczne Hu-hu — zakończenia, Kalendarz i rozmowy",
+      items: [
+        ...Object.entries(KONIEC_MISTRZA).map(([gra, [kto, co]]) =>
+          item(
+            `event:mistrz:koniec:${gra}`,
+            `Koniec przygody „${STOLIK_MISTRZA[gra][0]}”`,
+            co,
+            `Po trzeciej scenie przygody „${STOLIK_MISTRZA[gra][0]}”.`,
+            DZIUPLA,
+            rysunek(() => mistrz.zakonczenie(gra, kto), "#8d4a58", 8),
+            { size: [336, 184] },
+          ),
+        ),
+        ...WALKA_MISTRZA.map(([nazwa, co], krok) =>
+          item(
+            `event:mistrz:walka:${krok}`,
+            nazwa,
+            co,
+            "W finale, gdy gracz namawia drużynę na jeden termin. Z każdą osobą kalendarz maleje.",
+            DZIUPLA,
+            rysunek(() => mistrz.walka(krok, DRUZYNA_MISTRZA.slice(0, krok)), "#8d4a58", 8),
+            { size: [336, 184] },
+          ),
+        ),
+        ...SCENY_MISTRZA.map(([id, nazwa, co, kiedy]) =>
+          item(
+            `event:mistrz:scena:${id}`,
+            nazwa,
+            co,
+            kiedy,
+            DZIUPLA,
+            rysunek(() => mistrz.scena(id), "#8d4a58", 8),
+            {
+              size: [336, 184],
+            },
+          ),
+        ),
+      ],
     },
   ],
 };

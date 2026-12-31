@@ -5,6 +5,7 @@ import {
   cushionSvg,
   NAV_ICONS,
   rugSvg,
+  toySvg,
   VIP_ICONS,
   vendingSvg,
   wardrobeSvg,
@@ -27,6 +28,7 @@ import {
   czarodziejSwatch,
   duszkolapSwatch,
   ghostSwatch,
+  mistrzSwatch,
   noirSwatch,
   postapoSwatch,
   sowiedzminSwatch,
@@ -424,6 +426,32 @@ export const SECTION = {
           svg(ceilingSvg("sufit:duszki")),
           { size: [120, 160] },
         ),
+        ...[
+          [
+            "",
+            0,
+            "Złota k20",
+            "Złota kostka dwudziestościenna ze znakiem zapytania i błyskami, na bordowej poduszce.",
+            "Na podłodze Dziupli, dopóki gracz dziś nią nie rzucił. Dostaje ją za event „Krytyczne Hu-hu” i może ją zmienić w Dekoratorze.",
+          ],
+          [
+            ":wynik",
+            20,
+            "Złota k20 po rzucie",
+            "Ta sama kostka z dzisiejszą liczbą, bez błysków.",
+            "Na podłodze Dziupli do końca dnia, w którym gracz nią rzucił. Tu wypadło 20.",
+          ],
+        ].map(([koncowka, wynik, nazwa, co, kiedy]) =>
+          item(
+            `dziupla:zabawka-zlota-k20${koncowka}`,
+            nazwa,
+            co,
+            kiedy,
+            DZIUPLA,
+            svg(toySvg("zabawka:zlota-k20", wynik)),
+            { size: [150, 150] },
+          ),
+        ),
         item(
           "dziupla:szafa",
           "Szafa",
@@ -691,6 +719,12 @@ export const SECTION = {
             "Sowa Zombie",
             "Zielonkawa, niewyspana główka sowy z kiełkiem, opaską do spania i plastrem.",
             zombieSwatch,
+          ],
+          [
+            "mistrz",
+            "Sowa Mistrz Gry",
+            "Różowa główka sowy w bordowym kapturze ze złotą lamówką, z ołówkiem za uchem i małą k20 pod dziobem.",
+            mistrzSwatch,
           ],
         ].map(([id, nazwa, co, kafelek]) =>
           item(
