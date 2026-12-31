@@ -2,7 +2,7 @@
 // Sterowanie (który event działa i która to edycja) pisze admin w sowiegry/meta — shared/sowie-cloud.js, `cloud.eventy`.
 // Postęp gracza jest w profilu:
 //   profil.eventy.postep.<event>.e<edycja> = { start, wskazowki: { <id>: czas }, liczniki: { <id>: { baza, zrobione } },
-//                                              proby: { <id>: liczba }, final }
+//                                              proby: { <id>: liczba }, wyniki: { <id>: liczba }, final }
 //   profil.eventy.nagrody = { "skorka:noir": czas, "gra:fiolki": czas } — na zawsze, poza edycjami.
 // „Powtórz od nowa” zwiększa numer edycji, więc postęp zaczyna się od zera, a stare edycje i nagrody zostają.
 import { eventById } from "../rejestr.js";
@@ -17,7 +17,7 @@ const calkowita = (value) => Math.floor(Number(value) || 0);
 /** Klucz edycji w zapisie: 2 → „e2” (same cyfry baza mogłaby pomylić z tablicą). */
 export const kluczEdycji = (edycja) => `e${edycja}`;
 
-/** Zapisany postęp edycji z wartościami domyślnymi: { start, wskazowki, liczniki, proby, final }. */
+/** Zapisany postęp edycji z wartościami domyślnymi: { start, wskazowki, liczniki, proby, wyniki, final }. */
 export function postepEdycji(profil, id, edycja) {
   const raw = obiekt(obiekt(obiekt(obiekt(profil?.eventy).postep)[id])[kluczEdycji(edycja)]);
   return {
@@ -25,6 +25,7 @@ export function postepEdycji(profil, id, edycja) {
     wskazowki: { ...obiekt(raw.wskazowki) },
     liczniki: { ...obiekt(raw.liczniki) },
     proby: { ...obiekt(raw.proby) },
+    wyniki: { ...obiekt(raw.wyniki) },
     final: czas(raw.final),
   };
 }
@@ -120,6 +121,12 @@ export function dopiszWskazowke(profil, id, edycja, wskazowka, teraz) {
 export function dopiszProbe(profil, id, edycja, wskazowka) {
   const wezel = galaz(profil, id, edycja);
   wpisz(wezel, "proby", wskazowka, calkowita(obiekt(wezel.proby)[wskazowka]) + 1);
+}
+
+/** Wynik zadania, które można powtarzać (rodzaj `sesja`): zostaje najlepszy. */
+export function dopiszWynik(profil, id, edycja, wskazowka, wynik) {
+  const wezel = galaz(profil, id, edycja);
+  wpisz(wezel, "wyniki", wskazowka, Math.max(calkowita(obiekt(wezel.wyniki)[wskazowka]), calkowita(wynik)));
 }
 
 /** Próg wskazówki rodzaju `bieg` po uldze za nieudane próby. */

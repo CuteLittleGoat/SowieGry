@@ -21,6 +21,8 @@ export const ZLECENIA = Object.freeze({
   czujka: plansza(["ACDE", "FEFC", "EEDC", "BFBD", "BBAD", "AAFC", "", ""]),
   // „Noc Żywych Warzyw”: lek na zarazę.
   lek: plansza(["DBAC", "DCBE", "EBEC", "CDAD", "BAAE", "", ""]),
+  // „Krytyczne Hu-hu”: cola z podręcznika do gry „Wypad 2½”.
+  cola: plansza(["DDBE", "EBAA", "CBBC", "ACDA", "EECD", "", ""]),
 });
 
 /** Ruchy zrobione wcześniej na planszy `id` (pole `zlecenie` zapisu) albo [] — inne zlecenie, uszkodzone, już ułożone. */

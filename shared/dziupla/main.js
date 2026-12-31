@@ -22,7 +22,17 @@ import { openModal } from "../ui/modal.js";
 import { createToasts } from "../ui/toasts.js";
 import { SPRITES, SVG_BASE } from "../world/catalog.js";
 import { createOwlAnimator, drawOwl } from "../world/owl.js";
-import { NAV_ICONS, WYPLUFFKA_SVG, ceilingSvg, cushionSvg, rugSvg, vendingSvg, wardrobeSvg, windowSvg } from "./art.js";
+import {
+  NAV_ICONS,
+  WYPLUFFKA_SVG,
+  ceilingSvg,
+  cushionSvg,
+  rugSvg,
+  toySvg,
+  vendingSvg,
+  wardrobeSvg,
+  windowSvg,
+} from "./art.js";
 import { flyerFor, markNoticeSeen, noticeTitle, topUpNotice } from "./bank.js";
 import { createStore, openShop } from "./butik.js";
 import { uiIcon } from "./butik-icons.js";
@@ -30,6 +40,8 @@ import { openDecorator } from "./dekorator.js";
 import { openTopUp } from "./doladuj.js";
 import { openWardrobe } from "./szafa.js";
 import { drawPotPlant, fitPlantScale, plantShapesFor } from "./plants.js";
+import { dayKey } from "../meta/academy.js";
+import { rzucDzis, wynikDnia } from "./rzut-dnia.js";
 import { resolvePlaced, shelfSlots, unlockContext } from "./state.js";
 
 const cloud = window.SowieCloud;
@@ -120,6 +132,7 @@ function renderRoom() {
   $("[data-dz-vending]").innerHTML = vendingSvg();
   $("[data-dz-cushion]").innerHTML = cushionSvg(placed.miejsce);
   $("[data-dz-rug]").innerHTML = placed.dywan ? rugSvg(placed.dywan) : "";
+  renderToy();
   const gallery = window.SowieOwlGallery;
   const photo = gallery?.PHOTOS?.find((entry) => entry.id === placed.obrazek);
   const picture = $("[data-dz-picture]");
@@ -256,6 +269,48 @@ owlButton.addEventListener("click", () => {
     drawSowka();
   } else owl.jump = 0;
   sound("hu-hu");
+});
+
+// ---------- Zabawka na podłodze: Złota k20 i „rzut dnia” ----------
+
+const toyButton = $("[data-dz-toy]");
+let toyTimer = 0;
+
+// Rysuje zabawkę z miejsca „Zabawka” (na razie rysunek ma tylko Złota k20); w trakcie rzutu nie przerywa turlania.
+function renderToy() {
+  if (toyTimer) return;
+  const svg = placed.zabawka ? toySvg(placed.zabawka, wynikDnia(profile(), dayKey())) : "";
+  toyButton.hidden = !svg;
+  toyButton.innerHTML = svg;
+  toyButton.setAttribute("aria-label", "Złota k20 — rzut dnia");
+}
+
+toyButton.addEventListener("click", () => {
+  if (toyTimer) return;
+  const rzut = rzucDzis({ cloud, academy: window.SowieAcademy, dzien: dayKey() });
+  // Koniec turlania: wynik na kostce i wróżba w dymku Sówki.
+  const finish = () => {
+    clearInterval(toyTimer);
+    toyTimer = 0;
+    toyButton.classList.remove("is-turla");
+    renderToy();
+    const bubble = $("[data-dz-bubble]");
+    bubble.textContent = rzut.tekst;
+    bubble.classList.add("is-wrozba");
+    if (rzut.nowy && rzut.wynik === 20) sound("rekord");
+  };
+  if (!rzut.nowy || calm()) {
+    finish();
+    return;
+  }
+  sound("klik");
+  toyButton.classList.add("is-turla");
+  let left = 11;
+  toyTimer = setInterval(() => {
+    left -= 1;
+    if (left) toyButton.innerHTML = toySvg(placed.zabawka, 1 + Math.floor(Math.random() * 20));
+    else finish();
+  }, 90);
 });
 
 // ---------- Tablica korkowa ----------

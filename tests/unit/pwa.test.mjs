@@ -106,6 +106,11 @@ test("service worker: menu działa bez zasięgu — moduły, czcionki, grafiki p
     if (/(final|dziupla|podejrzani|strych)\.js$/.test(file))
       for (const [, name] of read(`SowieEventy/${file}`).matchAll(/\bsound\("([^"]+)"\)/g))
         assert.ok(shell.includes(`assets/audio/sfx/${name}.mp3`), `dźwięk eventu ${name} nie jest w SHELL`);
+  // Stół „Krytycznego Hu-hu”: nazwa dźwięku bywa wybierana w nawiasie, więc liczy się każda, która tam stoi.
+  for (const file of ["final", "kostki", "stol"])
+    for (const [, dzwieki] of read(`SowieEventy/mistrz/${file}.js`).matchAll(/\bsound\(([^;]+)\);/g))
+      for (const [, name] of dzwieki.matchAll(/"([a-z-]+)"/g))
+        assert.ok(shell.includes(`assets/audio/sfx/${name}.mp3`), `dźwięk stołu ${name} nie jest w SHELL`);
   for (const name of Object.values(DZWIEKI))
     assert.ok(shell.includes(`assets/audio/sfx/${name}.mp3`), `dźwięk strychu ${name} nie jest w SHELL`);
   // Finał Nocy Żywych Warzyw jest w Dziupli; obrona i badania dzieją się na Farmie, która ma swoje dźwięki.

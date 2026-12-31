@@ -5,12 +5,23 @@ import { ALCHEMIK } from "./alchemik/event.js";
 import { CYBERPUNK } from "./cyberpunk/event.js";
 import { CZARODZIEJ } from "./czarodziej/event.js";
 import { DUSZKI } from "./duszki/event.js";
+import { MISTRZ } from "./mistrz/event.js";
 import { NOIR } from "./noir/event.js";
 import { POSTAPO } from "./postapo/event.js";
 import { SOWIEDZMIN } from "./sowiedzmin/event.js";
 import { ZOMBIE } from "./zombie/event.js";
 
-export const EVENTY = Object.freeze([NOIR, ALCHEMIK, CZARODZIEJ, CYBERPUNK, POSTAPO, SOWIEDZMIN, DUSZKI, ZOMBIE]);
+export const EVENTY = Object.freeze([
+  NOIR,
+  ALCHEMIK,
+  CZARODZIEJ,
+  CYBERPUNK,
+  POSTAPO,
+  SOWIEDZMIN,
+  DUSZKI,
+  ZOMBIE,
+  MISTRZ,
+]);
 
 /** Event po identyfikatorze (null, gdy ta wersja strony go nie zna). */
 export const eventById = (id) => EVENTY.find((event) => event.id === id) || null;

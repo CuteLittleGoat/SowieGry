@@ -1,0 +1,635 @@
+/* Event „Krytyczne Hu-hu” — arkusz w kolorach płaszcza Mistrza Gry, stół, taca z kostkami, Sów-Boy, karty bohaterów. */
+.se-mistrz {
+  background: linear-gradient(180deg, #5b2236, #8d4a58);
+}
+
+.se-karta[data-event-karta="mistrz"] {
+  background: #f8dfe4;
+}
+
+.se-mistrz .se-dowod.is-otwarta {
+  border-style: solid;
+  background: #fff3c4;
+}
+
+.se-mistrz .se-przycisk:disabled {
+  opacity: 0.55;
+}
+
+.se-stol-pelny svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.se-stol-pelny {
+  overflow: hidden;
+  border: 3px solid var(--kontur);
+  border-radius: 14px;
+  background: #c98f5c;
+}
+
+/* Opis sceny i zasady: krótszy niż zwykła kwestia, bo pod nim są jeszcze przyciski. */
+.se-mistrz .se-kwestia:is(.is-scena, .is-pomysl) {
+  min-height: 0;
+  padding: 8px 12px;
+  font-size: 15px;
+  line-height: 1.32;
+}
+
+.se-mistrz .se-kwestia:is(.is-scena, .is-pomysl) strong {
+  font-size: 15px;
+}
+
+.se-mistrz .se-kwestia p {
+  margin: 0;
+}
+
+.se-mistrz .se-kwestia p + p {
+  margin-top: 6px;
+  padding-top: 6px;
+  border-top: 2px dotted #b9b2c6;
+}
+
+.se-mistrz .se-kwestia p > * {
+  display: block;
+}
+
+.se-mistrz .se-kwestia.is-udany {
+  background: #e6f8d8;
+}
+
+.se-mistrz .se-kwestia.is-nieudany {
+  background: #ffe9d6;
+}
+
+.se-naglowek {
+  margin: 0;
+  font-size: 20px;
+  text-align: center;
+}
+
+/* --- bohaterowie --- */
+.se-bohaterowie,
+.se-pomysly {
+  display: grid;
+  gap: 8px;
+}
+
+.se-bohater {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  width: 100%;
+  box-sizing: border-box;
+  padding: 6px 10px 6px 6px;
+  border: 2px solid var(--kontur);
+  border-radius: 14px;
+  background: #fff8ea;
+  color: var(--kontur);
+  font:
+    500 14px/1.25 "Fredoka",
+    system-ui,
+    sans-serif;
+  text-align: left;
+}
+
+button.se-bohater,
+.se-pomysl {
+  cursor: pointer;
+}
+
+.se-bohater-obraz {
+  flex: none;
+  width: 84px;
+  height: 84px;
+  border-radius: 10px;
+  background: #cfe4ff;
+}
+
+.se-bohater-obraz svg {
+  display: block;
+  overflow: visible;
+  width: 74px;
+  height: 74px;
+  margin: 8px 5px 2px;
+}
+
+.se-bohater-opis {
+  display: grid;
+  flex: 1;
+  gap: 3px;
+  min-width: 0;
+}
+
+.se-bohater-opis strong {
+  font-size: 16px;
+}
+
+.se-bohater-opis small {
+  font-size: 14px;
+}
+
+.se-cechy {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.se-cecha {
+  display: flex;
+  gap: 4px;
+  align-items: center;
+}
+
+.se-cecha b {
+  font-size: 13px;
+}
+
+.se-cecha i {
+  flex: 1;
+  height: 9px;
+  border: 1.5px solid var(--kontur);
+  border-radius: 5px;
+  background: linear-gradient(90deg, #ffc933 calc(var(--ile) * 20%), #ffffff 0);
+}
+
+/* --- pomysły --- */
+.se-pomysl {
+  display: grid;
+  grid-template-columns: 34px 1fr auto;
+  gap: 8px;
+  align-items: center;
+  min-height: 48px;
+  padding: 5px 12px 5px 6px;
+  border: 2px solid var(--kontur);
+  border-radius: 14px;
+  background: #fff8ea;
+  color: var(--kontur);
+  font:
+    700 15px/1.2 "Fredoka",
+    system-ui,
+    sans-serif;
+  text-align: left;
+}
+
+.se-pomysl b {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border: 2px solid var(--kontur);
+  border-radius: 10px;
+  background: #ffc933;
+  font-size: 18px;
+}
+
+.se-pomysl small {
+  font-weight: 500;
+  font-size: 13px;
+  white-space: nowrap;
+}
+
+:is(.se-bohater, .se-pomysl, .se-kostka):focus-visible {
+  outline: 3px solid #ffffff;
+  outline-offset: 2px;
+}
+
+/* --- taca --- */
+.se-taca {
+  position: relative;
+  box-sizing: border-box;
+  height: min(300px, 36vh);
+  height: min(300px, 36dvh);
+  min-height: 150px;
+  padding: 12px;
+  border: 3px solid var(--kontur);
+  border-radius: 26px;
+  background: #b9b7c4;
+  box-shadow:
+    inset 0 0 0 5px #f4f3f7,
+    inset 0 0 0 7px #8e8b9c;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.se-taca-kostki {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  border-radius: 14px;
+  background: linear-gradient(135deg, #dcdbe2, #efeef4 45%, #cfcdd8);
+}
+
+.se-kostka {
+  position: absolute;
+  top: 0;
+  left: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  will-change: transform;
+}
+
+.se-kostka span,
+.se-kostka svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.se-kostka svg {
+  overflow: visible;
+}
+
+.se-kostka.is-dobra svg {
+  filter: drop-shadow(0 0 5px #4fc36a) drop-shadow(0 0 2px #2f9c4c);
+}
+
+.se-kostka.is-zla {
+  opacity: 0.72;
+}
+
+/* Polizana kostka błyszczy. */
+.se-kostka.is-polizana::after {
+  position: absolute;
+  top: 6%;
+  right: 4%;
+  width: 26%;
+  height: 26%;
+  background: #ffffff;
+  clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%);
+  content: "";
+  filter: drop-shadow(0 0 1px var(--kontur));
+}
+
+.se-kostka.is-odlozona {
+  visibility: hidden;
+}
+
+/* Koza Kamerdyner pochyla się nad tacą (koniec języka trafia w kostkę). */
+.se-lizawka {
+  position: absolute;
+  z-index: 3;
+  width: 150px;
+  margin: -118px 0 0 -63px;
+  pointer-events: none;
+  animation: se-kiwa 1.1s ease-in-out both;
+}
+
+.se-lizawka[hidden] {
+  display: none;
+}
+
+.se-lizawka svg {
+  display: block;
+  overflow: visible;
+  width: 100%;
+  height: auto;
+}
+
+.se-jezor {
+  transform-origin: 64px 61px;
+  animation: se-lize 0.36s ease-in-out infinite;
+}
+
+.se-lizawka.is-hurtem {
+  animation: se-przejazd 1.3s ease-in-out both;
+}
+
+@keyframes se-kiwa {
+  0% {
+    opacity: 0;
+    transform: translateY(-70px);
+  }
+
+  25%,
+  80% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  100% {
+    opacity: 0;
+    transform: translateY(-50px);
+  }
+}
+
+@keyframes se-lize {
+  0%,
+  100% {
+    transform: scaleY(0.55);
+  }
+
+  50% {
+    transform: scaleY(1.06);
+  }
+}
+
+@keyframes se-przejazd {
+  0% {
+    opacity: 0;
+    transform: translateX(0);
+  }
+
+  12%,
+  88% {
+    opacity: 1;
+  }
+
+  100% {
+    opacity: 0;
+    transform: translateX(var(--se-przejazd, 280px));
+  }
+}
+
+/* --- Sów-Boy: ekran zamiast kostek --- */
+.se-taca[data-taca="ekran"] {
+  border-radius: 22px;
+  background: #6f7a5a;
+  box-shadow:
+    inset 0 0 0 5px #8d9a72,
+    inset 0 0 0 7px #55603f;
+}
+
+.se-taca[data-taca="ekran"] .se-taca-kostki {
+  overflow: hidden;
+  background: repeating-linear-gradient(180deg, #16341f 0 3px, #1a3d25 3px 6px);
+}
+
+.se-sowboy {
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  height: 100%;
+  padding: 4px 14px;
+  box-sizing: border-box;
+  color: #7df58a;
+  font-family: "Fredoka", system-ui, sans-serif;
+}
+
+.se-sowboy p {
+  margin: 0;
+}
+
+.se-sowboy-znak {
+  font-weight: 700;
+  font-size: 15px;
+  letter-spacing: 1.5px;
+}
+
+.se-sowboy-liczba {
+  font-weight: 700;
+  font-size: clamp(44px, 11vh, 76px);
+  line-height: 1.05;
+  font-variant-numeric: tabular-nums;
+}
+
+.se-sowboy-pasek {
+  position: relative;
+  width: 100%;
+  max-width: 320px;
+  height: 14px;
+  border: 2px solid #7df58a;
+  border-radius: 6px;
+}
+
+.se-sowboy-pasek i {
+  display: block;
+  height: 100%;
+  background: #3f9c55;
+}
+
+.se-sowboy-pasek b {
+  position: absolute;
+  top: -6px;
+  width: 4px;
+  height: 22px;
+  margin-left: -2px;
+  border-radius: 2px;
+  background: #ffc933;
+}
+
+.se-sowboy-pasek b[hidden] {
+  display: none;
+}
+
+.se-sowboy .se-sowboy-opis {
+  margin-top: 5px;
+  font-size: 13px;
+}
+
+.se-sowboy.is-zla :is(.se-sowboy-znak, .se-sowboy-liczba) {
+  color: #ffb35c;
+}
+
+/* --- pod tacą --- */
+.se-stan-rzutu {
+  display: grid;
+  align-content: center;
+  gap: 2px;
+  min-height: 62px;
+  margin: 0;
+  color: #fff8ea;
+  font-size: 15px;
+  line-height: 1.3;
+  text-align: center;
+}
+
+.se-stan-rzutu b {
+  font-size: 16px;
+}
+
+.se-ruchy {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  min-height: 48px;
+}
+
+.se-ruchy .se-przycisk {
+  flex: 1 1 138px;
+}
+
+.se-podpowiedz-stolu {
+  margin: 0 0 6px;
+  color: #fff8ea;
+  text-align: center;
+}
+
+/* Głos kogoś przy stole. */
+.se-glos {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.se-glos-obraz {
+  flex: none;
+  width: 72px;
+}
+
+.se-glos-obraz svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.se-glos p {
+  flex: 1;
+  margin: 0;
+  padding: 8px 12px;
+  border: 2px solid var(--kontur);
+  border-radius: 14px 14px 14px 4px;
+  background: #ffffff;
+  color: var(--kontur);
+  font-size: 15px;
+  line-height: 1.3;
+}
+
+.se-glos strong,
+.se-glos small {
+  display: block;
+  font-size: 13px;
+}
+
+.se-karta-postaci {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  align-items: center;
+  justify-content: center;
+  margin: 0;
+  padding: 8px 12px;
+  border: 2px dashed var(--kontur);
+  border-radius: 12px;
+  background: #fff8ea;
+  color: var(--kontur);
+  text-align: center;
+}
+
+.se-karta-opis {
+  display: grid;
+  gap: 1px;
+}
+
+.se-karta-opis strong {
+  font-size: 16px;
+}
+
+.se-karta-opis span {
+  font-size: 14px;
+}
+
+/* Po przygodzie dwa przyciski stoją obok siebie. */
+.se-mistrz[data-widok="sesja"] .se-przyciski {
+  grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+}
+
+.se-gwiazdki {
+  display: block;
+  width: 96px;
+  height: auto;
+}
+
+.se-dowod .se-gwiazdki {
+  width: 66px;
+}
+
+/* Mały telefon: niższa taca i ciaśniejsze napisy, żeby przyciski były od razu widoczne. */
+@media (max-height: 600px) and (orientation: portrait) {
+  .se-mistrz .se-taca {
+    height: 164px;
+  }
+
+  .se-mistrz .se-stan-rzutu {
+    min-height: 56px;
+    font-size: 14px;
+    line-height: 1.2;
+  }
+
+  .se-mistrz .dz-sheet-body {
+    gap: 8px;
+  }
+}
+
+/* Telefon trzymany poziomo: rysunek (albo taca) po lewej, słowa i przyciski po prawej. */
+@media (orientation: landscape) and (max-height: 560px) {
+  .se-mistrz:is([data-widok="sesja"], [data-widok="kalendarz"], [data-widok="rozmowa"]) .dz-topup-sheet {
+    width: min(100%, 860px);
+    max-width: none;
+  }
+
+  .se-mistrz:is([data-widok="sesja"], [data-widok="kalendarz"], [data-widok="rozmowa"]) .dz-sheet-body {
+    display: grid;
+    grid-template-columns: minmax(0, 46%) minmax(0, 1fr);
+    gap: 8px 14px;
+    align-items: start;
+  }
+
+  .se-mistrz:is([data-widok="sesja"], [data-widok="kalendarz"], [data-widok="rozmowa"]) .dz-sheet-body > * {
+    grid-column: 2;
+  }
+
+  .se-mistrz:is([data-widok="sesja"], [data-widok="kalendarz"], [data-widok="rozmowa"])
+    .dz-sheet-body
+    > :is(.se-scena, [data-taca-miejsce]) {
+    grid-row: 1 / 9;
+    grid-column: 1;
+  }
+
+  .se-mistrz[data-widok="kalendarz"] .dz-sheet-body > .se-pomysly {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-column: 1 / -1;
+  }
+
+  .se-mistrz[data-widok="kalendarz"] .dz-sheet-body > .se-scena {
+    grid-row: 1;
+  }
+
+  .se-mistrz .dz-sheet-body > :is(.se-naglowek:not(.is-losowanie), .se-bohaterowie) {
+    grid-column: 1 / -1;
+  }
+
+  .se-mistrz .se-ruchy .se-przycisk {
+    flex-basis: 104px;
+    padding: 6px 8px;
+  }
+
+  .se-mistrz .se-bohaterowie {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .se-mistrz .se-bohaterowie .se-bohater {
+    flex-direction: column;
+    text-align: center;
+  }
+
+  .se-mistrz .se-bohaterowie .se-bohater-opis {
+    width: 100%;
+  }
+
+  .se-mistrz .se-taca {
+    height: calc(100vh - 100px);
+    height: calc(100dvh - 100px);
+    max-height: 250px;
+  }
+
+  .se-mistrz .se-kwestia {
+    min-height: 0;
+  }
+}
+
+.sowie-reduced-effects :is(.se-lizawka, .se-jezor) {
+  animation: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .se-lizawka,
+  .se-jezor {
+    animation: none !important;
+  }
+}

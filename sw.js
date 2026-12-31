@@ -12,10 +12,11 @@
 // od v30 — 2026-12-30 — event Sowa Czarodziej SowieEventy/czarodziej/; od v31 — 2026-12-30 — eventy Sowa Cyberpunk
 // SowieEventy/cyberpunk/ i Sowa Postapo SowieEventy/postapo/; od v32 — 2026-12-30 — event „Sowiedźmin i Potwór
 // z Grządek” SowieEventy/sowiedzmin/; od v33 — 2026-12-30 — event „Pogotowie Duszkowe” SowieEventy/duszki/; od v34 —
-// 2026-12-30 — event „Noc Żywych Warzyw” SowieEventy/zombie/), a dawne menu — jako menu.html. Pliki gier trafiają do
+// 2026-12-30 — event „Noc Żywych Warzyw” SowieEventy/zombie/; od v35 — 2026-12-31 — event „Krytyczne Hu-hu”
+// SowieEventy/mistrz/ i Złota k20 shared/dziupla/rzut-dnia.js), a dawne menu — jako menu.html. Pliki gier trafiają do
 // pamięci przy pierwszym wejściu do gry.
 // Nie obsługuje żądań do Firestore (firestore.googleapis.com) — zapisami offline zajmuje się SDK (IndexedDB).
-const VERSION = "sowiegry-v34";
+const VERSION = "sowiegry-v35";
 const SHELL = [
   "./",
   "index.html",
@@ -59,6 +60,7 @@ const SHELL = [
   "shared/dziupla/doladuj.js",
   "shared/dziupla/items.js",
   "shared/dziupla/plants.js",
+  "shared/dziupla/rzut-dnia.js",
   "shared/dziupla/sheet.js",
   "shared/dziupla/state.js",
   "shared/dziupla/szafa.js",
@@ -129,6 +131,20 @@ const SHELL = [
   "SowieEventy/duszki/grafiki.js",
   "SowieEventy/duszki/lowy.js",
   "SowieEventy/duszki/strych.js",
+  "SowieEventy/mistrz/bohaterowie.js",
+  "SowieEventy/mistrz/event.js",
+  "SowieEventy/mistrz/fabula.js",
+  "SowieEventy/mistrz/final.js",
+  "SowieEventy/mistrz/grafiki.js",
+  "SowieEventy/mistrz/kostki.js",
+  "SowieEventy/mistrz/koza.js",
+  "SowieEventy/mistrz/mistrz.css",
+  "SowieEventy/mistrz/przygody.js",
+  "SowieEventy/mistrz/rzeczy.js",
+  "SowieEventy/mistrz/sceny-przygod.js",
+  "SowieEventy/mistrz/stol.js",
+  "SowieEventy/mistrz/swiat.js",
+  "SowieEventy/mistrz/zasady.js",
   "SowieEventy/noir/event.js",
   "SowieEventy/noir/fabula.js",
   "SowieEventy/noir/grafiki.js",
@@ -188,6 +204,13 @@ const SHELL = [
   "assets/audio/sfx/apsik.mp3",
   "assets/audio/sfx/tupot.mp3",
   "assets/audio/sfx/siorb.mp3",
+  "assets/audio/sfx/babelki.mp3",
+  "assets/audio/sfx/fanfara.mp3",
+  "assets/audio/sfx/fiu.mp3",
+  "assets/audio/sfx/kamien.mp3",
+  "assets/audio/sfx/nuta.mp3",
+  "assets/audio/sfx/powerup-start.mp3",
+  "assets/audio/sfx/tykanie.mp3",
   "assets/svg/amic/barierka.svg",
   "assets/svg/amic/cysterna.svg",
   "assets/svg/amic/dystrybutor.svg",

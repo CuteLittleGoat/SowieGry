@@ -218,3 +218,23 @@ export function zombieSwatch(className = "menu-shop-swatch") {
     <g transform="rotate(24 32 31.4)"><rect x="28.4" y="29.8" width="7.2" height="3.2" rx="1.6" fill="#ffd9b8" stroke="#3b2f4a" stroke-width="1.1"/></g>
   </svg>`;
 }
+
+/**
+ * Mała Sowa Mistrz Gry — skórka z eventu „Krytyczne Hu-hu”: główka w kapturze ze złotą lamówką, zapinka z k20 i ołówek za
+ * uchem — inline SVG 44 × 44.
+ */
+export function mistrzSwatch(className = "menu-shop-swatch") {
+  return `<svg class="${className}" viewBox="0 0 44 44" aria-hidden="true">
+    <path d="M12 13 L6 4 Q13.4 4.4 18 8.6 Z M32 13 L38 4 Q30.6 4.4 26 8.6 Z" fill="#6f2038" stroke="#3b2f4a" stroke-width="2" stroke-linejoin="round"/>
+    <circle cx="22" cy="25" r="16.6" fill="#8a2c46" stroke="#3b2f4a" stroke-width="2.5"/>
+    <path d="M22 11.6 C31 11.6 36.4 16 36.4 22.4 C36.4 29.6 31.6 32.6 27.8 32.6 C25 32.6 23.2 31.2 22 30 C20.8 31.2 19 32.6 16.2 32.6 C12.4 32.6 7.6 29.6 7.6 22.4 C7.6 16 13 11.6 22 11.6 Z" fill="#d9a1ad"/>
+    <path d="M22 18.4 C17 13.8 9.4 15 9.4 22.8 C9.4 29.8 17 31.6 22 27.8 C27 31.6 34.6 29.8 34.6 22.8 C34.6 15 27 13.8 22 18.4 Z" fill="#fdeef0"/>
+    <path d="M7.4 24 C6.4 16.4 13 11 22 11 C31 11 37.6 16.4 36.6 24" fill="none" stroke="#3b2f4a" stroke-width="3.4" stroke-linecap="round"/><path d="M7.4 24 C6.4 16.4 13 11 22 11 C31 11 37.6 16.4 36.6 24" fill="none" stroke="#ffc933" stroke-width="1.5" stroke-linecap="round"/>
+    <path d="M22 31.4 L26 33.7 V38.3 L22 40.6 L18 38.3 V33.7 Z" fill="#f0b429" stroke="#3b2f4a" stroke-width="1.4" stroke-linejoin="round"/><path d="M22 33.4 L24.6 37.8 H19.4 Z" fill="#ffe08a" stroke="#3b2f4a" stroke-width=".9" stroke-linejoin="round"/>
+    <g transform="rotate(-26 34 11)" stroke="#3b2f4a" stroke-width="1.2" stroke-linejoin="round"><path d="M29 9.6 H39.6 V12.8 H29 L26 11.2 Z" fill="#ffd23f"/><path d="M37 9.6 H40 Q41 11.2 40 12.8 H37 Z" fill="#ff9fb2"/></g>
+    <circle cx="16" cy="23.4" r="4.6" fill="#ffffff" stroke="#3b2f4a" stroke-width="1.4"/><circle cx="28" cy="23.4" r="4.6" fill="#ffffff" stroke="#3b2f4a" stroke-width="1.4"/>
+    <circle cx="16.5" cy="23.8" r="2.4" fill="#3b2f4a"/><circle cx="28.5" cy="23.8" r="2.4" fill="#3b2f4a"/>
+    <circle cx="17.4" cy="22.9" r=".9" fill="#ffffff"/><circle cx="29.4" cy="22.9" r=".9" fill="#ffffff"/>
+    <path d="M20 27.4 L24 27.4 L22 30.8 Z" fill="#f59e3b" stroke="#3b2f4a" stroke-width="1.2" stroke-linejoin="round"/>
+  </svg>`;
+}

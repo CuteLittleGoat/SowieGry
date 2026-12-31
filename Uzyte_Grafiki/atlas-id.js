@@ -327,6 +327,7 @@ export const ATLAS_IDS = Object.freeze({
   "dziupla:sufit-duszki": 2259,
   "dziupla:skorka:duszkolap:kafelek": 2260,
   "dziupla:skorka:zombie:kafelek": 2261,
+  "dziupla:skorka:mistrz": 2262,
   "ucieczka:kraina:laka": 3000,
   "ucieczka:kraina:miasto": 3001,
   "ucieczka:kraina:prl": 3002,

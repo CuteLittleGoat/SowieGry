@@ -9,6 +9,7 @@ import {
   alchemikTransform,
   cyberpunkTransform,
   czarodziejTransform,
+  mistrzTransform,
   noirTransform,
   paletteTransform,
   postapoTransform,
@@ -150,6 +151,7 @@ export function reconcileLooks({ cloud, wallet } = {}) {
  * (`"sowiedzmin"`) — biała kitka, kubraczek z ćwiekami, amulet i dwa miecze (`sowiedzminTransform`), „Sowa Duszkołap”
  * (`"duszkolap"`) — kombinezon, czołówka i odkurzacz (`duszkolapTransform`),
  * „Sowa Zombie” (`"zombie"`) — piżama w paski, opaska do spania i kiełek na głowie (`zombieTransform`),
+ * „Sowa Mistrz Gry” (`"mistrz"`) — płaszcz z kapturem i zapinka z kostki k20 (`mistrzTransform`),
  * inne — przekolorowanie części Sówki paletą skórki.
  */
 export function skinTransform(skin, dayKey = "") {
@@ -162,6 +164,7 @@ export function skinTransform(skin, dayKey = "") {
   if (skin?.pattern === "sowiedzmin") return sowiedzminTransform();
   if (skin?.pattern === "duszkolap") return duszkolapTransform();
   if (skin?.pattern === "zombie") return zombieTransform();
+  if (skin?.pattern === "mistrz") return mistrzTransform();
   return paletteTransform(skinColors(skin, dayKey));
 }
 

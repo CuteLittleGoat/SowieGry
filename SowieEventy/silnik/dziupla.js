@@ -12,6 +12,7 @@ import {
   czyPowtorka,
   dopiszNagrode,
   dopiszWskazowke,
+  dopiszWynik,
   dzialajacyEvent,
   ileRozwiazanych,
   liczone,
@@ -259,6 +260,18 @@ export function createGosc({
           <span class="se-dowod-opis"><strong>${tytul}</strong><span>${fabula.slowa.czekaNaLowy}</span></span>
           <button type="button" class="se-graj" data-event-lowy="${id}" aria-label="${fabula.slowa.lowy} — ${tytul}">${fabula.slowa.lowy}</button></li>`;
     }
+    // Przygoda przy stole w Dziupli (`sesja`): zamknięta mówi, czego jeszcze brakuje, a rozegraną można powtórzyć.
+    if (wskazowka.typ === "sesja") {
+      const rozegrana = sprawa.znalezione.includes(wskazowka);
+      const otwarta = rozegrana || sprawa.dostepne.includes(wskazowka);
+      const przycisk = rozegrana ? fabula.slowa.sesjaJeszczeRaz : fabula.slowa.sesja;
+      return `<li class="se-dowod is-sesja${rozegrana ? " is-znaleziony" : otwarta ? " is-otwarta" : ""}" data-wskazowka="${id}"><span class="se-dowod-obraz" aria-hidden="true">${otwarta ? grafiki.DOWODY[id] : "?"}</span>
+          <span class="se-dowod-opis"><strong>${tytul}</strong>${rozegrana ? grafiki.wynikSesji(postep.wyniki[id]) : ""}<span>${rozegrana ? tresc : otwarta ? fabula.slowa.czekaSesja : podpowiedz}</span></span>${
+            otwarta
+              ? `<button type="button" class="se-graj" data-event-sesja="${id}" aria-label="${przycisk} — ${tytul}">${przycisk}</button>`
+              : ""
+          }</li>`;
+    }
     // Ślad albo zasadzka: co to było, wiadomo dopiero po zbadaniu.
     if ((wskazowka.typ === "slad" || wskazowka.typ === "zasadzka") && !sprawa.znalezione.includes(wskazowka))
       return `<li class="se-dowod" data-wskazowka="${id}"><span class="se-dowod-obraz" aria-hidden="true">?</span>
@@ -279,7 +292,7 @@ export function createGosc({
     if (sprawa.znalezione.includes(wskazowka))
       return `<li class="se-dowod is-znaleziony" data-wskazowka="${id}"><span class="se-dowod-obraz">${grafiki.DOWODY[id] || ""}</span>
           <span class="se-dowod-opis"><strong>${tytul}</strong><span>${tresc}</span></span>${
-            listy
+            listy?.[id]
               ? `<button type="button" class="se-graj" data-event-list="${id}" aria-label="${fabula.slowa.czytaj} — ${tytul}">${fabula.slowa.czytaj}</button>`
               : ""
           }</li>`;
@@ -307,9 +320,11 @@ export function createGosc({
   function podlaczListy(wrocony = "") {
     for (const button of arkusz.body.querySelectorAll("[data-event-lowy]"))
       button.addEventListener("click", () => lowy(button.dataset.eventLowy));
+    for (const button of arkusz.body.querySelectorAll("[data-event-sesja]"))
+      button.addEventListener("click", () => sesja(button.dataset.eventSesja));
     for (const button of arkusz.body.querySelectorAll("[data-event-list]"))
       button.addEventListener("click", () => przeczytaj(button.dataset.eventList));
-    if (wrocony) arkusz.body.querySelector(`[data-event-list="${wrocony}"]`)?.focus();
+    if (wrocony) arkusz.body.querySelector(`[data-event-list="${wrocony}"], [data-event-sesja="${wrocony}"]`)?.focus();
   }
 
   // Zadanie rodzaju `lowy`: robi się je w arkuszu, a okno podaje event (sceny.js, pole `lowy`). `zlapane()` zapisuje od razu.
@@ -327,6 +342,32 @@ export function createGosc({
         odswiez();
       },
       wroc: () => teczka(),
+      poWidoku(akcja) {
+        sprzatanie = akcja;
+      },
+    });
+  }
+
+  // Zadanie rodzaju `sesja`: okno podaje event (sceny.js, pole `sesja`). `koniec(wynik)` zapisuje od razu, także powtórkę.
+  function sesja(id) {
+    const teraz = dane();
+    const wskazowka = teraz && [...teraz.sprawa.dostepne, ...teraz.sprawa.znalezione].find((entry) => entry.id === id);
+    if (wskazowka?.typ !== "sesja") return;
+    teraz.sesja(arkusz.body, teraz, wskazowka, {
+      sound,
+      pokaz,
+      koniec(wynik) {
+        const { event, edycja } = teraz;
+        cloud.updateProfile(
+          (profil) => {
+            dopiszWskazowke(profil, event.id, edycja, id, now());
+            dopiszWynik(profil, event.id, edycja, id, wynik);
+          },
+          { delayMs: 0 },
+        );
+        odswiez();
+      },
+      wroc: () => teczka(id),
       poWidoku(akcja) {
         sprzatanie = akcja;
       },

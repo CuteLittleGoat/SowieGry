@@ -27,8 +27,9 @@ Ten plik opisuje **tylko obecne zadanie** i służy do wznowienia pracy po przer
 
 ## Plan: „Krytyczne Hu-hu” (event `mistrz`)
 
-- **Pomysł:** Sowa Mistrz Gry rozłożyła wszystko do sesji i wtedy ktoś otworzył okno. Przeciąg porwał kostki i podręczniki do
-  gier. Drużyna już czeka: Sowiedźmin, Koza Kamerdyner i Niekciej. Trzeba znaleźć rzeczy i naprawdę zagrać.
+- **Pomysł:** Mistrzem Gry jest Koza Kamerdyner (uwaga właściciela). Zna wszystkie zasady, a potwory zapowiada jak gości na
+  balu. Przed sesją przewietrzyła pokój i przeciąg porwał kostki i podręczniki do gier. Sowiedźmin i Niekciej już siedzą przy
+  stole. Trzeba znaleźć rzeczy i naprawdę zagrać. Koza Kamerdyner zostaje jedyną czarno-białą postacią (K32).
 - **Styl:** nawiązania do znanych gier fabularnych są czytelne dla kogoś, kto w nie grał, ale nazwy, teksty i rysunki są
   własne, bo strona jest publiczna. Pilnuje tego test.
 - **Cztery przygody, każda z własnymi zasadami kostek i gościem przy stole.** Kolejność wybiera gracz:

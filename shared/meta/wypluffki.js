@@ -14,6 +14,7 @@ import {
   ALCHEMIK_PALETTE,
   CYBERPUNK_PALETTE,
   CZARODZIEJ_PALETTE,
+  MISTRZ_PALETTE,
   NOIR_PALETTE,
   POSTAPO_PALETTE,
   DUSZKOLAP_PALETTE,
@@ -178,6 +179,15 @@ export const CATALOG = Object.freeze([
     "legendarny",
     "Piżama w paski, opaska do spania i kiełek na głowie. Muuus! Nagroda za Noc Żywych Warzyw.",
     { colors: ZOMBIE_PALETTE, pattern: "zombie", event: "zombie" },
+  ),
+  // Nagroda za Sowi Event „Krytyczne Hu-hu” — jak wyżej, nigdy nie jest w sprzedaży.
+  item(
+    "skorka:mistrz",
+    "Sowa Mistrz Gry",
+    0,
+    "legendarny",
+    "Płaszcz z kapturem, zapinka z k20 i ołówek za uchem. Wie, co jest za drzwiami. Nagroda za Krytyczne Hu-hu.",
+    { colors: MISTRZ_PALETTE, pattern: "mistrz", event: "mistrz" },
   ),
   skin(
     "skorka:teczowa",

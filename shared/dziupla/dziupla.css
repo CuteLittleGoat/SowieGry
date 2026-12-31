@@ -623,6 +623,13 @@ body.dziupla {
   transform: translateX(-50%);
 }
 
+/* Wróżba ze Złotej k20: szerszy dymek, żeby nie zasłaniał Sówki. */
+.dz-bubble.is-wrozba {
+  width: max-content;
+  max-width: 88%;
+  box-sizing: border-box;
+}
+
 /* Wąski telefon (320–360 px): mniejsze logo i pigułki — pasek mieści się w szerokości ekranu. */
 @media (max-width: 360px) {
   .dz-top {
@@ -649,6 +656,63 @@ body.dziupla {
 }
 
 /* Duża roślina: płótno z zapasem na liście (skala `fitPlantScale` — nic nie jest ucinane krawędzią płótna). */
+/* Zabawka na podłodze (Złota k20): przed roślinką, z miejscem na palec. */
+.dz-toy {
+  position: absolute;
+  z-index: 2;
+  right: calc(var(--dz-floor) * 0.5);
+  bottom: 2px;
+  width: max(44px, calc(var(--dz-floor) * 0.3));
+  height: max(44px, calc(var(--dz-floor) * 0.3));
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.dz-toy[hidden] {
+  display: none;
+}
+
+.dz-toy svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.dz-toy:focus-visible {
+  outline: 3px solid var(--kontur);
+  outline-offset: 2px;
+  border-radius: 10px;
+}
+
+.dz-toy .dz-k20 {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.dz-toy.is-turla svg {
+  animation: dz-toy-hop 0.45s ease-in-out 2;
+}
+
+.dz-toy.is-turla .dz-k20 {
+  animation: dz-toy-roll 0.45s linear 2;
+}
+
+@keyframes dz-toy-hop {
+  50% {
+    transform: translateY(-46%);
+  }
+}
+
+@keyframes dz-toy-roll {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
 .dz-plant {
   position: absolute;
   right: 0;

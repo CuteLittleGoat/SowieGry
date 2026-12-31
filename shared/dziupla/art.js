@@ -31,6 +31,7 @@ export const DRAWN_DECOR = Object.freeze([
   "dywan:rozowy",
   "roslina:monstera",
   "roslina:sowi-storczyk",
+  "zabawka:zlota-k20",
 ]);
 
 /** Czy ozdoba ma już rysunek (da się ją postawić i zobaczyć). */
@@ -134,6 +135,21 @@ export function rugSvg() {
   return `<svg viewBox="0 0 200 40" aria-hidden="true" focusable="false">
     <ellipse cx="100" cy="20" rx="96" ry="16" fill="#f4a7b9" stroke="${K}" stroke-width="3"/>
     <ellipse cx="100" cy="20" rx="80" ry="10" fill="none" stroke="#fff" stroke-width="2.5" stroke-dasharray="8 6"/>
+  </svg>`;
+}
+
+/**
+ * Zabawka na podłodze: Złota k20 na poduszeczce (nagroda za event „Krytyczne Hu-hu”); `wynik` — co dziś na niej wypadło
+ * (0 — jeszcze nic, wtedy kostka błyszczy). Inne zabawki nie mają jeszcze rysunku.
+ */
+export function toySvg(id, wynik = 0) {
+  if (id !== "zabawka:zlota-k20") return "";
+  return `<svg viewBox="0 0 64 64" aria-hidden="true" focusable="false">
+    <path d="M7 50 Q5 60 14 60 H50 Q59 60 57 50 Q46 55 32 55 Q18 55 7 50 Z" fill="#a3324e" stroke="${K}" stroke-width="3" stroke-linejoin="round"/><circle cx="7.4" cy="51" r="2.6" fill="#ffc933" stroke="${K}" stroke-width="1.8"/><circle cx="56.6" cy="51" r="2.6" fill="#ffc933" stroke="${K}" stroke-width="1.8"/>
+    <g class="dz-k20" stroke="${K}" stroke-linejoin="round" stroke-linecap="round"><path d="M32 5 L54 17.5 V42.5 L32 55 L10 42.5 V17.5 Z" fill="#f0b429" stroke-width="3.6"/><path d="M32 15 L45.6 38 H18.4 Z" fill="#ffe08a" stroke-width="2.4"/>
+      <path d="M32 5 V15 M54 17.5 L32 15 L10 17.5 M54 17.5 L45.6 38 L54 42.5 M10 17.5 L18.4 38 L10 42.5 M45.6 38 L32 55 L18.4 38" fill="none" stroke-width="1.9"/>
+      <text x="32" y="35.4" text-anchor="middle" font-family="Fredoka, sans-serif" font-weight="700" font-size="${wynik ? 13 : 14}" fill="${K}" stroke="none">${wynik || "?"}</text></g>
+    ${wynik ? "" : `<g class="dz-k20-blysk" fill="#ffffff" stroke="${K}" stroke-width="1.4" stroke-linejoin="round"><path d="M55 4 l1.8 4.4 4.4 1.8 -4.4 1.8 -1.8 4.4 -1.8 -4.4 -4.4 -1.8 4.4 -1.8 Z"/><path d="M8 7 l1.2 3 3 1.2 -3 1.2 -1.2 3 -1.2 -3 -3 -1.2 3 -1.2 Z"/></g>`}
   </svg>`;
 }
 

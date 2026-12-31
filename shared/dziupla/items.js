@@ -157,6 +157,7 @@ export const FREE_DECOR = Object.freeze([
   goal("zabawka:telefon", "Telefon Pracu na smyczy", [["szklarniaRooms", 8]], "Odnów 8 pomieszczeń w Łącz i Hoduj"),
   goal("zabawka:warchlak", "Pluszowy warchlak", [["farmaShooed", 20]], "Przepędź 20 gołębi i dzików w Sowiej Farmie"),
   goal("zabawka:helm-garnek", "Hełm-garnek", [["farmaMineRuns", 10]], "Wyrusz na 10 wypraw w Sowiej Farmie"),
+  nagroda("zabawka:zlota-k20", "Złota k20", "Nagroda za Sowi Event „Krytyczne Hu-hu”. Raz dziennie wróży, stuknij ją"),
 ]);
 
 // Ozdoby premium za Wypluffki (Analiza 7b) — z katalogu Wypluffków, z wyjątkiem miejsc półki (to pojemność, nie

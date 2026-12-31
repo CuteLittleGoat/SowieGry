@@ -294,6 +294,16 @@
   text-decoration: none;
 }
 
+/* „Czytaj”, „Złap!” i „Zagraj!” to przyciski, a nie linki, więc czcionkę trzeba im podać. */
+button.se-graj {
+  padding: 4px 8px;
+  font:
+    700 15px/1.2 "Fredoka",
+    system-ui,
+    sans-serif;
+  cursor: pointer;
+}
+
 .se-wybor h3 {
   margin: 0 0 8px;
   font-size: 17px;

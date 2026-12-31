@@ -529,3 +529,42 @@ export function zombieTransform() {
   const recolor = paletteTransform(ZOMBIE_PALETTE);
   return (file, text) => (file === "sowa/cialo.svg" ? ZOMBIE_BODY_SVG : recolor(file, text));
 }
+
+// ---------- Skórka „Sowa Mistrz Gry” (nagroda za Sowi Event „Krytyczne Hu-hu”) ----------
+
+// Sówka w płaszczu z kapturem: złote lamówki, zapinka z kostki k20, ołówek za uchem i woreczek na kostki.
+export const MISTRZ_PALETTE = Object.freeze({
+  dark: "#8a2c46", // skrzydła (rękawy płaszcza)
+  body: "#d9a1ad",
+  face: "#fdeef0",
+  belly: "#fff8ef",
+  beak: "#f59e3b",
+});
+/** Zapinka płaszcza: złota k20 (środek w 0, 0). */
+export const MISTRZ_ZAPINKA = `<g stroke="#3b2f4a" stroke-linejoin="round"><path d="M0 -11 L9.6 -5.5 V5.5 L0 11 L-9.6 5.5 V-5.5 Z" fill="#f0b429" stroke-width="2.6"/><path d="M0 -6.6 L6 3.8 H-6 Z" fill="#ffe08a" stroke-width="1.6"/><path d="M0 -11 V-6.6 M9.6 -5.5 L0 -6.6 L-9.6 -5.5 M9.6 -5.5 L6 3.8 L9.6 5.5 M-9.6 -5.5 L-6 3.8 L-9.6 5.5 M6 3.8 L0 11 L-6 3.8" fill="none" stroke-width="1.3"/></g>`;
+export const MISTRZ_BODY_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128">
+  <g stroke="#3b2f4a" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M36 46 L20 21 Q39 22 53 33 Z" fill="#6f2038"/><path d="M92 46 L108 21 Q89 22 75 33 Z" fill="#6f2038"/>
+    <path d="M64 22 C94 22 108 45 108 74 C108 102 89 119 64 119 C39 119 20 102 20 74 C20 45 34 22 64 22 Z" fill="#8a2c46"/>
+  </g>
+  <path d="M64 33 C88 33 103.4 44 103.4 60 C103.4 77 92 84.6 82 84.6 C74 84.6 68 81 64 78 C60 81 54 84.6 46 84.6 C36 84.6 24.6 77 24.6 60 C24.6 44 40 33 64 33 Z" fill="#d9a1ad"/>
+  <path d="M64 46 C58 40 50 38 44 39 C32 41 28 49 28 59 C28 70 36 78 46 78 C54 78 60 74 64 70 C68 74 74 78 82 78 C92 78 100 70 100 59 C100 49 96 41 84 39 C78 38 70 40 64 46 Z" fill="#fdeef0"/>
+  <path d="M24 64 C21 46 38 31.6 64 31.6 C90 31.6 107 46 104 64" fill="none" stroke="#3b2f4a" stroke-width="7" stroke-linecap="round"/><path d="M24 64 C21 46 38 31.6 64 31.6 C90 31.6 107 46 104 64" fill="none" stroke="#ffc933" stroke-width="3" stroke-linecap="round"/>
+  <g stroke="#3b2f4a" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M52 84 Q64 90 76 84 L84 117 Q64 121 44 117 Z" fill="#fff8ef"/>
+    <path d="M22 78 C32 86 46 90 62 90 C56 98 50 108 48 117.6 C32 112 22 98 22 78 Z M106 78 C96 86 82 90 66 90 C72 98 78 108 80 117.6 C96 112 106 98 106 78 Z" fill="#a43a56"/>
+  </g>
+  <path d="M59 93 C54.6 100 51.6 108 50.6 115.4 M69 93 C73.4 100 76.4 108 77.4 115.4 M25 84 C34 90.6 46 94 57 94.4 M103 84 C94 90.6 82 94 71 94.4" fill="none" stroke="#ffc933" stroke-width="2.6" stroke-linecap="round"/>
+  <path d="M60 104 h1.6 M66.4 104 h1.6 M60 110.6 h1.6 M66.4 110.6 h1.6" stroke="#d9a1ad" stroke-width="2.4" stroke-linecap="round"/>
+  <g transform="translate(92 104) rotate(-8)" stroke="#3b2f4a" stroke-linejoin="round"><path d="M-7 -5 C-12 2 -10 10 0 10 C10 10 12 2 7 -5 Z" fill="#c99a5c" stroke-width="2.6"/><path d="M-8 -5 Q0 -2 8 -5 L6 -10 Q0 -7.4 -6 -10 Z" fill="#e2bd86" stroke-width="2.2"/><rect x="-3.6" y="0" width="7.2" height="7.2" rx="1.6" fill="#ffffff" stroke-width="1.5"/><circle cx="-1.2" cy="2.4" r=".9" fill="#3b2f4a" stroke="none"/><circle cx="1.2" cy="4.8" r=".9" fill="#3b2f4a" stroke="none"/></g>
+  <g transform="translate(64 92)">${MISTRZ_ZAPINKA}</g>
+  <g transform="rotate(-24 98 34)" stroke="#3b2f4a" stroke-width="2.4" stroke-linejoin="round"><path d="M84 30.6 H112 V38 H84 L77 34.3 Z" fill="#ffd23f"/><path d="M84 30.6 L77 34.3 L84 38 Z" fill="#fdebd0"/><path d="M106 30.6 H113 Q115.4 34.3 113 38 H106 Z" fill="#ff9fb2"/></g>
+  <ellipse cx="36" cy="75.4" rx="6" ry="3.2" fill="#ff9fb2"/><ellipse cx="92" cy="75.4" rx="6" ry="3.2" fill="#ff9fb2"/>
+  <path d="M57 70 Q64 67 71 70 Q68 77 64 81 Q60 77 57 70 Z" fill="#f59e3b" stroke="#3b2f4a" stroke-width="3" stroke-linejoin="round"/>
+</svg>`;
+
+/** Zmiana wyglądu dla atlasu — skórka „Sowa Mistrz Gry”: tułów w płaszczu z kapturem, reszta części w palecie. */
+export function mistrzTransform() {
+  const recolor = paletteTransform(MISTRZ_PALETTE);
+  return (file, text) => (file === "sowa/cialo.svg" ? MISTRZ_BODY_SVG : recolor(file, text));
+}

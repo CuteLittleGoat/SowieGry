@@ -103,6 +103,7 @@ const PIECZATKI = {
   sowiedzmin: "HU. ROZWIĄZANE",
   duszki: "STRYCH ŚWIECI",
   zombie: "POLE WYSPANE",
+  mistrz: "MAMY TERMIN",
 };
 
 test("sceny: każdy event ma fabułę i rysunki do wszystkich zadań, a śledztwo — podejrzanych z jednym winnym", () => {
@@ -192,7 +193,7 @@ test("karta w panelu admina: przyciski zależą od stanu, niegotowego eventu nie
 });
 
 test("postęp edycji: uszkodzony albo brakujący zapis daje pusty postęp", () => {
-  const empty = { start: 0, wskazowki: {}, liczniki: {}, proby: {}, final: 0 };
+  const empty = { start: 0, wskazowki: {}, liczniki: {}, proby: {}, wyniki: {}, final: 0 };
   for (const profil of [
     undefined,
     null,

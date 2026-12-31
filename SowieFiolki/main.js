@@ -642,16 +642,17 @@ function win() {
   winTimer = setTimeout(() => showResult(first), reducedMotion() ? 250 : 1050);
 }
 
-// Po eliksirze: na Farmę do Sowiedźmina albo od razu następny otwarty eliksir.
+// Po eliksirze: na Farmę (albo tam, gdzie wskazuje event — pole `poEliksirze`) albo od razu następny otwarty eliksir.
 function orderActions() {
   const next = tropy.zadania("eliksir")?.find((entry) => entry.otwarte && !entry.gotowe);
+  const { tekst, adres } = tropy.portal()?.event.poEliksirze || { tekst: "Na Farmę", adres: "../SowiaFarma/" };
   const farm = {
-    label: "Na Farmę",
+    label: tekst,
     primary: !next,
     data: { wynik: "farma" },
     onClick: () => {
       cloud?.flush?.();
-      location.assign("../SowiaFarma/");
+      location.assign(adres);
     },
   };
   if (!next) return [farm];

@@ -127,6 +127,7 @@ const STROJ_EVENTU = {
   sowiedzmin: "białą kitkę, plasterek na policzku, kubraczek z ćwiekami, amulet z głową sowy i dwa miecze na plecach",
   duszki: "kombinezon z naszywką, czołówkę i turkusowy odkurzacz babci na plecach, z rurą przez ramię",
   zombie: "zieloną, niewyspaną minę, piżamę w paski z łatką, opaskę do spania i kiełek na głowie",
+  mistrz: "bordowy płaszcz z kapturem i złotą lamówką, zapinkę ze złotej k20, ołówek za uchem i woreczek na kostki",
 };
 
 // Nazwa i opis rzeczy z Sowiego Butiku: dodatek Sówki, dłuższe kózki albo rzecz za Wypluffki.
