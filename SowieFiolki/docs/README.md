@@ -42,6 +42,11 @@ Gdy trwa event „Noc Żywych Warzyw”, w Pracowni wisi karta z jedną receptą
 Sowiej Farmie napełnisz słoik śliną Kozy Kamerdyner. Ma pięć kolorów i działa tak samo jak eliksiry Sowiedźmina. Gotowy lek
 zanieś lekarzom do namiotu.
 
+## Przepis z podręcznika
+
+Gdy trwa event „Krytyczne Hu-hu”, w Pracowni wisi karta z przepisem na **Hu-hu Colę Kwantową**. Plansza otwiera się, gdy na Sowiej Farmie
+znajdziesz podręcznik „Wypad 2½”. Ma pięć kolorów i działa tak samo jak eliksiry Sowiedźmina. Z gotową colą wróć do Dziupli.
+
 ## Jak przelewać
 
 1. Stuknij fiolkę — podniesie się.

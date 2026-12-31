@@ -9,22 +9,22 @@ stuknięciu, więc gra w spoczynku nie obciąża telefonu.
 
 ## Pliki
 
-| Plik                      | Co robi                                                                                                        |
-| ------------------------- | -------------------------------------------------------------------------------------------------------------- |
-| `index.html`              | Strona: trzy ekrany (Pracownia, plansza, zamknięte drzwi), kolejność skryptów.                                 |
-| `config.js`               | Stałe: poziomy, zakresy „Własnej mieszanki” z poprawianiem, tabela trudności, 12 kolorów, odmiana słów.        |
-| `board.js`                | Zasady: górna grupa, przelanie, wygrana, dozwolone ruchy, odtworzenie planszy, sprawdzenie zapisu.             |
-| `solver.js`               | Rozwiązywanie plansz, podpowiedzi, liczba ruchów do cofnięcia.                                                 |
-| `generator.js`            | Losowanie planszy, która na pewno da się ułożyć.                                                               |
-| `state.js`                | Stan zapisu: domyślny, wczytanie, łączenie, wygrana, podsumowanie.                                             |
-| `render.js`               | Rysunek fiolki (SVG), układ rzędów i stojak z animacją przelewania. Używa go też finał eventu.                 |
-| `zlecenie.js`             | Karta zlecenia Sowiego Eventu i stałe plansze eliksirów: trzy dla Sowiedźmina i lek dla przychodni „Anty-Bul”. |
-| `tutorial.js`             | Samouczek: ręka i zdania przy dwóch pierwszych ruchach. Używa go też finał eventu.                             |
-| `owl-view.js`             | Sówka na płótnie w wyglądzie gracza (gatunek, skórka, dodatek), miny i mruganie.                               |
-| `ikony.js`                | Ikony poziomów i przycisków, rysunek zamkniętych drzwi.                                                        |
-| `main.js`                 | Strona gry: ekrany, ruchy, zapis, wygrana, pauza, klawiatura, haki testowe.                                    |
-| `stojak.css`, `style.css` | Style stojaka (wspólne z eventem) i strony gry.                                                                |
-| `package.json`            | `{ "type": "module" }` — żeby testy Node wczytywały moduły gry.                                                |
+| Plik                      | Co robi                                                                                                                                |
+| ------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
+| `index.html`              | Strona: trzy ekrany (Pracownia, plansza, zamknięte drzwi), kolejność skryptów.                                                         |
+| `config.js`               | Stałe: poziomy, zakresy „Własnej mieszanki” z poprawianiem, tabela trudności, 12 kolorów, odmiana słów.                                |
+| `board.js`                | Zasady: górna grupa, przelanie, wygrana, dozwolone ruchy, odtworzenie planszy, sprawdzenie zapisu.                                     |
+| `solver.js`               | Rozwiązywanie plansz, podpowiedzi, liczba ruchów do cofnięcia.                                                                         |
+| `generator.js`            | Losowanie planszy, która na pewno da się ułożyć.                                                                                       |
+| `state.js`                | Stan zapisu: domyślny, wczytanie, łączenie, wygrana, podsumowanie.                                                                     |
+| `render.js`               | Rysunek fiolki (SVG), układ rzędów i stojak z animacją przelewania. Używa go też finał eventu.                                         |
+| `zlecenie.js`             | Karta zlecenia Sowiego Eventu i stałe plansze eliksirów: trzy dla Sowiedźmina, lek dla przychodni „Anty-Bul” i cola do gry „Wypad 2½”. |
+| `tutorial.js`             | Samouczek: ręka i zdania przy dwóch pierwszych ruchach. Używa go też finał eventu.                                                     |
+| `owl-view.js`             | Sówka na płótnie w wyglądzie gracza (gatunek, skórka, dodatek), miny i mruganie.                                                       |
+| `ikony.js`                | Ikony poziomów i przycisków, rysunek zamkniętych drzwi.                                                                                |
+| `main.js`                 | Strona gry: ekrany, ruchy, zapis, wygrana, pauza, klawiatura, haki testowe.                                                            |
+| `stojak.css`, `style.css` | Style stojaka (wspólne z eventem) i strony gry.                                                                                        |
+| `package.json`            | `{ "type": "module" }` — żeby testy Node wczytywały moduły gry.                                                                        |
 
 Wspólne moduły: `shared/engine/audio.js`, `rng.js` i `sprites.js`, `shared/ui/` (okno, menu pauzy, komunikaty, instrukcja),
 `shared/meta/` (`progress.js`, `guides-data.js` — przewodnik `GUIDES.fiolki`, `shop.js` — gatunek sowy), `shared/world/`.
@@ -286,14 +286,15 @@ Karta odświeża się po każdej zmianie eventu (`tropy.onZmiana`).
 | `krok`   | 5      | `ECBA AEAC DDBE DADE BBCC`      |
 | `czujka` | 6      | `ACDE FEFC EEDC BFBD BBAD AAFC` |
 | `lek`    | 5      | `DBAC DCBE EBEC CDAD BAAE`      |
+| `cola`   | 5      | `DDBE EBAA CBBC ACDA EECD`      |
 
-Pierwsze trzy są ze „Sowiedźmina i Potwora z Grządek”, `lek` — z „Nocy Żywych Warzyw”.
+Pierwsze trzy są ze „Sowiedźmina i Potwora z Grządek”, `lek` — z „Nocy Żywych Warzyw”, a `cola` — z „Krytycznego Hu-hu”.
 
 `startOrder(id)` otwiera planszę z `run.zlecenie = { id, tytul }`, od miejsca przerwania (`ruchyZlecenia(state.zlecenie, id)` — zły zapis albo inny
 eliksir zaczyna od nowa). Taka plansza niczego nie zmienia w zwykłej grze: `state.plansza`, `state.poziom`, liczniki ułożonych, Rekordy
 i zadania dnia zostają bez zmian, a w menu pauzy nie ma „Innej planszy”. Wygrana woła `tropy.zrobione(id, { pelny: false })`; w oknie
 „Eliksir gotowy!” zamiast liczby plansz jest opis eliksiru i zdanie, co dalej, a zamiast „Następnej” — następny otwarty eliksir (`[data-wynik="eliksir"]`)
-albo powrót na Farmę.
+albo powrót na Farmę. Event może podać inne miejsce w polu `poEliksirze: { tekst, adres }`: cola prowadzi „Do Dziupli” (`../index.html#przygody`).
 
 **Plansza** (`"gra"`): u góry „Pracownia”, nazwa poziomu, „?” i pauza; stojak na całe wolne miejsce; Sówka z dymkiem; na
 dole „Cofnij”, „Podpowiedź” i „Od początku”. Stan w `run`: `{ poziom, options, start, moves, boards, before, done }`

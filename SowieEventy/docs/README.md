@@ -10,7 +10,7 @@ Specjalne historie, które łączą gry SowieGry. Nie ma ich na co dzień: włą
 4. Postęp jest zawsze pod tą samą kartą. Są tam też podpowiedzi i przycisk **Graj**.
 5. Gdy masz komplet, wróć do Dziupli i dokończ historię. Nagroda zostaje z Tobą na zawsze.
 
-Zadania robisz w dowolnej kolejności (tylko u Sowiedźmina są dwie części po kolei, duszka trzeba najpierw wytropić, a w namiocie „Anty-Bul” zawsze jest jedno zadanie naraz), także na kilku telefonach. Bez internetu też się liczą — wyślą się później.
+Zadania robisz w dowolnej kolejności (tylko u Sowiedźmina są dwie części po kolei, duszka trzeba najpierw wytropić, w namiocie „Anty-Bul” zawsze jest jedno zadanie naraz, a do przygody przy stole potrzebne są podręcznik i kostki), także na kilku telefonach. Bez internetu też się liczą — wyślą się później.
 
 Admin może event wyłączyć i włączyć (nic nie ginie) albo powtórzyć od nowa. Po powtórce zaczynasz od zera, ale zdobyte
 nagrody masz dalej.
@@ -237,3 +237,51 @@ Nagrody zostają na zawsze:
   ją i wybierz: podlewanie, znaczki albo taca z nasionami. Więcej w instrukcji Sowiej Farmy.
 
 Gdy wyleczysz warzywa drugi raz i kolejne, dostajesz 15 piórek i nową pieczątkę.
+
+## Krytyczne Hu-hu
+
+W oknie Dziupli stoi Koza Kamerdyner z tacą. Dziś jest Mistrzem Gry! Umyła wszystkie kostki (językiem, bo tak najdokładniej), położyła je
+na parapecie i otworzyła okno. Przeciąg porwał kostki i podręczniki do Twoich gier. Znajdź je, a potem naprawdę zagraj.
+
+**Czego szukać**
+
+| Przygoda              | Podręcznik                                           | Kostki                                                        |
+| --------------------- | ---------------------------------------------------- | ------------------------------------------------------------- |
+| Neurosowa, edycja 1,5 | **Sowia Ucieczka**, ponad kilometr od startu         | trzy k20 w **Sowich Torach**, od 1500 m                       |
+| Wypad 2½              | **Sowia Farma**, właz w Sowiogrodzie po dwóch nocach | Hu-hu Cola: ułóż przepis z podręcznika w **Sowich Fiolkach**  |
+| Młotek Fantasy        | **Sowie Ogrody**, jedna złota kózka                  | dwie k10 w **Łącz i Hoduj**, po dwóch zamówieniach            |
+| Młotek 40 000         | **Sowa w Chmurach**, powyżej 300 m                   | wiadro k6 w **Sowich Trójkach**, po dwóch wygranych planszach |
+
+Kolejność jest dowolna. Znalezione podręczniki możesz poczytać („Czytaj”). Gdy masz podręcznik i kostki do jednej przygody, stuknij
+**Zagraj!** na liście w Dziupli.
+
+**Jak grać przy stole**
+
+1. Wybierz bohatera. Kropki przy literach S, O, W, A to Siła, Odwaga, Wdzięk i Apetyt. W „Młotku Fantasy” bohatera losuje kostka.
+2. W każdej z trzech scen wybierz jeden z trzech pomysłów. Napis obok mówi, jaka jest szansa.
+3. Pstryknij kostki palcem albo stuknij **Rzuć!**.
+4. Nie wyszło? Poproś o **liźnięcie**. Koza Kamerdyner poliże kostki i poturlają się jeszcze raz. Ma na to siłę dwa razy w przygodzie.
+
+Każda przygoda ma swoje zasady:
+
+- **Neurosowa** — trzy k20, dwie mają pokazać próg albo mniej. Stuknij złą kostkę, żeby obniżyć ją za punkt wprawy.
+- **Wypad 2½** — Sów-Boy liczy szansę w procentach. Masz dwa punkty akcji, więc po pudle możesz spróbować inaczej.
+- **Młotek Fantasy** — różowa kostka to dziesiątki, niebieska to jedności. Raz na rzut możesz zamienić je miejscami.
+- **Młotek 40 000** — rzucasz garścią kostek. Zostają czwórki, piątki i szóstki, a potem rzucasz nimi jeszcze raz. Wystarczą dwie dobre.
+
+Przegrać się nie da: nieudany rzut też prowadzi dalej, tylko śmieszniej. Skończoną przygodę możesz zagrać **jeszcze raz**, innym
+bohaterem. Zostaje Twój najlepszy wynik (trzy gwiazdki). Przygoda przerwana w połowie zaczyna się od nowa.
+
+**Złota k20 i Kalendarz**
+
+Po czterech przygodach okaże się, na czym siedzi **Sowi Pupil**. Zajmij się nim cztery razy, a odda złotą kostkę. Potem wróć do Dziupli,
+bo przyszedł Kalendarz, największy wróg każdej drużyny. Przekonaj całą drużynę do jednego terminu. Po nieudanym rzucie następny jest
+łatwiejszy o 5.
+
+Nagrody zostają na zawsze:
+
+- strój **Sowa Mistrz Gry** do założenia w Szafie;
+- **Złota k20** na podłogę Dziupli. Stuknij ją raz dziennie, a powie Ci, co Cię czeka. Za dwudziestkę dostajesz 5 piórek, a za jedynkę
+  jedno na pocieszenie. Kostkę postawisz od razu po finale, a potem zmienisz w Dekoratorze (miejsce „Zabawka”).
+
+Gdy rozegrasz kampanię drugi raz i kolejne, dostajesz 15 piórek i nową pieczątkę.

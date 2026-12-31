@@ -11,17 +11,17 @@ Ten plik opisuje **tylko obecne zadanie** i służy do wznowienia pracy po przer
 
 | Etap | Co                                                                                   | Stan |
 | ---- | ------------------------------------------------------------------------------------ | ---- |
-| 1    | Dane eventu i silnik: szukanie w dziewięciu grach, zadanie `sesja` robione w Dziupli | ⏳   |
-| 2    | Zasady czterech gier (kostki), teksty przygód, stół z rzucaniem kostek               | ⏳   |
-| 3    | Rysunki, strój, złota k20 do Dziupli z „rzutem dnia”; podgląd dla właściciela        | ⏳   |
-| 4    | Finał z Kalendarzem                                                                  | ⏳   |
+| 1    | Dane eventu i silnik: szukanie w dziewięciu grach, zadanie `sesja` robione w Dziupli | ✅   |
+| 2    | Zasady czterech gier (kostki), teksty przygód, stół z rzucaniem kostek               | ✅   |
+| 3    | Rysunki, strój, złota k20 do Dziupli z „rzutem dnia”; podgląd dla właściciela        | ✅   |
+| 4    | Finał z Kalendarzem                                                                  | ✅   |
 | 5    | Testy, dokumentacja, instrukcje, `gotowy: true`, publikacja                          | ⏳   |
 | 6    | Atlas grafik w osobnym commicie                                                      | ⏳   |
 
 ## Najważniejsze: gra jest na produkcji i gracz cały czas gra
 
 1. Zapis gracza jest najważniejszy: zdobyte nagrody i postęp wcześniejszych eventów muszą zostać.
-2. Event ma `gotowy: false`, dopóki pełne testy nie są zielone. Rules bez zmian.
+2. Event ma `gotowy: true` tylko na gałęzi roboczej. Na `main` trafia dopiero po zielonych pełnych testach. Rules bez zmian.
 3. Eventy włącza tylko właściciel w panelu admina, naraz trwa jeden (K23).
 4. Sprawdzanie tylko na emulatorze Firestore (`demo-sowiegry`) albo z `?cloud=memory`. Nigdy na bazie produkcyjnej.
 

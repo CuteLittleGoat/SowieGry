@@ -7,7 +7,8 @@ z Sową Postapo (zapasy i pranie na Farmie, w nagrodę nowa postać na wyprawy) 
 ekwipunek i śledztwo na Farmie, trzy eliksiry w Sowich Fiolkach, w nagrodę strój i strach na wróble „Leszy”), „Pogotowie Duszkowe”
 z Sową Duszkołap (osiem duszków: tropienie w ośmiu grach i łapanie światłem na strychu Dziupli, w nagrodę strój i lampka
 do Dziupli) i „Noc Żywych Warzyw” z Sową Zombie (nocna obrona pola na Farmie i lek z lekarzami z przychodni „Anty-Bul”,
-w nagrodę strój i Koza Kamerdyner, która zostaje w domu na Farmie). Plany pierwszych sześciu
+w nagrodę strój i Koza Kamerdyner, która zostaje w domu na Farmie), a także „Krytyczne Hu-hu” z Kozą Kamerdyner jako Mistrzem Gry
+(kostki i podręczniki w dziewięciu grach, cztery przygody przy stole w Dziupli, w nagrodę strój i Złota k20). Plany pierwszych sześciu
 eventów (Analizy 15, 16 i 18–21) są w historii repozytorium: `git show 44ccf38:Analizy/…` (`docs/Documentation.md`, rozdz. „Dokumentacja
 planu”). Instrukcja dla gracza i admina: `README.md`.
 
@@ -18,7 +19,7 @@ SowieEventy/
   package.json          {"type": "module"}
   rejestr.js            EVENTY — lista eventów, eventById(id)
   silnik/stan.js        czyste funkcje: postęp edycji, liczniki, ulga, nagrody, działający event
-  sceny.js              scenyEventu(id) → { fabula, grafiki, final, style?, okno?, lowy? } — dla Dziupli i okna zadań w grze
+  sceny.js              scenyEventu(id) → { fabula, grafiki, final, style?, okno?, lowy?, sesja? } — dla Dziupli i okna zadań w grze
   silnik/gra.js         createTropy() — jedyne, co gry importują na starcie
   silnik/znajdzka.js    createZnajdzka() — rysunek wskazówki na płótnie gry zręcznościowej
   silnik/rysunki.js     createRysunki() — wiele różnych rysunków eventu na płótnie gry (Farma)
@@ -71,7 +72,7 @@ SowieEventy/
   duszki/fabula.js          zgłoszenie, zdania przy łapaniu, Buurmistrz, zakończenie, napisy
   duszki/grafiki.js         Sowa Duszkołap, sceny, strych, półka ze słoikami, pieczątka
   duszki/duszki.css         wygląd arkusza, strychu i światła
-  silnik/kamerdyner.js      części czarno-białej Kozy Kamerdyner, wspólne dla Sowiedźmina i Nocy Żywych Warzyw
+  silnik/kamerdyner.js      części czarno-białej Kozy Kamerdyner, wspólne dla Sowiedźmina, Nocy Żywych Warzyw i Krytycznego Hu-hu
   zombie/event.js           event „Noc Żywych Warzyw”: osiem zadań jedno po drugim, rysunek marchewki
   zombie/fabula.js          dyżur, rozmowy przed zadaniami i po nich, badania, umowa, zakończenie, napisy Farmy
   zombie/namiot.js          okno w namiocie „Anty-Bul” na Farmie: co teraz robią lekarze
@@ -85,6 +86,20 @@ SowieEventy/
   zombie/grafiki.js         Sowa Zombie, sceny, nocne pole, zarazki, rzeczy z badań, pieczątka
   zombie/swiat.js           SWIAT — namiot, goście i spacerujące warzywa na Farmie, lek w Fiolkach
   zombie/zombie.css         wygląd arkusza, okna namiotu, pola, badań i umowy
+  mistrz/event.js           event „Krytyczne Hu-hu”: dziewięć rzeczy w grach i cztery sesje przy stole, rysunek k20 z oczami
+  mistrz/fabula.js          zaproszenie, strony podręczników, słowa stołu, Kalendarz, zakończenie
+  mistrz/przygody.js        cztery przygody: bohaterowie, sceny, pomysły i zakończenia
+  mistrz/zasady.js          kostki czterech gier: czyste zasady, szanse i liźnięcie
+  mistrz/kostki.js          taca: rysunki kostek, turlanie, Sów-Boy, język Kozy Kamerdyner
+  mistrz/stol.js            sesja w arkuszu Dziupli od „Siadamy!” do karty postaci
+  mistrz/final.js           KALENDARZ — finał: namówić drużynę na jeden termin
+  mistrz/rzeczy.js          podręczniki, kostki, cola, właz — używają ich gry i Dziupla
+  mistrz/koza.js            pozy Kozy Kamerdyner jako Mistrza Gry i język do lizania
+  mistrz/bohaterowie.js     dwunastu bohaterów do wyboru
+  mistrz/sceny-przygod.js   dwanaście scen i cztery zakończenia przygód
+  mistrz/grafiki.js         okno, stół, goście, Kalendarz, sceny rozmów, taca nad listą, pieczątka
+  mistrz/swiat.js           SWIAT — butelka coli dla Sowich Fiolek
+  mistrz/mistrz.css         wygląd arkusza, tacy, Sów-Boya, kart bohaterów i Kalendarza
 ```
 
 Gry i Dziupla nie znają szczegółów eventu: pytają silnik, a silnik czyta dane z `rejestr.js`.
@@ -101,6 +116,7 @@ profil.eventy.postep.<event>.e<edycja> = {
   wskazowki: { <wskazówka, esencja albo list>: czas },
   liczniki: { <wskazówka, esencja albo list>: { baza, zrobione } },   w evencie z praniem także `kosze` (dodatkowe mydło)
   proby: { <wskazówka>: liczba },          biegi bez wskazówki (ulga)
+  wyniki: { <sesja>: 0–3 },                najlepszy wynik przygody przy stole („Krytyczne Hu-hu”)
   final                                    czas rozwiązania sprawy
 }
 profil.eventy.nagrody = { "skorka:noir": czas, "gra:fiolki": czas, "skorka:alchemik": czas,
@@ -108,7 +124,8 @@ profil.eventy.nagrody = { "skorka:noir": czas, "gra:fiolki": czas, "skorka:alche
                           "skorka:postapo": czas, "klasa:postapo": czas,
                           "skorka:sowiedzmin": czas, "strach:leszy": czas,
                           "skorka:duszkolap": czas, "ozdoba:sufit:duszki": czas,
-                          "skorka:zombie": czas, "lokator:kamerdyner": czas }  na zawsze, poza edycjami
+                          "skorka:zombie": czas, "lokator:kamerdyner": czas,
+                          "skorka:mistrz": czas, "ozdoba:zabawka:zlota-k20": czas }  na zawsze, poza edycjami
 ```
 
 Nowa edycja zaczyna od pustego `e<N>`. Starych edycji i nagród nic nie kasuje. Zapis profilu wysyła tylko zmienione pola,
@@ -506,6 +523,107 @@ Każde badanie rysuje się w `content` (`[data-badanie]`) i po zrobieniu woła `
   szerokość 0,3, 0,25 i 0,2. `lap()` → `dobrze`, `wczesnie`, `pozno` albo pusty tekst. „Pomóż mi”: 1,7 raza wolniej i pole 1,6 raza
   szersze. Dźwięki badań: `apsik`, `babelki`, `gwiazdka`, `koza-meee`, `siorb`, `ziewniecie`, `psss`, `korek`.
 
+## `mistrz/event.js` — „Krytyczne Hu-hu”
+
+`MISTRZ` — gość „Koza Kamerdyner” (jako Mistrz Gry), `nagrody: ["skorka:mistrz", "ozdoba:zabawka:zlota-k20"]`, `piorkaZaPowtorke: 15`,
+`gotowy: true`, `portal: "dziupla"`, `znajdzka: { nazwa: "Krytyczny sukces!", czeka: "Coś się tu turla!", polowa: "Coś błyszczy pod
+ogonem!", svg: KOSTKA_SVG }`. Kostki i podręczniki do gier fabularnych schły na parapecie przy otwartym oknie i porwał je przeciąg.
+
+Zadań jest 13: dziewięć rzeczy w dziewięciu grach i cztery **sesje** przy stole w Dziupli (`typ: "sesja"`, `gra: ""`, `przygoda` — wpis
+w `przygody.js`). Sesja otwiera się, gdy leżą na stole jej podręcznik i kostki (`po`). Kolejność przygód wybiera gracz.
+
+| Przygoda (`przygoda`)             | Podręcznik                                                | Kostki                                            | Sesja                        |
+| --------------------------------- | --------------------------------------------------------- | ------------------------------------------------- | ---------------------------- |
+| Neurosowa, edycja 1,5 `neurosowa` | `ksiega-neurosowa`, `runner`: bieg od 1200 m, co 300      | `kostki-k20`, `sowa3`: bieg od 1500 m, co 250     | Molokawa nie śpi             |
+| Wypad 2½ `wypad`                  | `ksiega-wypad`, `farma`: 2 noce, właz na ulicy Sowiogrodu | `cola`, `fiolki`: eliksir, dopiero po podręczniku | Pranie nigdy się nie zmienia |
+| Młotek Fantasy `mlotek`           | `ksiega-mlotek`, `ogrody`: 1 złota kózka                  | `kostki-k10`, `szklarnia`: 2 zamówienia           | Cień nad Miednicheimem       |
+| Młotek 40 000 `mlotek40`          | `ksiega-40`, `jumper`: bieg od 300 m, co 60               | `wiadro-k6`, `trojki`: 2 wygrane plansze          | Kocyk dla Imperatora         |
+
+Trzynaste zadanie, `zlota-k20`, otwiera się po czterech sesjach: `pupil`, `zbior`, 4 czynności opieki (Sowi Pupil wysiaduje kostkę, bo
+myśli, że to jajko). Ulgi w biegach są takie jak u Duszkołapa. `etapy` — po parze rzeczy z jednej przygody gra mówi „Komplet!
+Siadamy do stołu w Dziupli.”. `karta: "Przepis z podręcznika"` i `poEliksirze: { tekst: "Do Dziupli", adres: "../index.html#przygody" }` —
+tytuł karty w Sowich Fiolkach i przycisk po ułożeniu coli. `swiat.js` daje Fiolkom rysunek butelki (`SWIAT.rzeczy.cola`), a na Farmie event
+nie stawia niczego poza włazem (`wGrze: "Właz do schronu"`, własny rysunek `wlaz`).
+
+Światy nawiązują do znanych gier fabularnych, ale nazwy, teksty i rysunki są nasze. Test pilnuje listy cudzych nazw, których nie
+ma w żadnym pliku folderu, oraz tego, że Niekciej mówi tylko „Nie kce mi się.”.
+
+### `mistrz/zasady.js` — kostki czterech gier
+
+Czyste funkcje. `CECHY` — litery S.O.W.A.: Siła, Odwaga, Wdzięk, Apetyt (bohater ma w każdej 1–5). `LIZNIECIA` = 2 na przygodę.
+`kostka(scianki, los)`, `setka(dziesiatki, jednosci)` (00 to 100), `ZASADY[gra]` i `createRzut({ gra, cecha, los, czerwone })`.
+
+| Gra         | Rzut                                                                   | Udany                           | Co jeszcze                                                          |
+| ----------- | ---------------------------------------------------------------------- | ------------------------------- | ------------------------------------------------------------------- |
+| `neurosowa` | 3 × k20, próg `6 + 2 × cecha`                                          | dwie kostki nie wyższe niż próg | `wprawa` = cecha: punkt obniża złą kostkę o 1 (`obniz`)             |
+| `wypad`     | liczba 1–100 na ekranie Sów-Boya, próg `min(95, 23 + 13 × cecha)`      | liczba nie wyższa niż próg      | dwa punkty akcji na scenę: po pudle można wybrać inny pomysł        |
+| `mlotek`    | k100 z dwóch k10 (cyfry 0–9), próg `20 + 10 × cecha`                   | liczba nie wyższa niż próg      | raz na rzut zamiana cyfr (`zamien`); udany dublet to Furia Miednicy |
+| `mlotek40`  | `4 + 2 × cecha` kostek k6 w dwóch rzutach: zostają 4–6 (czerwone od 3) | co najmniej dwie dobre po obu   | `maDrugiRzut()`, `dalej()` odkłada odpadłe i zaczyna drugi rzut     |
+
+- `stan`: `{ gra, cecha, czerwone, prog, kostki: [{ rodzaj, kolor, wartosc, dobra, polizana, odlozona? }], faza: "przed" | "po", udany,
+krytyk, ile }` oraz pola gry: `wprawa` i `starczy` (punktów wprawy wystarczy), `zamiana` i `warto` (zamiana pomoże), `liczba`, `etap`.
+- `krytyk` tylko przy udanym rzucie: jedynka w Neurosowej, 1–5 w Wypadzie, dublet w Młotku, pięć dobrych kostek w drugim rzucie
+  Młotka 40 000.
+- **Liźnięcie** (`moznaPolizac()`, `poliz()`) — po nieudanym rzucie Koza Kamerdyner liże złe kostki i te turlają się jeszcze raz:
+  w Neurosowej najgorsza, w Wypadzie ekran, w Młotku dziesiątki, w Młotku 40 000 wszystkie, które odpadły.
+- `szansa(cecha)` liczy prawdziwą szansę bez liźnięć. `szansaSlowem(gra, cecha)` to napis na przycisku pomysłu: „pewniak” od 0,85, „duża
+  szansa” od 0,6, „pół na pół” od 0,45, niżej „szaleństwo”; w Wypadzie dokładny procent.
+
+| Cecha       | 1    | 2    | 3    | 4    | 5    |
+| ----------- | ---- | ---- | ---- | ---- | ---- |
+| `neurosowa` | 0,42 | 0,64 | 0,83 | 0,96 | 1,00 |
+| `wypad`     | 0,36 | 0,49 | 0,62 | 0,75 | 0,88 |
+| `mlotek`    | 0,50 | 0,63 | 0,74 | 0,83 | 0,90 |
+| `mlotek40`  | 0,47 | 0,63 | 0,76 | 0,84 | 0,90 |
+
+### `mistrz/przygody.js`
+
+`PRZYGODY[gra]` — `{ gosc, zasada, wstep, powitanie: { kto, tekst }, krytyk, bohaterowie (3), sceny (3), konce (4), pudlo?, losowani? }`.
+Bohater: `{ id, imie, opis, cechy: { s, o, w, a }, czerwone? }`. Scena: `{ id, tytul, tekst, pomysly (3), glos: { kto, tekst, dopisek? } }`,
+a pomysł `{ cecha, tekst, udany, nieudany }`; trzy pomysły sceny to zawsze trzy różne cechy. Nieudany rzut też prowadzi dalej,
+tylko śmieszniej. `konce[n]` — zakończenie po `n` udanych scenach. `punkty(udane, krytyki)` = 100 + 100 za scenę + 50 za krytyk, tylko
+na karcie postaci. `losowani: true` ma Młotek Fantasy: profesję losuje rzut k10.
+
+| Gra         | Gość            | Bohaterowie (S, O, W, A)                                                                                      | Sceny                            |
+| ----------- | --------------- | ------------------------------------------------------------------------------------------------------------- | -------------------------------- |
+| `neurosowa` | Sowa Cyberpunk  | Kurierka Turbina 2, 5, 3, 2; Monter Śrubka 4, 2, 2, 4; Treserka Karaluchów 1, 3, 5, 3                         | `opony`, `robot`, `molokawa`     |
+| `wypad`     | Sowa Postapo    | Mieszkaniec Schronu 3, 4, 3, 2; Handlarka Kapslami 1, 2, 5, 4; Zielony Osiłek 5, 3, 2, 2                      | `nadzorca`, `megatonka`, `pazur` |
+| `mlotek`    | Sowa Czarodziej | Szczurołap z pieskiem 2, 4, 3, 3; Pogromca Trolli na emeryturze 5, 4, 1, 2; Sprzedawczyni Rzepy 2, 1, 4, 5    | `karczma`, `kanaly`, `prorok`    |
+| `mlotek40`  | Sowa Duszkołap  | Kosmiczny Sowiarz 5, 4, 1, 2; Kapłan Drukarki 1, 3, 5, 3; Zielony z bandy ŁAAAP! 3, 3, 1, 4 (czerwone kostki) | `duch`, `inkwizytor`, `fotel`    |
+
+### `mistrz/kostki.js` — taca
+
+`createTaca(miejsce, { sound, stukniecie(index), rzut(impuls) })` → `{ ustaw(kostki, prog), rzuc(ktore, kostki, impuls), odswiez(kostki),
+poliz(ktore), destroy() }`; `rzuc` i `poliz` zwracają obietnicę końca ruchu. Wynik jest znany przed rzutem, a taca tylko pokazuje, jak
+kostki do niego dochodzą.
+
+- Kostki to przyciski `.se-kostka[data-kostka]` (`aria-label` „k20: 7, dobra”) z rysunkiem 64 × 64: `rysunekKostki(kostka, wartosc)`. Bok w px:
+  k6 32–46 (szerokość tacy / 7,4, powyżej 10 kostek / 8,6), jedna k10 albo k20 do 104 (/ 3), kilka do 84 (/ 3,8).
+- **Ruch:** prędkość 760–1500 px/s w kierunku pstryknięcia (bez niego w górę) ± 0,75 rad, tarcie `exp(−dt × (1,5 + 1,4 × czas))`, od
+  brzegów odbicie × 0,82, kostki się nie nakładają (promienie razem × 0,96, oddają 0,9 prędkości) i trącają te, które już leżą.
+  Ścianka zmienia się co 34 px drogi. Koniec, gdy wszystkie są wolniejsze niż 16 px/s, najdalej po 2,6 s; krok najwyżej 0,032 s.
+  Dźwięki: `klik` 0,4 przy odbiciu (nie częściej niż co 0,09 s), `kamien` 0,35 na koniec.
+- **Pstryknięcie:** ruch palca po tacy dłuższy niż 24 px woła `rzut({ x, y })` w px na ms. Taca ma `touch-action: none`.
+- **Sów-Boy** (`rodzaj: "ekran"`): zamiast kostek liczba `[data-sowboy]`, pasek szansy i kreska wyniku; 13 kroków co 35–143 ms.
+- **Liźnięcie:** `.se-lizawka` — głowa Kozy Kamerdyner (`glowaKozy`, `oczyLizace`, `JEZOR_LIZE` z `koza.js`) pochyla się nad kostką 1,1 s; przy kilku
+  kostkach (`is-hurtem`) przejeżdża językiem przez całą tacę 1,3 s. Dźwięk `siorb`. Polizana kostka zostaje z błyskiem (`is-polizana`).
+- `spokojnie()` — ograniczenie ruchu w systemie albo `sowie-reduced-effects`: kostki od razu leżą, język się nie pokazuje.
+
+### `mistrz/stol.js` — `sesjaPrzyStole(body, dane, wskazowka, { sound, pokaz, koniec, wroc, poWidoku })`
+
+Widoki o nazwie `sesja`, po kolei: wstęp (`grafiki.stolik(gra)`, opowiada Koza Kamerdyner), powitanie gościa, wybór bohatera `[data-bohater]`
+(albo rzut k10 na profesję, który można powtarzać), a potem trzy razy scena → rzut → wynik i na końcu zakończenie.
+
+- **Scena:** rysunek, tytuł „Scena 1 z 3: …” i trzy pomysły `[data-pomysl]` z literą cechy i szansą słowem.
+- **Rzut:** zdanie z zasadą, taca, `[data-stan]` (próg, dobre kostki, punkty) i przyciski `[data-ruchy]`, które teraz mają sens: `rzuc`,
+  `zamien`, `poliz` z liczbą liźnięć w nawiasie, `druga` (drugi punkt akcji w Wypadzie), `trudno`, a po udanym `wynik`. Stuknięcie złej kostki
+  w Neurosowej wydaje punkt wprawy. Gdy wystarczy zamiana albo punkty, zdanie to podpowiada, a liźnięcie nie jest złotym przyciskiem.
+- **Wynik:** ten sam rysunek z inną miną, skutek pomysłu i głos kogoś przy stole (`.se-glos`); przy Niekcieju dopisek Mistrza Gry.
+- **Zakończenie:** `koniec(udane)` zapisuje sesję od razu, potem karta postaci `[data-sesja-wynik]` z gwiazdkami, „Wróć do kampanii”
+  i „Zagraj jeszcze raz”. Przerwana przygoda zaczyna się od nowa. Przegrać się nie da.
+- Dźwięki: `hu-hu`, `klik`, `fiu`, `tykanie`, `gwiazdka`, `powerup-start`, `babelki`, `fanfara` (dwie albo trzy udane sceny), `nuta`.
+- `pokazRuchy(miejsce, ruchy)` i `cechyHtml(cechy)` — wspólne kawałki; pierwszego używa też finał.
+
 ## `silnik/stan.js`
 
 - `kluczEdycji(2)` → `"e2"`; `postepEdycji(profil, id, edycja)` → postęp z wartościami domyślnymi (zły zapis = pusty).
@@ -517,7 +635,8 @@ Każde badanie rysuje się w `content` (`[data-badanie]`) i po zrobieniu woła `
 - `postepZbioru(zadanie, postep)` → `{ zrobione, cel, gotowe }`; `zrobione` nie przekracza celu.
 - `postepPrania(event, postep)` → `{ mydlo, uprane, cel, gotowe }` albo `null`, gdy event nie ma prania; `mydlo` = znalezione
   skrzynki + licznik `mydlo` od startu edycji − uprane ubrania (nigdy poniżej zera).
-- Zmiany profilu (tylko wewnątrz `cloud.updateProfile`): `przyjmij`, `dopiszWskazowke`, `dopiszProbe`, `zapiszLicznik`,
+- Zmiany profilu (tylko wewnątrz `cloud.updateProfile`): `przyjmij`, `dopiszWskazowke`, `dopiszProbe`, `zapiszLicznik`, `dopiszWynik`
+  (zadanie, które można powtarzać: zostaje najlepszy wynik),
   `rozwiaz` (koniec edycji i wszystkie nagrody), `dopiszNagrode`. Raz zapisany czas się nie zmienia.
 - `brakujaceNagrody(profil, event)` — nagrody, których gracz jeszcze nie ma; `czyPowtorka(profil, event, final)` — `true`,
   gdy wszystkie nagrody są starsze niż koniec tej edycji.
@@ -608,7 +727,7 @@ rozdział „Wskazówka Sowiego Eventu”).
 ## `silnik/dziupla.js` — `createGosc({ cloud, platform, academy, sound, bubble, onNagroda, now })`
 
 Wczytuje ją `shared/dziupla/main.js` przez `import()`, dopiero gdy event działa. Zwraca `{ odswiez, otworz(trigger), stan,
-adres }`; `adres()` to nazwa arkusza działającego eventu (`sledztwo`, `receptury`, `poczta`, `neonowo`, `zapasy`, `potwor`, `duszki`, `zombie`) albo pusty
+adres }`; `adres()` to nazwa arkusza działającego eventu (`sledztwo`, `receptury`, `poczta`, `neonowo`, `zapasy`, `potwor`, `duszki`, `zombie`, `przygody`) albo pusty
 tekst.
 Przy starcie dołącza `eventy.css`, stosuje podgląd z adresu i rysuje stan. Potem odświeża się przy zmianie sterowania
 i przy ponownym wczytaniu profilu. Po dopisaniu nagród do profilu i po postawieniu nagrody w pokoju woła `onNagroda()` — Dziupla
@@ -662,6 +781,13 @@ pod listą biorą tylko zadania otwarte.
 wierszem gry („?”, podpowiedź, „Graj”). Potem ma rysunek i imię, zdanie `fabula.slowa.czekaNaLowy` i przycisk „Złap!”
 (`[data-event-lowy]`). `lowy(id)` otwiera okno eventu z narzędziami `{ sound, pokaz, zlapane, wroc, poWidoku }`; `zlapane()` dopisuje
 zadanie od razu (`delayMs: 0`). `grafiki.nadLista(dane)` to rysunek nad listą — u Duszkołapa półka z ośmioma słoikami.
+
+**Przygoda przy stole** (`typ: "sesja"`, okno z pola `sesja` w `sceny.js`): zamknięta ma „?” i podpowiedź, czego brakuje na stole. Otwarta
+(`is-otwarta`) ma obrazek, zdanie `fabula.slowa.czekaSesja` i przycisk `[data-event-sesja]` „Zagraj!” (`fabula.slowa.sesja`), a rozegrana — gwiazdki
+`grafiki.wynikSesji(postep.wyniki[id])`, `tresc` i „Jeszcze raz” (`sesjaJeszczeRaz`). `sesja(id)` otwiera okno eventu z narzędziami `{ sound, pokaz, koniec, wroc,
+poWidoku }`; `koniec(wynik)` od razu dopisuje zadanie i wynik (`dopiszWynik`, `delayMs: 0`), także po powtórce, a `wroc()` wraca do listy z fokusem
+na tym wierszu. Rozegrać można ją też po rozwiązaniu eventu. Gdy `fabula.listy` nie ma wpisu dla zadania, wiersz nie ma „Czytaj”
+(strony mają tylko podręczniki).
 
 **Ozdoba w nagrodę** (`ozdoba:<id ozdoby>`): widok rozwiązanej sprawy ma przycisk `[data-event-akcja="postaw"]` (`fabula.postaw`), który
 stawia ją w pokoju (`placeDecor`) i znika, gdy ozdoba już stoi. Potem zmienia się ją w Dekoratorze.
@@ -782,6 +908,17 @@ Umowa o pracę z Kozą Kamerdyner (`.se-umowa-papier`): trzy punkty z `fabula.um
 odpowiedzi `[data-umowa-opcja]` (`aria-pressed`). Każda jest dobra i zmienia tylko to, co ona powie. „Podpisujemy!” (`podpisz`)
 jest przygaszone, dopóki w którymś punkcie nic nie wybrano. Podpis to liźnięty znaczek (`siorb`), po 1,5 s `zakoncz()` i cztery
 kwestie `fabula.final`: znaczek, medal dla Niekcieja, „Nie kce mi się.” i przeprowadzka.
+
+### `mistrz/final.js` — `KALENDARZ`
+
+Największy potwór gier fabularnych: Kalendarz. „Kto to?” (`[data-event-akcja="kalendarz"]`) otwiera rozmowę, a potem w widokach `kalendarz` gracz
+namawia po kolei cztery osoby z `fabula.kalendarz.druzyna`: Sowiedźmina, Sowę Postapo, Sowę Duszkołap i Niekcieja. Każda ma wymówkę
+i trzy argumenty `[data-argument]` z progiem 2–9 na złotej k20.
+
+- `ileTrzeba(prog, nieudane)` = `max(2, prog − 5 × nieudane)`: nieudany rzut daje „+5 do następnego”, więc nikt nie utknie.
+- Z każdą osobą przy stole Kalendarz maleje i mówi co innego (`zdania[0–4]`, `grafiki.walka(krok, zebrani, teraz)`).
+- Ostatni rzut na „Dziś!” to zawsze 1. Jedyny przycisk to „Poproszę o liźnięcie”: Koza Kamerdyner zlizuje okruszek, a pod nim jest 20.
+- „Mamy termin!” woła `zakoncz()`. Finał się nie zapisuje w trakcie: kto wyjdzie, zaczyna go od nowa.
 
 ## `noir/grafiki.js`
 
@@ -948,6 +1085,32 @@ W telefonie trzymanym poziomo (wysokość do 560 px) rozmowy, pole i badania maj
 i okular po prawej (`(88dvh − 78px) × 0,842`), więc wszystko mieści się bez przewijania. Tańcząca marchewka (`.se-tanczy`) kołysze
 się co 0,42 s. Przy „Mniej ruchu” animacje stoją, a warzywa się nie kiwają.
 
+## `mistrz/rzeczy.js`, `koza.js`, `bohaterowie.js`, `sceny-przygod.js`, `grafiki.js` i `mistrz.css`
+
+Kontur `#3b2f4a`; płaszcz Mistrza Gry `#8a2c46`, `#6f2038` i `#a43a56`, lamówka `#ffc933`, złota kostka `#f0b429` i `#ffe08a`, stół `#a9683f`. Rysunki są
+w pięciu plikach, bo rzeczy pokazują gry, a resztę wczytuje dopiero Dziupla.
+
+- **`rzeczy.js`** (64 × 64): kostki `k20(x, y, r, kolor, jasny, liczba)`, `k10(…)` i `k6(x, y, r, kolor, oczka, kat)` oraz `RZECZY`: cztery podręczniki
+  (każdy z własnym znakiem na okładce), trzy k20, dwie k10, wiadro k6, cola, właz i złota k20 w gniazdku. `obrazekRzeczy(id)` — pełny
+  SVG z przestrzenią nazw (gra zamienia go na obrazek).
+- **`koza.js`** — `MISTRZ_GRY`: `taca`, `pusta`, `parawan` (ekran Mistrza Gry), `opowiada`, `lize`, `radosna`; złożone z części `silnik/kamerdyner.js`. Jest jedyną
+  czarno-białą postacią, kolorowe są tylko kostki, które trzyma.
+- **`bohaterowie.js`** (128 × 128) — `bohater(id, mina)`: ta sama sowa w dwunastu przebraniach, miny `zwykla`, `zdziwiona`, `zadowolona`, `spi`; `sowa(stroj,
+mina)`, `ubranie(kolor, dodatki)`, `karaluch(swieci)`, `piesek`, `rzepa`. `BOHATEROWIE` — lista identyfikatorów.
+- **`sceny-przygod.js`** — `scenaPrzygody(id, udany, kto)` 320 × 168: dwanaście scen w trzech wersjach (przed rzutem, udany, nieudany), bohater
+  stoi po lewej; `koniecPrzygody(gra, kto)`; `REKWIZYTY` — drobiazgi na stół. Tła: rdzawe pustkowie, pustynia, miasto z zielonym księżycem
+  z sera i katedra.
+- **`grafiki.js`** — `oknoGoscia()` 100 × 100 (Koza Kamerdyner z tacą w nocnym oknie), `portret(mina)` (Sowa Mistrz Gry), `przyStole(kto)` (goście
+  własnymi rysunkami z ich eventów), `stolik(gra)`, `kalendarz(mina, dzis)`, `walka(krok, zebrani, teraz)`, `scena(nazwa)` 320 × 168: `drzwi`, `stol`, `okno`,
+  `przeciag`, `cien`, `kalendarz`, `maly`, `wszyscy`, `prezent`; `postac`, `przygoda`, `zakonczenie`, `wynikSesji(0–3)` (trzy gwiazdki), `DOWODY`,
+  `nadLista({ sprawa })` — taca z tym, co już leży na stole, `pieczatka(ile)` — „MAMY TERMIN”, od 2 z „×N”.
+
+`mistrz.css`: karta eventu różowa (`#f8dfe4`), arkusz `.se-mistrz` — gradient `#5b2236` → `#8d4a58`, otwarta sesja ma żółty wiersz (`#fff3c4`), kartki
+`#fff8ea`. Taca jest srebrna (`#b9b7c4`, `#f4f3f7`), wysoka na `min(300px, 36dvh)`; dobra kostka świeci na zielono, zła ma krycie 0,72. Sów-Boy:
+obudowa `#6f7a5a`, ekran w paski `#16341f` i `#1a3d25`, znaki `#7df58a`, pudło `#ffb35c`. Cechy to kropki S.O.W.A. (`--ile` 1–5). Na telefonie
+niższym niż 600 px taca ma 164 px. W telefonie trzymanym poziomo (wysokość do 560 px) arkusz ma do 860 px i dwie kolumny: rysunek
+albo taca po lewej, słowa i przyciski po prawej, a bohaterowie i argumenty stoją w trzech kolumnach. Przy „Mniej ruchu” język stoi.
+
 ## `silnik/panel.js`
 
 - `eventyHtml(cloud)` — wiersz `[data-event-wiersz]` na event: nazwa, plakietka „włączony”, „wyłączony” albo „w
@@ -1019,6 +1182,16 @@ prawdziwymi stuknięciami, mikroskop i bank śliny do leku w Fiolkach, a potem W
 strój i Koza Kamerdyner w domu, „Powtórz” i „Wyłącz”; przegrana noc i lżejsza druga próba, pole i pomoc na ekranie bez
 przewijania (pionowo i poziomo), Spacja; sam lokator: bez nagrody go nie ma, wybór pomocy zostaje w zapisie.
 
+`tests/unit/eventy-mistrz.test.mjs`: 13 zadań w pięciu częściach, plansza coli (rozwiązywalna, 10–24 ruchy), brak cudzych nazw, Niekciej
+z jednym zdaniem, budowa przygód, zasady każdej gry na ustalonych rzutach, liźnięcia, szanse zgodne z tysiącami rozegranych rzutów,
+najlepszy wynik sesji, dowolna kolejność przygód, podręcznik w biegu i właz na ulicy, Kalendarz bez utknięcia, nagrody po powtórce,
+zdania panelu, Złota k20 w Dekoratorze i rzut dnia. Dźwięki stołu w `SHELL` sprawdza `tests/unit/pwa.test.mjs`.
+
+`tests/e2e/telefon/eventy-mistrz.spec.js` (emulator): cały event od „Włącz” w panelu, przez osiem gier i Farmę, cztery przygody
+i Kalendarz, do płaszcza, Złotej k20, „Powtórz” i „Wyłącz”; stół na ustalonych rzutach (punkty wprawy, liźnięcie, druga próba, zamiana
+kostek, dwa rzuty garścią), przerwana przygoda, lepszy wynik zostaje, druga edycja z „×2” i 15 piórkami; małe telefony (320 × 568
+i 360 × 640) i telefon poziomo (750 × 342) bez przewijania, turlanie i język Kozy Kamerdyner.
+
 Przejście ośmiu gier w testach Listów i Pogotowia jest wspólne: `tests/e2e/gry-eventu.js` — `krokiGier({ runner, sowa3, … })`
 przyjmuje dla każdej gry `id` zadania i napisy, a zwraca kroki `{ id, gra, adres, linijka, dorecz(page) }`.
 
@@ -1046,6 +1219,7 @@ czeka na kartę portfela, która spycha przyciski niżej.
 1. Podfolder z `event.js`, `fabula.js` i `grafiki.js` (te same nazwy eksportów), wpisy w `rejestr.js` i `sceny.js` (tam też
    finał, ewentualny `style` i `okno` — własne okno w grze), na czas prac `gotowy: false`. Nowe pliki także w `SHELL` w `sw.js`, razem z modułami gier,
    których używa finał.
+   Zadanie robione w samej Dziupli to `typ: "lowy"` albo `typ: "sesja"` (można ją powtarzać dla lepszego wyniku).
 2. Skórka-nagroda w `CATALOG` (`shared/meta/wypluffki.js`, `cena: 0`, `event: "<id>"`) i jej wygląd
    w `shared/world/species.js` i `shared/ui/swatch.js`. Klasa-nagroda na wyprawy: wpis w `CLASSES` z `nagroda: true`
    (`SowiaFarma/data/mine.js`) i `"klasa:<id>"` w `nagrody`. Strach-nagroda: wpis w `SCARECROWS` z `price: null` i `nagroda: "strach:<id>"`
