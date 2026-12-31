@@ -1,38 +1,51 @@
-# Stan prac — dwa nowe eventy: „Pogotowie Duszkowe” i „Noc Żywych Warzyw”
+# Stan prac — event „Krytyczne Hu-hu” (gry fabularne, K40)
 
-Ten plik opisuje **tylko obecne zadanie** i służy do wznowienia pracy po przerwie. **To zadanie jest skończone i opublikowane
-(2026-12-30)**; przy następnym plik zaczynamy od nowa. Aktualizujemy go po każdym etapie
-(razem z commitem etapu). Poprzednie zadanie, „Sowiedźmin i Potwór z Grządek” z większym plecakiem, jest skończone
-i opublikowane (`git show 3c9a498:Analizy/STAN_PRAC.md`).
+Ten plik opisuje **tylko obecne zadanie** i służy do wznowienia pracy po przerwie. Aktualizujemy go po każdym etapie
+(razem z commitem etapu). Jest tu też krótki plan, więc event nie ma osobnego pliku z analizą. Poprzednie zadanie,
+„Pogotowie Duszkowe” i „Noc Żywych Warzyw”, jest skończone i opublikowane (`git show 8f343f8:Analizy/STAN_PRAC.md`).
 
-- Prośby właściciela słowo w słowo: `UWAGI_WLASCICIELA.md`, tabela „Prośby bieżące”, wiersze K36–K39.
+- Prośba właściciela słowo w słowo: `UWAGI_WLASCICIELA.md`, tabela „Prośby bieżące”, wiersz K40.
 - Stałe zasady pracy, testy i baza: `../docs/Documentation.md`, rozdz. „Stałe zasady pracy i decyzje”.
 
 ## Gdzie jesteśmy
 
-| Zadanie | Co                                                                                | Stan |
-| ------- | --------------------------------------------------------------------------------- | ---- |
-| K36     | Duszki 1: silnik i dane, tropienie w ośmiu grach, łapanie na strychu, finał       | ✅   |
-| K36     | Duszki 2: rysunki, strój, lampka do Dziupli, podgląd dla właściciela              | ✅   |
-| K36     | Duszki 3: testy, dokumentacja, instrukcje, `gotowy: true`, publikacja             | ✅   |
-| K37     | Zombie 1: namiot na farmie, obrona pola, badania, lek, Niekciej                   | ✅   |
-| K37     | Zombie 2: Koza Kamerdyner w domu Sówki i pomoc co rano                            | ✅   |
-| K37     | Zombie 3: rysunki, strój, finał, podgląd dla właściciela                          | ✅   |
-| K37     | Zombie 4: testy, dokumentacja, instrukcje, `gotowy: true`, publikacja             | ✅   |
-| K38     | Na koniec: usunąć analizy wdrożonych eventów (15, 16, 18–21) i poprawić odwołania | ✅   |
-| K39     | Ostatni krok: Atlas grafik dla obu eventów razem, w osobnym commicie              | ✅   |
+| Etap | Co                                                                                   | Stan |
+| ---- | ------------------------------------------------------------------------------------ | ---- |
+| 1    | Dane eventu i silnik: szukanie w dziewięciu grach, zadanie `sesja` robione w Dziupli | ⏳   |
+| 2    | Zasady czterech gier (kostki), teksty przygód, stół z rzucaniem kostek               | ⏳   |
+| 3    | Rysunki, strój, złota k20 do Dziupli z „rzutem dnia”; podgląd dla właściciela        | ⏳   |
+| 4    | Finał z Kalendarzem                                                                  | ⏳   |
+| 5    | Testy, dokumentacja, instrukcje, `gotowy: true`, publikacja                          | ⏳   |
+| 6    | Atlas grafik w osobnym commicie                                                      | ⏳   |
 
 ## Najważniejsze: gra jest na produkcji i gracz cały czas gra
 
-1. Zapis gracza jest najważniejszy: zdobyte stroje, Sowie Fiolki, Leszy i postęp eventów muszą zostać.
-2. Oba nowe eventy przeszły pełne testy i są opublikowane. Rules bez zmian.
+1. Zapis gracza jest najważniejszy: zdobyte nagrody i postęp wcześniejszych eventów muszą zostać.
+2. Event ma `gotowy: false`, dopóki pełne testy nie są zielone. Rules bez zmian.
 3. Eventy włącza tylko właściciel w panelu admina, naraz trwa jeden (K23).
 4. Sprawdzanie tylko na emulatorze Firestore (`demo-sowiegry`) albo z `?cloud=memory`. Nigdy na bazie produkcyjnej.
 
-## Plany eventów
+## Plan: „Krytyczne Hu-hu” (event `mistrz`)
 
-Oba eventy są wdrożone, więc ich plany są już tylko w historii: `git show 44ccf38:Analizy/STAN_PRAC.md`. Dokładny opis tego, co
-powstało: `SowieEventy/docs/Documentation.md`, `SowiaFarma/docs/Documentation.md` i `SowieFiolki/docs/Documentation.md`.
+- **Pomysł:** Sowa Mistrz Gry rozłożyła wszystko do sesji i wtedy ktoś otworzył okno. Przeciąg porwał kostki i podręczniki do
+  gier. Drużyna już czeka: Sowiedźmin, Koza Kamerdyner i Niekciej. Trzeba znaleźć rzeczy i naprawdę zagrać.
+- **Styl:** nawiązania do znanych gier fabularnych są czytelne dla kogoś, kto w nie grał, ale nazwy, teksty i rysunki są
+  własne, bo strona jest publiczna. Pilnuje tego test.
+- **Cztery przygody, każda z własnymi zasadami kostek i gościem przy stole.** Kolejność wybiera gracz:
+
+| Przygoda              | Świat                       | Rzeczy do znalezienia (gra)                  | Zasada                                             | Gość            |
+| --------------------- | --------------------------- | -------------------------------------------- | -------------------------------------------------- | --------------- |
+| Neurosowa, edycja 1,5 | pustkowia i bunt maszyn     | podręcznik (Ucieczka), trzy k20 (Tory)       | 3k20, potrzebne dwa sukcesy, punkty wprawy         | Sowa Cyberpunk  |
+| Wypad 2½              | schron i dawna przyszłość   | podręcznik (Farma), Hu-hu Cola (Fiolki)      | szansa w procentach, C.E.L.U.J., punkty akcji      | Sowa Postapo    |
+| Młotek Fantasy        | mroczne średniowiecze       | podręcznik (Ogrody), dwie k10 (Łącz i Hoduj) | k100, cyfry można odwrócić; bohatera losuje tabela | Sowa Czarodziej |
+| Młotek 40 000         | jeszcze mroczniejszy kosmos | podręcznik (Chmury), wiadro k6 (Trójki)      | garść k6: trafienie, zranienie, ochrona            | Sowa Duszkołap  |
+
+- **Przygoda:** wybór bohatera (cechy S.O.W.A.: Siła, Odwaga, Wdzięk, Apetyt), trzy sceny, w każdej trzy pomysły do wyboru
+  i rzut kostkami palcem. Nieudany rzut też prowadzi dalej, tylko śmieszniej. Dwa „piórka fuksa” pozwalają rzucić jeszcze raz.
+  Skończoną przygodę można zagrać ponownie.
+- **Złota k20:** po czterech przygodach okazuje się, że wysiaduje ją Sowi Pupil, bo myśli, że to jajko.
+- **Finał:** największy potwór gier fabularnych, czyli Kalendarz. Trzeba przekonać całą drużynę do wspólnego terminu.
+- **Nagrody na zawsze:** strój „Sowa Mistrz Gry” i „Złota k20” do Dziupli; stuknięta raz dziennie losuje wróżbę („rzut dnia”).
 
 ## Znane luki w zapisie
 
