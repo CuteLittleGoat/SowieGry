@@ -15,13 +15,16 @@ Ten plik opisuje **tylko obecne zadanie** i służy do wznowienia pracy po przer
 | 2    | Zasady czterech gier (kostki), teksty przygód, stół z rzucaniem kostek               | ✅   |
 | 3    | Rysunki, strój, złota k20 do Dziupli z „rzutem dnia”; podgląd dla właściciela        | ✅   |
 | 4    | Finał z Kalendarzem                                                                  | ✅   |
-| 5    | Testy, dokumentacja, instrukcje, `gotowy: true`, publikacja                          | ⏳   |
-| 6    | Atlas grafik w osobnym commicie                                                      | ⏳   |
+| 5    | Testy, dokumentacja, instrukcje, `gotowy: true`, publikacja                          | ✅   |
+| 6    | Atlas grafik w osobnym commicie                                                      | ✅   |
+
+**Zadanie skończone i opublikowane 2026-12-31** (`sowiegry-v35`). Event jest wyłączony, dopóki właściciel nie włączy go w
+panelu admina.
 
 ## Najważniejsze: gra jest na produkcji i gracz cały czas gra
 
 1. Zapis gracza jest najważniejszy: zdobyte nagrody i postęp wcześniejszych eventów muszą zostać.
-2. Event ma `gotowy: true` tylko na gałęzi roboczej. Na `main` trafia dopiero po zielonych pełnych testach. Rules bez zmian.
+2. Event trafił na `main` z `gotowy: true` po zielonych pełnych testach. Rules bez zmian.
 3. Eventy włącza tylko właściciel w panelu admina, naraz trwa jeden (K23).
 4. Sprawdzanie tylko na emulatorze Firestore (`demo-sowiegry`) albo z `?cloud=memory`. Nigdy na bazie produkcyjnej.
 
