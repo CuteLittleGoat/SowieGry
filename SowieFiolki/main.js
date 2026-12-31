@@ -260,7 +260,7 @@ let orderArt = null;
 
 function renderOrder() {
   const zadania = tropy.zadania("eliksir");
-  const event = tropy.portal()?.event;
+  const event = tropy.event();
   orderNode.hidden = !zadania || !event || zadania.every((entry) => entry.gotowe);
   if (orderNode.hidden) {
     orderNode.replaceChildren();
@@ -645,7 +645,7 @@ function win() {
 // Po eliksirze: na Farmę (albo tam, gdzie wskazuje event — pole `poEliksirze`) albo od razu następny otwarty eliksir.
 function orderActions() {
   const next = tropy.zadania("eliksir")?.find((entry) => entry.otwarte && !entry.gotowe);
-  const { tekst, adres } = tropy.portal()?.event.poEliksirze || { tekst: "Na Farmę", adres: "../SowiaFarma/" };
+  const { tekst, adres } = tropy.event()?.poEliksirze || { tekst: "Na Farmę", adres: "../SowiaFarma/" };
   const farm = {
     label: tekst,
     primary: !next,

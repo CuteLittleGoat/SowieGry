@@ -150,7 +150,8 @@ const krokiGier = ({ runner, sowa3, jumper, ogrody, szklarnia, trojki, farma: na
       const kafelek = await page.evaluate(() => window.SowiaFarma.tileCenter(5, 7));
       await page.mouse.click(swiat.x + kafelek.x, swiat.y + kafelek.y);
       await page.evaluate(() => window.SowiaFarma.settle());
-      expect(await nazwa()).toBeUndefined();
+      // Rzecz zebrana; na ulicy może już leżeć następna (dodatek „Krytycznego Hu-hu”).
+      expect(await nazwa()).not.toBe(naFarmie.nazwa);
     },
   },
   {

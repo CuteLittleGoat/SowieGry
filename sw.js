@@ -13,10 +13,11 @@
 // SowieEventy/cyberpunk/ i Sowa Postapo SowieEventy/postapo/; od v32 — 2026-12-30 — event „Sowiedźmin i Potwór
 // z Grządek” SowieEventy/sowiedzmin/; od v33 — 2026-12-30 — event „Pogotowie Duszkowe” SowieEventy/duszki/; od v34 —
 // 2026-12-30 — event „Noc Żywych Warzyw” SowieEventy/zombie/; od v35 — 2026-12-31 — event „Krytyczne Hu-hu”
-// SowieEventy/mistrz/ i Złota k20 shared/dziupla/rzut-dnia.js), a dawne menu — jako menu.html. Pliki gier trafiają do
-// pamięci przy pierwszym wejściu do gry.
+// SowieEventy/mistrz/ i Złota k20 shared/dziupla/rzut-dnia.js; od v36 — 2026-12-31 — jego dodatek: trzy nowe przygody
+// SowieEventy/mistrz/przygody/ i kwestie postaci SowieEventy/mistrz/kwestie/), a dawne menu — jako menu.html. Pliki gier
+// trafiają do pamięci przy pierwszym wejściu do gry.
 // Nie obsługuje żądań do Firestore (firestore.googleapis.com) — zapisami offline zajmuje się SDK (IndexedDB).
-const VERSION = "sowiegry-v35";
+const VERSION = "sowiegry-v36";
 const SHELL = [
   "./",
   "index.html",
@@ -131,6 +132,7 @@ const SHELL = [
   "SowieEventy/duszki/grafiki.js",
   "SowieEventy/duszki/lowy.js",
   "SowieEventy/duszki/strych.js",
+  "SowieEventy/mistrz/bohaterowie-dodatku.js",
   "SowieEventy/mistrz/bohaterowie.js",
   "SowieEventy/mistrz/event.js",
   "SowieEventy/mistrz/fabula.js",
@@ -138,10 +140,29 @@ const SHELL = [
   "SowieEventy/mistrz/grafiki.js",
   "SowieEventy/mistrz/kostki.js",
   "SowieEventy/mistrz/koza.js",
+  "SowieEventy/mistrz/kwestie/kapciulhu.js",
+  "SowieEventy/mistrz/kwestie/lochy.js",
+  "SowieEventy/mistrz/kwestie/mlotek.js",
+  "SowieEventy/mistrz/kwestie/mlotek40.js",
+  "SowieEventy/mistrz/kwestie/neurosowa.js",
+  "SowieEventy/mistrz/kwestie/sowampir.js",
+  "SowieEventy/mistrz/kwestie/wypad.js",
   "SowieEventy/mistrz/mistrz.css",
   "SowieEventy/mistrz/przygody.js",
+  "SowieEventy/mistrz/przygody/budowa.js",
+  "SowieEventy/mistrz/przygody/kapciulhu.js",
+  "SowieEventy/mistrz/przygody/lochy.js",
+  "SowieEventy/mistrz/przygody/mlotek.js",
+  "SowieEventy/mistrz/przygody/mlotek40.js",
+  "SowieEventy/mistrz/przygody/neurosowa.js",
+  "SowieEventy/mistrz/przygody/sowampir.js",
+  "SowieEventy/mistrz/przygody/wypad.js",
   "SowieEventy/mistrz/rzeczy.js",
+  "SowieEventy/mistrz/sceny-dodatku.js",
+  "SowieEventy/mistrz/sceny-klocki.js",
+  "SowieEventy/mistrz/sceny-nowych-gier.js",
   "SowieEventy/mistrz/sceny-przygod.js",
+  "SowieEventy/mistrz/sowa.js",
   "SowieEventy/mistrz/stol.js",
   "SowieEventy/mistrz/swiat.js",
   "SowieEventy/mistrz/zasady.js",

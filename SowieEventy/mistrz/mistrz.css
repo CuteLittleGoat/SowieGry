@@ -732,7 +732,41 @@
   font-size: 13px;
 }
 
-/* Mały telefon: niższa taca i ciaśniejsze napisy, żeby przyciski były od razu widoczne. */
+/* Scena ma cztery pomysły i rozmowę, więc na niższych telefonach rysunek jest mniejszy, a przyciski ciaśniejsze. */
+@media (max-height: 760px) and (orientation: portrait) {
+  .se-mistrz[data-widok="sesja"] .se-scena:has(~ .se-pomysly:not(.is-rozmowa)) {
+    max-width: 300px;
+    margin-inline: auto;
+  }
+
+  .se-mistrz .se-pomysly {
+    gap: 6px;
+  }
+}
+
+@media (max-height: 660px) and (orientation: portrait) {
+  .se-mistrz[data-widok="sesja"] .se-scena:has(~ .se-pomysly:not(.is-rozmowa)) {
+    max-width: 210px;
+  }
+
+  .se-mistrz .se-pomysl {
+    min-height: 44px;
+    font-size: 14px;
+  }
+
+  .se-mistrz .se-taca {
+    height: 220px;
+  }
+
+  /* Losowanie postaci ma pod tacą całą kartę i do trzech przycisków. */
+  .se-mistrz .se-naglowek.is-losowanie ~ [data-taca-miejsce] .se-taca {
+    height: 150px;
+    min-height: 0;
+  }
+}
+
+/* Najmniejszy telefon (320 × 568): niższa taca i ciaśniejsze napisy, a rysunek sceny jak znaczek, bo pod nim jest osiem
+   rzeczy do przeczytania i stuknięcia. */
 @media (max-height: 600px) and (orientation: portrait) {
   .se-mistrz .se-taca {
     height: 164px;
@@ -770,33 +804,7 @@
   .se-mistrz .se-karta-postaci {
     padding: 5px 10px;
   }
-}
 
-/* Scena ma cztery pomysły i rozmowę, więc na niższych telefonach rysunek jest mniejszy, a przyciski ciaśniejsze. */
-@media (max-height: 760px) and (orientation: portrait) {
-  .se-mistrz[data-widok="sesja"] .se-scena:has(~ .se-pomysly:not(.is-rozmowa)) {
-    max-width: 300px;
-    margin-inline: auto;
-  }
-
-  .se-mistrz .se-pomysly {
-    gap: 6px;
-  }
-}
-
-@media (max-height: 660px) and (orientation: portrait) {
-  .se-mistrz[data-widok="sesja"] .se-scena:has(~ .se-pomysly:not(.is-rozmowa)) {
-    max-width: 210px;
-  }
-
-  .se-mistrz .se-pomysl {
-    min-height: 44px;
-    font-size: 14px;
-  }
-}
-
-/* Najmniejszy telefon (320 × 568): rysunek sceny jak znaczek, bo pod nim jest osiem rzeczy do przeczytania i stuknięcia. */
-@media (max-height: 600px) and (orientation: portrait) {
   .se-mistrz[data-widok="sesja"] .se-scena:has(~ .se-pomysly:not(.is-rozmowa)) {
     max-width: 124px;
     border-width: 2px;
@@ -896,17 +904,38 @@
   }
 
   .se-mistrz .se-pomysly {
-    gap: 6px;
+    gap: 5px;
   }
 
   .se-mistrz .se-pomysl {
-    min-height: 44px;
+    min-height: 42px;
+    padding-block: 2px;
     font-size: 14px;
   }
 
-  .se-mistrz .se-drogi {
-    justify-self: center;
-    width: min(100%, 520px);
+  /* Rozdroże: obrazek po lewej stronie karty, napisy po prawej. */
+  .se-mistrz .se-droga {
+    display: grid;
+    grid-template-rows: auto 1fr;
+    grid-template-columns: 184px 1fr;
+    padding: 0;
+  }
+
+  .se-mistrz .se-droga-obraz {
+    display: flex;
+    grid-row: 1 / 3;
+    align-items: center;
+    background: var(--kontur);
+    border-right: 3px solid var(--kontur);
+    border-bottom: 0;
+  }
+
+  .se-mistrz .se-droga strong {
+    padding-top: 8px;
+  }
+
+  .se-mistrz .se-droga small {
+    padding-bottom: 8px;
   }
 
   .se-mistrz .se-ruchy .se-przycisk {

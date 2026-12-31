@@ -251,6 +251,9 @@ export function createTropy({
       }));
     },
 
+    /** Event, który ma teraz zadania w tej grze (po finale — tylko z dodatku), albo null. */
+    event: () => sprawa()?.event || null,
+
     /** Czy na zadanie rodzaju `warta` przyszła już pora: jest otwarte, a licznik (przespane noce) doszedł do celu. */
     pora(id) {
       const current = sprawa();
