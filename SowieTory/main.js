@@ -7,7 +7,7 @@ import { bindInput } from "../shared/engine/input.js";
 import { createLoop } from "../shared/engine/loop.js";
 import { createParticles } from "../shared/engine/particles.js";
 import { createPerfMeter } from "../shared/engine/perf-meter.js";
-import { createQuality } from "../shared/engine/quality.js";
+import { createQuality, deviceQualityStore } from "../shared/engine/quality.js";
 import { createShell } from "../shared/engine/shell.js";
 import { createAtlas } from "../shared/engine/sprites.js";
 import { createView } from "../shared/engine/view.js";
@@ -46,8 +46,11 @@ const modeNote = document.querySelector("[data-mode-note]");
 
 // Automat płynności (Analiza 6, W1 — wspólny dla wszystkich gier): ostrość płótna 2 → 1,5 → 1 i mniej cząsteczek, gdy
 // telefon nie nadąża (przez 3 s < 50 kl./s), powrót po 20 s płynnej gry; wybór „Płynność” i poziom zapamiętane na
-// urządzeniu; rysowanie najwyżej 60 razy na sekundę (ekrany 120 Hz).
-const quality = createQuality();
+// urządzeniu; rysowanie najwyżej 60 razy na sekundę (ekrany 120 Hz). Tory są najcięższą z gier, dlatego mają własny
+// poziom: lżejsza gra nie podnosi im ostrości, od której każdy nowy bieg zaczynałby się od kilku sekund zacinania.
+// Gdy powrót do większej ostrości się nie uda, następna próba dopiero po dobie.
+const QUALITY_LIMIT_MS = 24 * 60 * 60 * 1000;
+const quality = createQuality({ store: deviceQualityStore(cloud, GAME_ID), limitMs: QUALITY_LIMIT_MS });
 const view = createView({
   canvas,
   // Rozmiar sceny z układu strony i gęstość pikseli ograniczona przez automat płynności.

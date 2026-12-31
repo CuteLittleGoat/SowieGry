@@ -230,6 +230,91 @@ test("SowieCloud: ustawienia urządzenia we wpisie urządzenia, nigdy w bazie; a
   assert.equal(createQuality({ store: deviceQualityStore(cloud) }).mode(), "sharp");
 });
 
+// Telefon, na którym gra ma `fps[poziom]` klatek na sekundę: `seconds` sekund gry → sekundy poniżej 50 kl./s.
+function playOn(quality, fps, seconds) {
+  let time = 0;
+  let slow = 0;
+  while (time < seconds) {
+    const rate = fps[quality.level()];
+    quality.sample(1 / rate);
+    time += 1 / rate;
+    if (rate < 50) slow += 1 / rate;
+  }
+  return slow;
+}
+
+test("granica powrotu (Sowie Tory): nieudany powrót do pełnej ostrości nie powtarza się co minutę ani przy nowej grze", () => {
+  const DAY = 24 * 60 * 60 * 1000;
+  const HEAVY = [40, 60, 60];
+  let time = 1_000_000;
+  const now = () => time;
+  // Bez granicy (inne gry) — jak dotąd: co minutę kolejna próba i znów 3 s zwolnienia.
+  const plain = createQuality({ store: memoryStore() });
+  assert.ok(playOn(plain, HEAVY, 300) > 14, "bez granicy zwolnienie wraca co minutę");
+
+  const store = memoryStore();
+  const first = createQuality({ store, limitMs: DAY, now });
+  const slow = playOn(first, HEAVY, 300);
+  assert.ok(slow > 5 && slow < 8, `najpierw zejście, potem jedna nieudana próba (${slow.toFixed(1)} s)`);
+  assert.deepEqual(store.get(), { mode: "auto", level: 1, limit: 1, limitAt: time });
+  // Nowe wejście do gry tego samego dnia: od razu dobry poziom i ani sekundy zwolnienia.
+  time += DAY / 2;
+  assert.equal(playOn(createQuality({ store, limitMs: DAY, now }), HEAVY, 300), 0);
+  // Po dobie jedna próba; gdy telefon już nadąża — pełna ostrość wraca na stałe.
+  time += DAY;
+  const later = createQuality({ store, limitMs: DAY, now });
+  assert.equal(playOn(later, [60, 60, 60], 300), 0);
+  assert.equal(later.level(), 0);
+  // Zegar telefonu cofnięty — granica „z przyszłości” nie blokuje powrotu na zawsze.
+  const clock = createQuality({
+    store: memoryStore({ level: 1, limit: 1, limitAt: time + DAY * 30 }),
+    limitMs: DAY,
+    now,
+  });
+  playOn(clock, [60, 60, 60], 25);
+  assert.equal(clock.level(), 0);
+});
+
+test("granica powrotu: zwolnienie dawno po powrocie ani zwykłe zejście jej nie ustawia", () => {
+  const store = memoryStore({ mode: "auto", level: 1 });
+  const quality = createQuality({ store, limitMs: 1000, now: () => 5000 });
+  feed(quality, 60, 21);
+  assert.equal(quality.level(), 0, "powrót");
+  feed(quality, 60, 90);
+  feed(quality, 40, 4);
+  assert.equal(quality.level(), 1, "zwolnienie półtorej minuty po powrocie");
+  assert.equal(store.get().limit, 0);
+});
+
+test("własny poziom gry: inne gry go nie zmieniają, a ona nie zmienia im; tryb „Płynność” zostaje wspólny", () => {
+  let prefs = { inne: 1, quality: { mode: "auto", level: 0 } };
+  const cloud = {
+    devicePrefs: () => structuredClone(prefs),
+    setDevicePrefs: (patch) => {
+      prefs = { ...prefs, ...structuredClone(patch) };
+    },
+  };
+  const heavy = () => createQuality({ store: deviceQualityStore(cloud, "sowa3"), limitMs: 1000, now: () => 7 });
+  const light = () => createQuality({ store: deviceQualityStore(cloud) });
+  assert.equal(heavy().level(), 0, "pierwszy raz — poziom wspólny");
+  feed(heavy(), 40, 3.2);
+  assert.deepEqual(prefs, {
+    inne: 1,
+    quality: { mode: "auto", level: 0 },
+    qualityGames: { sowa3: { level: 1, limit: 0, limitAt: 0 } },
+  });
+  assert.equal(light().level(), 0, "lekka gra dalej ostro");
+  light().setAutoLevel(2);
+  light().setAutoLevel(0);
+  assert.equal(heavy().level(), 1, "ciężka gra startuje od swojego poziomu");
+  // Tryb zmieniony gdziekolwiek obowiązuje wszędzie.
+  heavy().setMode("saver");
+  assert.equal(light().mode(), "saver");
+  light().setMode("auto");
+  assert.equal(heavy().mode(), "auto");
+  assert.equal(heavy().level(), 1);
+});
+
 test("licznik ?perf=1: bez parametru nic nie robi, z parametrem liczy klatki gry i ekranu", () => {
   assert.equal(perfEnabled("?perf=1"), true);
   assert.equal(perfEnabled("?cloud=memory"), false);

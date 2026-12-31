@@ -62,7 +62,6 @@ export function createRenderer({ canvas, view, atlas, clue = null }) {
   // w Mapie = ostatnie użycie. Liczniki pracy dla testów i licznika `?perf=1`.
   const propSprites = new Map();
   let propPixels = 0;
-  let propRatio = 0;
   let propRefreshes = 0;
   const stats = { frames: 0, propDraws: 0, propSprites: 0, propRenders: 0, propLive: 0 };
 
@@ -195,25 +194,23 @@ export function createRenderer({ canvas, view, atlas, clue = null }) {
     propSprites.delete(key);
   }
 
-  // Czyści całą pamięć obrazków rekwizytów (np. po zmianie gęstości pikseli).
+  // Czyści całą pamięć obrazków rekwizytów.
   function clearProps() {
     propSprites.clear();
     propPixels = 0;
   }
 
   // Obrazek rekwizytu na skalę `scale` (px CSS na metr) — z pamięci, odświeżony albo nowy; null → rysować wprost.
+  // Po zmianie ostrości płótna (automat płynności) obrazki w dawnej ostrości służą, dopóki po kolei nie powstaną nowe:
+  // skasowane naraz oznaczałyby kilkadziesiąt rysunków wprost w klatce, akurat gdy telefon i tak nie nadąża.
   function propSprite(group, kind, seed, scale, time, width) {
     const bounds = propBounds(group, kind, width);
     if (!bounds) return null;
     const ratio = view.layout().pixelRatio;
-    if (ratio !== propRatio) {
-      clearProps();
-      propRatio = ratio;
-    }
     const key = `${group}:${kind}|${seed}|${width}`;
     let sprite = propSprites.get(key);
     const fit = sprite ? scale / sprite.scale : 0;
-    const fits = sprite && fit >= PROP_FIT[0] && fit <= PROP_FIT[1];
+    const fits = sprite && sprite.ratio === ratio && fit >= PROP_FIT[0] && fit <= PROP_FIT[1];
     const stale = sprite && ANIMATED[group]?.has(kind) && (time - sprite.time >= 1 / PROP_FPS || time < sprite.time);
     if (sprite) {
       // Ostatnie użycie — na koniec kolejki.
@@ -237,7 +234,7 @@ export function createRenderer({ canvas, view, atlas, clue = null }) {
       const canvas = globalThis.document.createElement("canvas");
       canvas.width = 0;
       canvas.height = 0;
-      sprite = { canvas, ctx: canvas.getContext("2d"), scale: 0, unit: 0, time: -Infinity, left, up };
+      sprite = { canvas, ctx: canvas.getContext("2d"), scale: 0, unit: 0, ratio: 0, time: -Infinity, left, up };
       propSprites.set(key, sprite);
     }
     if (sprite.canvas.width !== pixelWidth || sprite.canvas.height !== pixelHeight) {
@@ -255,6 +252,7 @@ export function createRenderer({ canvas, view, atlas, clue = null }) {
     ctx.restore();
     sprite.scale = renderScale;
     sprite.unit = unit;
+    sprite.ratio = ratio;
     sprite.time = time;
     propRefreshes += 1;
     stats.propRenders += 1;

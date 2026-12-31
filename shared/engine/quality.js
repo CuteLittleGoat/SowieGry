@@ -82,15 +82,22 @@ export function createFrameLimiter(rate = 60) {
   };
 }
 
-/** Pamięć trybu i poziomu na tym urządzeniu: SowieCloud (wpis urządzenia), inaczej tylko w pamięci strony. */
-export function deviceQualityStore(cloud = globalThis.SowieCloud) {
+/**
+ * Pamięć trybu i poziomu na tym urządzeniu: SowieCloud (wpis urządzenia), inaczej tylko w pamięci strony.
+ * `game` (opcjonalnie) — gra z własnym poziomem: tryb („Płynność”) zostaje wspólny dla wszystkich gier, a poziom
+ * automatu i jego granicę gra ma swoje. Bez tego lekka gra podnosi wspólny poziom i ciężka za każdym razem startuje
+ * od ostrości, której telefon w niej nie udźwignie.
+ */
+export function deviceQualityStore(cloud = globalThis.SowieCloud, game = "") {
   let memory = {};
   return {
-    // Zapisany wybór urządzenia { mode, level } (kopia).
+    // Zapisany wybór urządzenia { mode, level } (kopia); w grze z własnym poziomem także { limit, limitAt }.
     get() {
       try {
         const prefs = cloud?.devicePrefs?.();
-        if (prefs && typeof prefs === "object") return { ...(prefs.quality || {}) };
+        if (prefs && typeof prefs === "object") {
+          return { ...(prefs.quality || {}), ...((game && prefs.qualityGames?.[game]) || {}) };
+        }
       } catch {
         // brak SowieCloud — pamięć strony
       }
@@ -100,7 +107,17 @@ export function deviceQualityStore(cloud = globalThis.SowieCloud) {
     set(value) {
       memory = { ...value };
       try {
-        cloud?.setDevicePrefs?.({ quality: { ...value } });
+        if (!game) {
+          cloud?.setDevicePrefs?.({ quality: { ...value } });
+          return;
+        }
+        // Własny poziom gry obok wspólnego wyboru; wspólny poziom zostaje taki, jaki był.
+        const { mode, ...own } = value;
+        const prefs = cloud?.devicePrefs?.() || {};
+        cloud?.setDevicePrefs?.({
+          quality: { level: 0, ...(prefs.quality || {}), mode },
+          qualityGames: { ...(prefs.qualityGames || {}), [game]: own },
+        });
       } catch {
         // brak SowieCloud — zostaje w pamięci strony
       }
@@ -122,6 +139,8 @@ export function deviceQualityStore(cloud = globalThis.SowieCloud) {
  * oszczędzaniu 30 — liczy się stosunek do celu), wołany przy każdym rysowaniu; level(), mode(), settings()
  * → { level, dpr, particles, fps }, dpr(urządzenie) → ostrość płótna, setMode(tryb), onChange(słuchacz),
  * onStruggle(słuchacz) — gra nie nadąża (< 45 kl./s przez 5 s) mimo najniższego poziomu automatu.
+ * `limitMs` > 0 — granica powrotu: gdy w ciągu `limitWindow` sekund po podniesieniu ostrości gra znów zwalnia, automat
+ * przez `limitMs` nie wraca do tej ostrości (zapamiętane w `store`). Domyślnie 0 — bez granicy.
  */
 export function createQuality({
   store = deviceQualityStore(),
@@ -134,6 +153,9 @@ export function createQuality({
   upCooldown = 60,
   struggleFps = 45,
   struggleAfter = 5,
+  limitMs = 0,
+  limitWindow = 60,
+  now = () => Date.now(),
 } = {}) {
   const saved = store?.get?.() || {};
   let mode = QUALITY_MODES.includes(initialMode)
@@ -157,14 +179,28 @@ export function createQuality({
   // w trybie „Zawsze ostro”) i czy propozycja już padła (raz, do zmiany trybu).
   let struggleSeconds = 0;
   let struggled = false;
+  // Granica powrotu (tylko z `limitMs`): najostrzejszy poziom, do którego automat wraca, i kiedy ją ustalił.
+  let limit = limitMs > 0 ? clampLevel(saved.limit ?? 0) : 0;
+  let limitAt = Number(saved.limitAt) || 0;
+  let raised = false;
 
   // Poziom obowiązujący w bieżącym trybie i jego ustawienia (ostrość, cząsteczki, klatki).
   const level = () => (mode === "sharp" ? 0 : mode === "saver" ? 3 : autoLevel);
   const settings = () => QUALITY_LEVELS[level()];
 
+  // Poziom, powyżej którego automat teraz nie wraca (0 — może do pełnej ostrości). Granica z przyszłości (przestawiony
+  // zegar telefonu) nie obowiązuje.
+  function limitNow() {
+    const age = now() - limitAt;
+    return limit > 0 && age >= 0 && age < limitMs ? limit : 0;
+  }
+
+  // Stan do zapamiętania na urządzeniu.
+  const state = () => ({ mode, level: autoLevel, ...(limitMs > 0 ? { limit, limitAt } : {}) });
+
   // Zapisuje stan na urządzeniu i powiadamia odbiorców o nowych ustawieniach.
   function notify(reason) {
-    store?.set?.({ mode, level: autoLevel });
+    store?.set?.(state());
     const detail = { ...settings(), mode, reason };
     for (const listener of listeners) listener(detail);
   }
@@ -173,13 +209,19 @@ export function createQuality({
   function setAutoLevel(next, reason) {
     const value = Math.min(AUTO_MAX_LEVEL, clampLevel(next));
     if (value === autoLevel) return false;
+    // Niedawne podniesienie ostrości się nie udało — granica na czas `limitMs`.
+    if (limitMs > 0 && reason === "slow" && raised && sinceChange <= limitWindow) {
+      limit = value;
+      limitAt = now();
+    }
+    raised = reason === "fast";
     autoLevel = value;
     slowSeconds = 0;
     fastSeconds = 0;
     struggleSeconds = 0;
     sinceChange = 0;
     if (mode === "auto") notify(reason);
-    else store?.set?.({ mode, level: autoLevel });
+    else store?.set?.(state());
     return true;
   }
 
@@ -246,7 +288,7 @@ export function createQuality({
         fastSeconds = 0;
       }
       if (slowSeconds >= downAfter && autoLevel < AUTO_MAX_LEVEL) return setAutoLevel(autoLevel + 1, "slow");
-      if (fastSeconds >= upAfter && autoLevel > 0 && sinceChange >= upCooldown)
+      if (fastSeconds >= upAfter && autoLevel > limitNow() && sinceChange >= upCooldown)
         return setAutoLevel(autoLevel - 1, "fast");
       return false;
     },

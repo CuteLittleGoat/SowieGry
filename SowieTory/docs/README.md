@@ -188,6 +188,8 @@ Sowie Tory posuwają też **misje garderoby** sowy (zakładka Sowa w dawnym menu
 - Na słabszym telefonie gra sama trochę obniża ostrość obrazu, żeby biegła płynnie; gdy to nie wystarczy, zapyta,
   czy włączyć **Oszczędzanie baterii**. Wybór **Płynność** (Automatyczna / Zawsze ostro / Oszczędzanie baterii) jest
   w menu pauzy (**Ustawienia**) i w dawnym menu (zakładka **Sowa**); zostaje na tym telefonie.
+- Sowie Tory pamiętają ostrość dobraną do Twojego telefonu, więc nowy bieg od razu jest płynny. Tylko za pierwszym razem gra
+  potrzebuje kilku sekund, żeby ją dobrać. Raz na dobę może też spróbować wrócić do ostrzejszego obrazu.
 - Licznik płynności: dopisz do adresu `?perf=1` — w lewym dolnym rogu pojawią się klatki na sekundę, ostrość
   obrazu i poziom automatu płynności.
 

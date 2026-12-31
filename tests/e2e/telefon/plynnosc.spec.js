@@ -154,6 +154,40 @@ test("Sowie Tory: rekwizyty sklepu z obrazków; ostrość z automatu także w gr
   expect(errors).toEqual([]);
 });
 
+test("Sowie Tory: własny poziom ostrości na nowy bieg, a zmiana ostrości nie kasuje obrazków rekwizytów", async ({
+  page,
+}) => {
+  const errors = watchErrors(page);
+  await open(page, "/SowieTory/?seed=plynnosc", "SowieTory");
+  await page.locator("[data-start]").click();
+  await expect.poll(() => call(page, "SowieTory", "screen")).toBe("playing");
+  await call(page, "SowieTory", "hold", true);
+  await call(page, "SowieTory", "setQualityLevel", 0);
+  await page.waitForTimeout(800);
+  // Trzy klatki tuż po obniżeniu ostrości: dalej głównie obrazki (dawniej ponad 80% rekwizytów rysowanych wprost).
+  const after = await page.evaluate(async () => {
+    const game = window.SowieTory;
+    const before = game.renderStats();
+    game.setQualityLevel(1);
+    while (game.renderStats().frames < before.frames + 3) await new Promise(requestAnimationFrame);
+    const now = game.renderStats();
+    return { draws: now.propDraws - before.propDraws, live: now.propLive - before.propLive };
+  });
+  expect(after.draws).toBeGreaterThan(15);
+  expect(after.live / after.draws).toBeLessThan(0.35);
+
+  // Inna gra wraca do pełnej ostrości — Tory zostają przy swojej, a ona przy swojej.
+  await open(page, "/SowiaUcieczka/?seed=plynnosc", "SowiaUcieczka");
+  await call(page, "SowiaUcieczka", "setQualityLevel", 1);
+  await call(page, "SowiaUcieczka", "setQualityLevel", 0);
+  await open(page, "/SowieTory/?seed=plynnosc", "SowieTory");
+  expect((await call(page, "SowieTory", "quality")).level).toBe(1);
+  const prefs = await page.evaluate((key) => JSON.parse(localStorage.getItem(key)).prefs, DEVICE_KEY);
+  expect(prefs.quality.level).toBe(0);
+  expect(prefs.qualityGames.sowa3.level).toBe(1);
+  expect(errors).toEqual([]);
+});
+
 test("Sowie Tory: granice obrazków mieszczą każdy rysunek rekwizytu, a ruchome są na liście ruchomych", async ({
   page,
 }) => {

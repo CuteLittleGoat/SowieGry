@@ -328,7 +328,7 @@ W menu głównym ustawienia są w zakładce **Sowa** (przycisk z kołem zębatym
 - suwaki **Głośność ogólna**, **Muzyka** i **Efekty dźwiękowe** (muzyka albo efekty na 0 wyłączają je też w grach),
 - **Efekty (wstrząsy, cząsteczki)**, **Wibracje** (tylko Android), **Tryb Przytulny** (wolniej, bez końca gry — na poziomie Chill w Sowiej Ucieczce, Sowich Torach i Sowie w Chmurach; bieg albo lot kończysz przyciskiem „Zakończ bieg” / „Zakończ lot” w menu pauzy), **Komentarze sowy**,
 - **Płynność** — jak gry mają dbać o płynny obraz na tym telefonie:
-  - **Automatyczna** (zalecana): gdy telefon nie nadąża, gra sama trochę zmniejsza ostrość obrazu, a gdy znów jest płynnie — wraca do pełnej ostrości; gdy i to nie wystarczy, zapyta, czy włączyć oszczędzanie baterii,
+  - **Automatyczna** (zalecana): gdy telefon nie nadąża, gra sama trochę zmniejsza ostrość obrazu, a gdy znów jest płynnie — wraca do pełnej ostrości; gdy i to nie wystarczy, zapyta, czy włączyć oszczędzanie baterii (Sowie Tory, najcięższa z gier, pamiętają swoją ostrość osobno),
   - **Zawsze ostro**: zawsze najostrzejszy obraz — na słabszym telefonie gra może się ciąć,
   - **Oszczędzanie baterii**: 30 klatek na sekundę i mniej efektów — telefon mniej się grzeje i dłużej działa na baterii,
 - stan zapisu (np. „Postęp jest zapisany w chmurze.”),
