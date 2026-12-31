@@ -1,63 +1,35 @@
-// Event „Krytyczne Hu-hu” — rysunki dwunastu scen (320 × 168) i czterech zakończeń przygód. Scena ma trzy wersje: przed
-// rzutem, po udanym i po nieudanym (inne miny i dodatki, bo także pudło prowadzi dalej). Bohater wybrany przez gracza stoi po
-// lewej. Światy są własne: pustkowie z ekspresem do kawy, schron z pralką, ponure miasto z serowym księżycem i pałac z kocykiem.
-import { bohater, karaluch, linia, rzepa, sowa, ubranie } from "./bohaterowie.js";
+// Event „Krytyczne Hu-hu” — rysunki czterdziestu dwóch scen (320 × 168) i siedmiu zakończeń przygód. Scena ma trzy wersje:
+// przed rzutem, po udanym i po nieudanym (inne miny i dodatki, bo także pudło prowadzi dalej). Bohater wybrany przez gracza stoi
+// po lewej. Światy są własne: pustkowie z ekspresem do kawy, schron z pralką, ponure miasto z serowym księżycem, pałac
+// z kocykiem i trzy światy z rozbudowy. Tutaj jest dwanaście pierwszych scen i cztery zakończenia, reszta w sceny-dodatku.js
+// i sceny-nowych-gier.js, a wspólne klocki w sceny-klocki.js.
+import { bohater, karaluch, rzepa } from "./bohaterowie.js";
+import { SCENY_DODATKU } from "./sceny-dodatku.js";
+import {
+  KATEDRA,
+  KSIEZYC,
+  PARA,
+  PROMIENIE,
+  PUSTYNIA,
+  RDZA,
+  domek,
+  dymek,
+  gwiazdka,
+  iskry,
+  kaktus,
+  kaluza,
+  napis,
+  oczka,
+  serce,
+  swieca,
+  wstaw,
+  zzz,
+} from "./sceny-klocki.js";
+import { KONCE_NOWYCH_GIER, REKWIZYTY_NOWYCH_GIER, SCENY_NOWYCH_GIER } from "./sceny-nowych-gier.js";
+import { linia, sowa, ubranie } from "./sowa.js";
 
 const K = "#3b2f4a";
 const ZLOTO = "#ffc933";
-const wstaw = (x, y, skala, rysunek, dodatek = "") =>
-  `<g transform="translate(${x} ${y}) scale(${skala})${dodatek}">${rysunek}</g>`;
-const napis = (tekst, x, y, wielkosc, kolor = K, dodatek = "") =>
-  `<text x="${x}" y="${y}" text-anchor="middle" font-family="Fredoka, sans-serif" font-weight="700" font-size="${wielkosc}" fill="${kolor}" ${dodatek}>${tekst}</text>`;
-const oczka = (x, y, r = 4, mina = "zwykla") =>
-  mina === "zadowolona"
-    ? `<path d="M${x - r * 2.4} ${y + 1} q${r} ${-r * 1.6} ${r * 2} 0 M${x + r * 0.4} ${y + 1} q${r} ${-r * 1.6} ${r * 2} 0" fill="none" ${linia(2.2)}/>`
-    : `<circle cx="${x - r * 1.4}" cy="${y}" r="${r}" fill="#fff" ${linia(1.8)}/><circle cx="${x + r * 1.4}" cy="${y}" r="${r}" fill="#fff" ${linia(1.8)}/><circle cx="${x - r * 1.3}" cy="${y}" r="${r * (mina === "zdziwiona" ? 0.35 : 0.55)}" fill="${K}"/><circle cx="${x + r * 1.5}" cy="${y}" r="${r * (mina === "zdziwiona" ? 0.35 : 0.55)}" fill="${K}"/>`;
-const gwiazdka = (x, y, s, kolor = ZLOTO) =>
-  `<path transform="translate(${x} ${y}) scale(${s})" d="M0 -9 l2.6 6 6.4 .6 -4.8 4.4 1.4 6.4 -5.6 -3.4 -5.6 3.4 1.4 -6.4 -4.8 -4.4 6.4 -.6 Z" fill="${kolor}" stroke="${K}" stroke-width="2" stroke-linejoin="round"/>`;
-const serce = (x, y, s) =>
-  `<path transform="translate(${x} ${y}) scale(${s})" d="M0 6 C-10 -1 -8 -9 -3 -8 Q0 -7 0 -4 Q0 -7 3 -8 C8 -9 10 -1 0 6 Z" fill="#ff7f98" stroke="${K}" stroke-width="1.8" stroke-linejoin="round"/>`;
-const dymek = (x, y, w, tekst, wielkosc = 10) =>
-  `<path d="M${x} ${y} h${w} q7 0 7 7 v10 q0 7 -7 7 h${-w * 0.55} l-7 8 v-8 h${-(w * 0.45 - 7)} q-7 0 -7 -7 v-10 q0 -7 7 -7 Z" fill="#ffffff" ${linia(2.2)}/>${napis(tekst, x + w / 2, y + 12 + wielkosc / 3, wielkosc)}`;
-// Gwiazdki przy bohaterze po udanym rzucie.
-const ISKRY = [
-  [10, 92, 0.65],
-  [98, 90, 0.8],
-  [106, 118, 0.5],
-];
-const iskry = (miejsca) => miejsca.map(([x, y, s], index) => gwiazdka(x, y, s, index % 2 ? "#ffe9a8" : ZLOTO)).join("");
-const kaluza = (x, y, w, kolor) =>
-  `<ellipse cx="${x}" cy="${y}" rx="${w}" ry="${w * 0.22}" fill="${kolor}" ${linia(2.4)}/>`;
-
-// ---------- Tła światów ----------
-
-// Neurosowa: rdzawe pustkowie z ruinami miasta.
-const RDZA = `<rect width="320" height="168" fill="#f7cb95"/><circle cx="258" cy="42" r="26" fill="#fff1c4"/><circle cx="258" cy="42" r="36" fill="#fff1c4" opacity=".35"/>
-  <path d="M0 112 V74 H16 V60 H34 V82 H44 V50 L58 44 V88 H74 V66 H92 V96 H112 V58 L124 66 V92 H146 V78 H160 V100 H182 V70 H194 V56 H208 V90 H232 V80 H246 V98 H268 V62 L282 70 V88 H300 V76 H320 V112 Z" fill="#d98e5c"/>
-  <path d="M20 66 h6 v6 h-6 Z M50 56 h5 v6 h-5 Z M80 72 h6 v6 h-6 Z M116 70 h5 v6 h-5 Z M198 64 h5 v6 h-5 Z M272 72 h5 v6 h-5 Z" fill="#b9673a"/>
-  <path d="M0 106 Q80 96 160 104 T320 102 V168 H0 Z" fill="#c4774a" ${linia(3)}/>`;
-// Wypad 2½: pustynia ze skałami.
-const PUSTYNIA = `<rect width="320" height="168" fill="#f6eeb4"/><circle cx="58" cy="34" r="20" fill="#fff9dc"/>
-  <path d="M0 104 L22 62 H60 L80 104 Z M210 104 L228 50 H284 L306 104 Z" fill="#d8a866"/><path d="M22 62 H60 L64 72 H18 Z M228 50 H284 L288 62 H224 Z" fill="#c48f4e"/>
-  <path d="M0 100 Q100 92 180 100 T320 96 V168 H0 Z" fill="#e3c07c" ${linia(3)}/><path d="M112 132 q8 -5 16 0 M226 142 q8 -5 16 0 M150 156 q8 -5 16 0" fill="none" stroke="#c48f4e" stroke-width="2.6" stroke-linecap="round"/>`;
-const kaktus = (x, y, s) =>
-  wstaw(
-    x,
-    y,
-    s,
-    `<path d="M-7 0 V-34 Q0 -44 7 -34 V0 Z" fill="#7fb56a" ${linia(3)}/><path d="M-7 -14 h-9 v-10 M7 -20 h9 v-10" fill="none" ${linia(9)}/><path d="M-7 -14 h-9 v-10 M7 -20 h9 v-10" fill="none" stroke="#7fb56a" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><circle cy="-39" r="4" fill="#ff9fb2" ${linia(2)}/>`,
-  );
-// Młotek Fantasy: domki z pruskiego muru i zielony księżyc z sera.
-const KSIEZYC = `<circle r="24" fill="#b9e07a" ${linia(3)}/><circle cx="-8" cy="-8" r="5" fill="#97c65a"/><circle cx="9" cy="2" r="6.4" fill="#97c65a"/><circle cx="-5" cy="11" r="3.6" fill="#97c65a"/><circle cx="11" cy="-12" r="2.8" fill="#97c65a"/>`;
-const domek = (x, y, w, h, kolor) =>
-  `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="#d9cbb4" ${linia(2.6)}/><path d="M${x - 5} ${y} L${x + w / 2} ${y - w * 0.62} L${x + w + 5} ${y} Z" fill="${kolor}" ${linia(2.6)}/><path d="M${x} ${y + h * 0.4} H${x + w} M${x + w / 2} ${y} V${y + h}" stroke="#7a5b45" stroke-width="3"/><rect x="${x + w * 0.18}" y="${y + 6}" width="${w * 0.2}" height="9" fill="#ffd97a" ${linia(1.6)}/>`;
-// Młotek 40 000: katedra wielkości planety.
-const luk = (x) =>
-  `<path d="M${x} 126 V56 Q${x + 24} 14 ${x + 48} 56 V126 Z" fill="#3a3664" ${linia(3)}/><path d="M${x + 24} 38 V126 M${x} 78 H${x + 48}" stroke="#575092" stroke-width="3"/><path d="M${x + 14} 62 l10 -14 10 14 -10 12 Z" fill="#8f7fe0" opacity=".75"/>`;
-const swieca = (x, y) =>
-  `<rect x="${x - 4}" y="${y - 18}" width="8" height="18" rx="2" fill="#fff6e3" ${linia(2.2)}/><path d="M${x} ${y - 32} q6 7 0 12 q-6 -5 0 -12 Z" fill="${ZLOTO}" ${linia(1.8)}/><circle cx="${x}" cy="${y - 25}" r="12" fill="#ffe08a" opacity=".22"/>`;
-const KATEDRA = `<rect width="320" height="168" fill="#2f2b55"/>${luk(20)}${luk(94)}${luk(178)}${luk(252)}<path d="M80 0 V126 M156 0 V126 M164 0 V126 M240 0 V126" stroke="#4b4585" stroke-width="8"/>
-  <path d="M0 122 H320 V168 H0 Z" fill="#5a4a8a" ${linia(3)}/><path d="M0 144 H320 M40 122 L24 168 M120 122 L112 168 M200 122 L208 168 M280 122 L296 168" stroke="#463a70" stroke-width="2.6"/>`;
 
 // ---------- Postacie w scenach ----------
 
@@ -93,7 +65,6 @@ const ekspres = (
 ) => `<g ${linia(3.4)}><rect x="-44" y="-62" width="88" height="112" rx="12" fill="#a9485a"/><rect x="-36" y="-54" width="72" height="46" rx="9" fill="#d9697a"/><path d="M-20 -4 H20 V8 H-20 Z" fill="#6f7a8c"/><path d="M-10 8 V16 M10 8 V16" stroke-width="7"/><rect x="-32" y="38" width="64" height="12" rx="3" fill="#6f7a8c"/><path d="M-44 -30 H-60 V-8 M44 -30 H60 V-8" fill="none" stroke-width="8"/>
     <rect x="-24" y="-80" width="48" height="18" rx="6" fill="#ffd23f"/></g>${napis("MOCNA", 0, -67.4, 11)}${oczka(0, -34, 9, mina)}<path d="${mina === "zadowolona" ? "M-14 -17 Q0 -6 14 -17" : mina === "zdziwiona" ? "M-6 -15 q6 -6 12 0 q-6 6 -12 0" : "M-14 -14 Q0 -21 14 -14"}" fill="none" ${linia(3)}/>${mina === "zwykla" ? `<path d="M-24 -48 L-6 -42 M24 -48 L6 -42" ${linia(3.4)}/>` : ""}
   <path d="M-16 34 q0 -14 6 -14 M10 20 v12" fill="none" stroke="#e9d3b0" stroke-width="3" stroke-linecap="round"/><path d="M-14 26 H12 V36 Q-1 42 -14 36 Z" fill="#fff" ${linia(2.6)}/>`;
-const PARA = `<path d="M-6 0 q-7 -8 0 -15 t0 -15 M8 2 q-7 -8 0 -15 t0 -15" fill="none" stroke="#ffffff" stroke-width="4" stroke-linecap="round" opacity=".85"/>`;
 const nadzorca = (mina) =>
   sowa(
     {
@@ -194,8 +165,6 @@ const kaczka = (x, y) =>
   `<path transform="translate(${x} ${y})" d="M-7 2 Q-7 7 0 7 Q8 7 8 0 Q4 1 3 -2 Q4 -7 0 -8 Q-4 -7 -3.4 -3 Q-7 -2 -7 2 Z M-3.4 -4 L-7 -4.6" fill="${ZLOTO}" stroke="${K}" stroke-width="1.6" stroke-linejoin="round"/>`;
 const kocyk = (w, h) =>
   `<path d="M${-w / 2} 0 Q${-w / 4} -6 0 0 T${w / 2} 0 V${h} Q${w / 4} ${h + 6} 0 ${h} T${-w / 2} ${h} Z" fill="#8fd3ff" ${linia(3)}/>${[-0.3, 0, 0.3].map((u, index) => kaczka(u * w, h * (index % 2 ? 0.66 : 0.42))).join("")}`;
-const zzz = (x, y) =>
-  napis("z", x, y, 11, "#ffffff") + napis("z", x + 9, y - 9, 15, "#ffffff") + napis("Z", x + 21, y - 21, 20, "#ffffff");
 const swiecaceOczy = (x, y) =>
   `<circle cx="${x - 4}" cy="${y}" r="3.2" fill="#ffe08a"/><circle cx="${x + 4}" cy="${y}" r="3.2" fill="#ffe08a"/><circle cx="${x - 4}" cy="${y}" r="1.3" fill="${K}"/><circle cx="${x + 4}" cy="${y}" r="1.3" fill="${K}"/>`;
 const skarpeta = (x, y, kolor) =>
@@ -203,7 +172,16 @@ const skarpeta = (x, y, kolor) =>
 
 // ---------- Dwanaście scen: rysunek zależy od miny (przed rzutem, po udanym, po nieudanym) ----------
 
+// Gwiazdki przy bohaterze po udanym rzucie.
+const ISKRY = [
+  [10, 92, 0.65],
+  [98, 90, 0.8],
+  [106, 118, 0.5],
+];
+
 const SCENY = {
+  ...SCENY_DODATKU,
+  ...SCENY_NOWYCH_GIER,
   opony: (mina) => {
     const zboku = mina === "zadowolona";
     return `${RDZA}<path d="M96 168 L176 108 H214 L300 168 Z" fill="#7a5a5a" ${linia(3)}/><path d="M196 116 L196 126 M197 136 L198 150" stroke="#f7cb95" stroke-width="4" stroke-linecap="round"/>
@@ -276,7 +254,7 @@ const SCENY = {
       ${wstaw(212, 88, 0.94, FOTEL)}${wstaw(172, 46, 0.64, imperator("spi"))}${swieca(134, 140)}${swieca(292, 140)}${mina === "zwykla" ? `${wstaw(150, 142, 0.8, kocyk(78, 22))}` : mina === "zadowolona" ? wstaw(212, 104, 1, kocyk(80, 34)) : `${wstaw(212, 118, 1, kocyk(80, 24))}`}${zzz(246, 48)}`,
 };
 
-/** Identyfikatory scen (jak w przygody.js). */
+/** Identyfikatory scen (jak w przygody/*.js). */
 export const SCENY_PRZYGOD = Object.freeze(Object.keys(SCENY));
 
 /**
@@ -290,14 +268,13 @@ export function scenaPrzygody(id, udany, kto) {
 
 // ---------- Zakończenia ----------
 
-const PROMIENIE = (kolor) =>
-  `<g fill="${kolor}" opacity=".5">${[0, 30, 60, 90, 120, 150, 180, 210, 240, 270, 300, 330].map((kat) => `<path transform="rotate(${kat} 160 84)" d="M160 84 L148 -130 H172 Z"/>`).join("")}</g>`;
 const KUBEK = `<path d="M-26 -22 H26 L21 26 Q0 33 -21 26 Z" fill="#ffffff" ${linia(4)}/><path d="M24 -12 Q42 -12 40 4 Q38 16 22 14" fill="none" ${linia(5)}/><ellipse cy="-22" rx="26" ry="8" fill="#8a5a3b" ${linia(3.6)}/><path d="M0 -17 C-9 -23 -7 -27 -3 -26 Q0 -25 0 -23 Q0 -25 3 -26 C7 -27 9 -23 0 -17 Z" fill="#fff1d6"/>${napis("3½", 0, 12, 18, "#c4672f")}${wstaw(0, -34, 1, PARA)}`;
 const PRALKA = `<rect x="-34" y="-40" width="68" height="78" rx="9" fill="#ffffff" ${linia(4)}/><path d="M-34 -22 H34" ${linia(3)}/><circle cx="-22" cy="-31" r="3.6" fill="${ZLOTO}" ${linia(2)}/><circle cx="-10" cy="-31" r="3.6" fill="#7df58a" ${linia(2)}/><rect x="4" y="-36" width="24" height="9" rx="2" fill="#2f6fb0" ${linia(2)}/><circle cy="8" r="23" fill="#8fd3ff" ${linia(4)}/><path d="M-20 12 Q-8 2 0 10 T20 8 Q18 28 0 29 Q-18 28 -20 12 Z" fill="#4f9bd9"/><circle cx="-5" cy="14" r="5" fill="#ff9fb2"/><circle cx="8" cy="18" r="4" fill="${ZLOTO}"/><g fill="#ffffff" ${linia(2)}><circle cx="-42" cy="-46" r="7"/><circle cx="42" cy="-52" r="9"/><circle cx="50" cy="-34" r="5"/><circle cx="-48" cy="-28" r="4.4"/></g>`;
 const POMNIK = `<path d="M-34 22 H34 L38 40 H-38 Z" fill="#8f8a9e" ${linia(3.6)}/><path d="M-30 22 V-10 L24 -34 Q34 -20 30 22 Z" fill="${ZLOTO}" ${linia(4)}/><path d="M-30 -10 L24 -34 Q32 -24 31 -12 Z" fill="#ffe08a" ${linia(3)}/><circle cx="-14" cy="6" r="6" fill="#e0a92c" ${linia(2.2)}/><circle cx="8" cy="-2" r="4.6" fill="#e0a92c" ${linia(2.2)}/><circle cx="14" cy="13" r="5.4" fill="#e0a92c" ${linia(2.2)}/>${napis("DZIĘKUJEMY", 0, 34.6, 8.4, "#ffffff")}`;
 const SPIACY = `${wstaw(0, 0, 0.68, FOTEL)}${wstaw(-30, -34, 0.47, imperator("spi"))}${wstaw(0, 12, 0.8, kocyk(74, 28))}`;
 
 const KONCE = {
+  ...KONCE_NOWYCH_GIER,
   neurosowa: () =>
     `<rect width="320" height="168" fill="#f7cb95"/>${PROMIENIE("#fff1c4")}${wstaw(226, 96, 1.2, KUBEK)}`,
   wypad: () => `<rect width="320" height="168" fill="#b9dcef"/>${PROMIENIE("#ffffff")}${wstaw(226, 94, 1.2, PRALKA)}`,
@@ -309,7 +286,7 @@ const KONCE = {
 
 /** Zakończenie przygody: zadowolony bohater i to, po co wyruszył. */
 export const koniecPrzygody = (gra, kto) =>
-  `${KONCE[gra]()}<path d="M0 144 Q160 134 320 144 V168 H0 Z" fill="${{ neurosowa: "#c4774a", wypad: "#59657d", mlotek: "#7a7488", mlotek40: "#5a4a8a" }[gra]}" ${linia(3)}/>${wstaw(44, 26, 0.96, bohater(kto, "zadowolona"))}${iskry(
+  `${KONCE[gra]()}<path d="M0 144 Q160 134 320 144 V168 H0 Z" fill="${{ neurosowa: "#c4774a", wypad: "#59657d", mlotek: "#7a7488", mlotek40: "#5a4a8a", lochy: "#6f6a80", kapciulhu: "#3f6f78", sowampir: "#5a3a5c" }[gra]}" ${linia(3)}/>${wstaw(44, 26, 0.96, bohater(kto, "zadowolona"))}${iskry(
     [
       [22, 34, 0.9],
       [160, 22, 0.8],
@@ -320,6 +297,7 @@ export const koniecPrzygody = (gra, kto) =>
 
 /** Drobiazgi na stół: po jednym na grę (środek dołu w 0, 0). */
 export const REKWIZYTY = Object.freeze({
+  ...REKWIZYTY_NOWYCH_GIER,
   neurosowa: wstaw(0, -20, 0.6, KUBEK),
   wypad: `<path d="M-6 0 V-20 Q-6 -26 -3 -30 V-36 H3 V-30 Q6 -26 6 -20 V0 Z" fill="#7a3d2c" ${linia(2.6)}/><path d="M-6 -16 H6 V-7 H-6 Z" fill="#fff1d6"/><g fill="${ZLOTO}" stroke="${K}" stroke-width="1.6" stroke-dasharray="1.8 1"><circle cx="14" cy="-4" r="4.4"/><circle cx="23" cy="-3" r="4.4"/><circle cx="18" cy="-10" r="4.4"/></g>`,
   mlotek: `${wstaw(-8, -13, 0.95, rzepa)}<g transform="translate(14 0)"><rect x="-5" y="-18" width="10" height="18" rx="2" fill="#fff6e3" ${linia(2.2)}/><path d="M0 -32 q6 7 0 12 q-6 -5 0 -12 Z" fill="${ZLOTO}" ${linia(1.8)}/></g>`,

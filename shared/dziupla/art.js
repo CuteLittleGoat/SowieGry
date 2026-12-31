@@ -28,6 +28,7 @@ export const DRAWN_DECOR = Object.freeze([
   "dziupla:doniczki-zlote",
   "szafa:drewniana",
   "miejsce:poduszka",
+  "miejsce:kapec",
   "dywan:rozowy",
   "roslina:monstera",
   "roslina:sowi-storczyk",
@@ -123,7 +124,12 @@ export function vendingSvg() {
 }
 
 // Miejsce Sówki (Poduszka — domyślna) i dywan (Różowy — domyślny).
-export function cushionSvg() {
+export function cushionSvg(id = "") {
+  if (id === "miejsce:kapec")
+    return `<svg viewBox="0 0 100 30" aria-hidden="true" focusable="false"><g stroke="${K}" stroke-linejoin="round" stroke-linecap="round">
+      <path d="M4 20 Q1 7 13 4 Q34 -1 58 4 Q88 8 96 17 Q98 22 94 24 Q50 32 8 25 Q4 24 4 20 Z" fill="#8f6fae" stroke-width="3"/><ellipse cx="33" cy="9" rx="25" ry="5" fill="#4a3560" stroke-width="2.2"/><path d="M4 20 Q50 29 96 17 Q99 23 94 25 Q50 32 8 26 Q4 25 4 20 Z" fill="#f0a84a" stroke-width="2.4"/>
+      <g fill="#fff6e8" stroke-width="1.8"><circle cx="65" cy="9" r="4.2"/><circle cx="72.6" cy="10" r="4"/><circle cx="69" cy="5" r="3.6"/></g><g fill="#ffffff" stroke-width="1.6"><circle cx="78" cy="15" r="3.4"/><circle cx="88" cy="16" r="3"/></g></g><circle cx="78.6" cy="15.4" r="1.5" fill="${K}"/><circle cx="87.6" cy="16.4" r="1.4" fill="${K}"/>
+    </svg>`;
   return `<svg viewBox="0 0 100 30" aria-hidden="true" focusable="false">
     <ellipse cx="50" cy="17" rx="46" ry="11" fill="#7cc4ee" stroke="${K}" stroke-width="3"/>
     <ellipse cx="50" cy="13" rx="34" ry="5" fill="#a8dbf7"/>

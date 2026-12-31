@@ -1,55 +1,54 @@
-# Stan prac — event „Krytyczne Hu-hu” (gry fabularne, K40)
+# Stan prac — rozbudowa eventu „Krytyczne Hu-hu” (K44, K45, K46)
 
 Ten plik opisuje **tylko obecne zadanie** i służy do wznowienia pracy po przerwie. Aktualizujemy go po każdym etapie
-(razem z commitem etapu). Jest tu też krótki plan, więc event nie ma osobnego pliku z analizą. Poprzednie zadanie,
-„Pogotowie Duszkowe” i „Noc Żywych Warzyw”, jest skończone i opublikowane (`git show 8f343f8:Analizy/STAN_PRAC.md`).
+(razem z commitem etapu). Jest tu też krótki plan. Poprzednie zadanie, sam event „Krytyczne Hu-hu” (K40), jest skończone
+i opublikowane (`git show 3e98db8:Analizy/STAN_PRAC.md`).
 
-- Prośba właściciela słowo w słowo: `UWAGI_WLASCICIELA.md`, tabela „Prośby bieżące”, wiersz K40.
+- Prośba właściciela słowo w słowo: `UWAGI_WLASCICIELA.md`, tabela „Prośby bieżące”, wiersze K44–K48.
 - Stałe zasady pracy, testy i baza: `../docs/Documentation.md`, rozdz. „Stałe zasady pracy i decyzje”.
 
 ## Gdzie jesteśmy
 
-| Etap | Co                                                                                   | Stan |
-| ---- | ------------------------------------------------------------------------------------ | ---- |
-| 1    | Dane eventu i silnik: szukanie w dziewięciu grach, zadanie `sesja` robione w Dziupli | ✅   |
-| 2    | Zasady czterech gier (kostki), teksty przygód, stół z rzucaniem kostek               | ✅   |
-| 3    | Rysunki, strój, złota k20 do Dziupli z „rzutem dnia”; podgląd dla właściciela        | ✅   |
-| 4    | Finał z Kalendarzem                                                                  | ✅   |
-| 5    | Testy, dokumentacja, instrukcje, `gotowy: true`, publikacja                          | ✅   |
-| 6    | Atlas grafik w osobnym commicie                                                      | ✅   |
+| Etap | Co                                                                                     | Stan |
+| ---- | -------------------------------------------------------------------------------------- | ---- |
+| 1    | Silnik: zadania dodatku, zapis w połowie przygody, nagroda za dodatek                  | ✅   |
+| 2    | Teksty: trzy nowe przygody, nowe sceny z rozdrożem, nowi bohaterowie, talenty, rozmowy | ✅   |
+| 2b   | K46: własny pomysł i własna kwestia każdej postaci w każdej scenie, różne szanse       | ✅   |
+| 3    | Rysunki; podgląd dla właściciela                                                       | ⏳   |
+| 4    | Testy, dokumentacja, instrukcje, publikacja                                            |      |
+| 5    | Atlas grafik w osobnym commicie                                                        |      |
 
-**Zadanie skończone i opublikowane 2026-12-31** (`sowiegry-v35`). Event jest wyłączony, dopóki właściciel nie włączy go w
-panelu admina.
+## Najważniejsze: gracz jest w połowie tego eventu
 
-## Najważniejsze: gra jest na produkcji i gracz cały czas gra
-
-1. Zapis gracza jest najważniejszy: zdobyte nagrody i postęp wcześniejszych eventów muszą zostać.
-2. Event trafił na `main` z `gotowy: true` po zielonych pełnych testach. Rules bez zmian.
-3. Eventy włącza tylko właściciel w panelu admina, naraz trwa jeden (K23).
+1. Nic, co gracz ma, nie może zniknąć ani się zablokować: znalezione rzeczy, gwiazdki, 13 zadań i droga do finału zostają
+   takie same. Nowe przygody to **dodatek**: nie liczą się do 13 i nie zatrzymują Złotej k20 ani Kalendarza.
+2. **Na `main` dopiero po zgodzie właściciela** (K46): całość czeka na gałęzi roboczej, a właściciel zadba, żeby gracz miał w
+   chwili publikacji wyłączoną grę. Wcześniej pełne testy na zielono. Rules bez zmian.
+3. Równolegle inna sesja poprawia wydajność (Sowie Trójki, Sowie Tory): nie ruszamy tych plików, a przed wypchnięciem
+   łączymy najnowszy `main`.
 4. Sprawdzanie tylko na emulatorze Firestore (`demo-sowiegry`) albo z `?cloud=memory`. Nigdy na bazie produkcyjnej.
 
-## Plan: „Krytyczne Hu-hu” (event `mistrz`)
+## Plan
 
-- **Pomysł:** Mistrzem Gry jest Koza Kamerdyner (uwaga właściciela). Zna wszystkie zasady, a potwory zapowiada jak gości na
-  balu. Przed sesją przewietrzyła pokój i przeciąg porwał kostki i podręczniki do gier. Sowiedźmin i Niekciej już siedzą przy
-  stole. Trzeba znaleźć rzeczy i naprawdę zagrać. Koza Kamerdyner zostaje jedyną czarno-białą postacią (K32).
-- **Styl:** nawiązania do znanych gier fabularnych są czytelne dla kogoś, kto w nie grał, ale nazwy, teksty i rysunki są
-  własne, bo strona jest publiczna. Pilnuje tego test.
-- **Cztery przygody, każda z własnymi zasadami kostek i gościem przy stole.** Kolejność wybiera gracz:
+- **Trzy nowe przygody** (razem siedem), z własnymi zasadami kostek i nazwami:
 
-| Przygoda              | Świat                       | Rzeczy do znalezienia (gra)                  | Zasada                                             | Gość            |
-| --------------------- | --------------------------- | -------------------------------------------- | -------------------------------------------------- | --------------- |
-| Neurosowa, edycja 1,5 | pustkowia i bunt maszyn     | podręcznik (Ucieczka), trzy k20 (Tory)       | 3k20, potrzebne dwa sukcesy, punkty wprawy         | Sowa Cyberpunk  |
-| Wypad 2½              | schron i dawna przyszłość   | podręcznik (Farma), Hu-hu Cola (Fiolki)      | szansa w procentach, C.E.L.U.J., punkty akcji      | Sowa Postapo    |
-| Młotek Fantasy        | mroczne średniowiecze       | podręcznik (Ogrody), dwie k10 (Łącz i Hoduj) | k100, cyfry można odwrócić; bohatera losuje tabela | Sowa Czarodziej |
-| Młotek 40 000         | jeszcze mroczniejszy kosmos | podręcznik (Chmury), wiadro k6 (Trójki)      | garść k6: trafienie, zranienie, ochrona            | Sowa Duszkołap  |
+| Przygoda               | Świat                                                                      | Rzeczy do znalezienia (gra)                       | Zasada                                                         | Gość           |
+| ---------------------- | -------------------------------------------------------------------------- | ------------------------------------------------- | -------------------------------------------------------------- | -------------- |
+| Lochy i Smoczki        | klasyczne lochy; mała smoczyca zgubiła smoczek                             | podręcznik (Tory), dwie k20 (Pupil)               | dwie k20, liczy się wyższa, plus premia; bard może dorzucić k6 | Sowa Alchemik  |
+| Zew Kapciulhu          | mgliste miasteczko i ktoś, kto śpi na dnie bez kapcia                      | podręcznik (Ucieczka), wielki mokry kapeć (Farma) | k100 z drugą kostką dziesiątek, rzut można „forsować”          | Babcia Uszatka |
+| Sowampir: Przebieranki | nocne miasto, w którym nikt nie może się dowiedzieć, że sowampiry istnieją | podręcznik (Chmury), barszcz (Fiolki)             | garść k10, sukces od 6; siła woli przerzuca trzy kostki        | dr Pawcio      |
 
-- **Przygoda:** wybór bohatera (cechy S.O.W.A.: Siła, Odwaga, Wdzięk, Apetyt), trzy sceny, w każdej trzy pomysły do wyboru
-  i rzut kostkami palcem. Nieudany rzut też prowadzi dalej, tylko śmieszniej. Dwa „piórka fuksa” pozwalają rzucić jeszcze raz.
-  Skończoną przygodę można zagrać ponownie.
-- **Złota k20:** po czterech przygodach okazuje się, że wysiaduje ją Sowi Pupil, bo myśli, że to jajko.
-- **Finał:** największy potwór gier fabularnych, czyli Kalendarz. Trzeba przekonać całą drużynę do wspólnego terminu.
-- **Nagrody na zawsze:** strój „Sowa Mistrz Gry” i „Złota k20” do Dziupli; stuknięta raz dziennie losuje wróżbę („rzut dnia”).
+- **Nowe sceny i rozdroże:** każda przygoda ma sześć scen: początek, cztery w środku i finał. Jedna sesja to początek, dwie sceny
+  wybrane na rozdrożu i finał. Najpierw pokazują się miejsca, których gracz nie widział.
+- **Więcej postaci:** sześć w każdej przygodzie (było trzy), a każda ma talent do użycia raz na przygodę.
+- **Więcej rozmów:** cztery pomysły w scenie (było trzy), „Zagadaj” z trzema odpowiedziami, które podnoszą cechę, odpowiedzi na
+  powitanie gościa i większa pula argumentów w Kalendarzu.
+- **Każda postać gra inaczej (K46):** w każdej scenie bohater ma własny pomysł (zamiast wspólnego na tę samą cechę) i własną
+  kwestię w rozmowie, która zawsze się udaje. Wspólne odpowiedzi mogą się nie udać. Szansa jest na przycisku: cecha 1 to około
+  30%, 3 — około 65%, 5 — około 90%, więc silnemu łatwo iść siłą, a trudno coś wyprosić.
+- **Młotek Fantasy (K48):** profesję nadal się losuje, ale po trzecim losowaniu można ją też wybrać.
+- **Zapis w połowie przygody:** po każdej scenie; wrócić można do tego samego miejsca.
+- **Nagroda za dodatek:** kapeć Kapciulhu jako miejsce Sówki w Dziupli, na zawsze.
 
 ## Znane luki w zapisie
 

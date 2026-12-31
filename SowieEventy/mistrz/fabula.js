@@ -23,7 +23,10 @@ export const FABULA = Object.freeze({
     wroc: "Odłóż na półkę",
     sesja: "Zagraj!",
     sesjaJeszczeRaz: "Jeszcze raz",
+    sesjaDalej: "Gram dalej",
     czekaSesja: "Wszystko leży na stole. Drużyna już podjada paluszki.",
+    nowosc: "Nowość! Trzy nowe przygody",
+    dodatek: "Dodatek",
   }),
 
   dymek: "Hu-hu! Ktoś stoi za oknem z tacą. Na tacy są kostki!",
@@ -73,6 +76,24 @@ export const FABULA = Object.freeze({
       zadania: ["zlota-k20"],
       czeka: "Jednej kostki brakuje na tacy. Tej najważniejszej. Poszukamy jej po czterech przygodach.",
     },
+    {
+      tytul: "Lochy i Smoczki",
+      opis: "Dodatek do kampanii. Zagraj, kiedy chcesz: przed zakończeniem albo po nim.",
+      zadania: ["ksiega-lochy", "kostki-smoczki", "sesja-lochy"],
+      czeka: "",
+    },
+    {
+      tytul: "Zew Kapciulhu",
+      opis: "Dodatek. Mgła, kapelusze i ktoś, komu marznie stopa.",
+      zadania: ["ksiega-kapciulhu", "kapec", "sesja-kapciulhu"],
+      czeka: "",
+    },
+    {
+      tytul: "Sowampir: Przebieranki",
+      opis: "Dodatek. Nocne miasto, peleryny i bardzo dużo barszczu.",
+      zadania: ["ksiega-sowampir", "barszcz", "sesja-sowampir"],
+      czeka: "",
+    },
   ]),
 
   // Strony podręczników („Czytaj” przy znalezionej książce).
@@ -101,6 +122,24 @@ export const FABULA = Object.freeze({
         "Zasady są proste i mieszczą się w czterdziestu tomach. W razie sporu rację ma osoba, która dłużej malowała figurki. Błogosławiony, kto ma wolny czwartek.",
       od: "Dopisek: figurek nie lizać. Za późno. K. Kamerdyner",
     }),
+    "ksiega-lochy": Object.freeze({
+      do: "Lochy i Smoczki, strona 20: Jak dzielić skarb",
+      tekst:
+        "Najpierw dzielimy złoto. Potem się obrażamy. Potem ktoś oddaje swoje złoto za kolację dla wszystkich i znowu jesteśmy drużyną. Smoczków nie dzielimy, bo to niehigieniczne.",
+      od: "Dopisek: smoczek w sosie własnym wart grzechu. K. Kamerdyner",
+    }),
+    "ksiega-kapciulhu": Object.freeze({
+      do: "Zew Kapciulhu, strona 13: Punkty Poczytności",
+      tekst:
+        "Zaczynasz z pięćdziesięcioma. Tracisz jeden, gdy zobaczysz mackę, a zyskujesz dwa, gdy ją pogłaszczesz. Przy zerze idziesz spać. To nie kara. To najlepsza część gry.",
+      od: "Dopisek: strona 14 smakuje jeziorem. K. Kamerdyner",
+    }),
+    "ksiega-sowampir": Object.freeze({
+      do: "Sowampir: Przebieranki, strona 1: Wielka Zasada",
+      tekst:
+        "Nikt nie może się dowiedzieć, że jesteś sowampirem. Peleryna jest dozwolona, bo to moda. Kły są dozwolone, bo to uśmiech. Pianie o świcie proszę tłumaczyć budzikiem.",
+      od: "Dopisek: plama na okładce to barszcz. Była. K. Kamerdyner",
+    }),
   }),
 
   // Stół w Dziupli (stol.js).
@@ -108,16 +147,54 @@ export const FABULA = Object.freeze({
     mistrz: KOZA,
     siadamy: "Siadamy!",
     wybierz: "Kim grasz?",
+    talent: "Talent",
+    raz: "raz w przygodzie, bez rzutu",
+    // Zaczęta przygoda: czeka od miejsca, w którym gracz wstał od stołu.
+    herbata: "Herbata jeszcze ciepła, kostki leżą tak, jak leżały. Nic nie lizałam. Prawie. Gramy dalej?",
+    gramDalej: "Gram dalej",
+    odPoczatku: "Od początku",
     losuj: "Rzuć k10 na profesję",
     losujJeszcze: "Jeszcze raz, nikt nie patrzył",
+    wybierzSam: "Wybierz postać",
     wylosowano: "Tabela profesji mówi:",
     gram: "Gram!",
     scena: "Scena",
     coRobisz: "Co robisz?",
+    // Rozdroże między scenami i rozmowa w scenie.
+    rozdroze: Object.freeze([
+      "Droga się rozdziela. Drużyna oczywiście chce iść w obie strony naraz. Którędy?",
+      "Znowu rozdroże. Rysowałam tę mapę sama, więc proszę mnie nie winić. Którędy?",
+    ]),
+    ktoredy: "Którędy?",
+    nowe: "nowe",
+    zagadaj: "Zagadaj",
+    odpowiedz: "Co odpowiadasz?",
+    premia: "+1 w tej scenie",
+    bezPremii: "Bez premii. Rzut i tak przed Tobą.",
+    twojPomysl: "Tylko Ty:",
+    twojaKwestia: "Tylko Ty:",
     rzuc: "Rzuć!",
     rzucZnowu: "Rzuć tym, co zostało",
     rzucPalcem: "Pstryknij kostki palcem albo stuknij „Rzuć!”.",
     rzucEkran: "Stuknij „Rzuć!”, a Sów-Boy policzy resztę.",
+    wypadlo: "Wypadło",
+    trudnosc: "Trudność",
+    premiaCechy: "Premia",
+    razem: "Razem",
+    sukcesy: "Sukcesy",
+    // Ratunek, który ma każda z trzech gier dodatku — raz na rzut: przycisk i zdanie, gdy kostki się toczą.
+    ratunek: Object.freeze({
+      lochy: Object.freeze({
+        tekst: "Niech bard zagra (k6)",
+        zdanie: "Niekciej gra na ukulele i śpiewa: „Nie kce mi się”.",
+      }),
+      kapciulhu: Object.freeze({ tekst: "Rzuć na siłę", zdanie: "Wszystkie kostki jeszcze raz! Na dnie ktoś ziewa." }),
+      sowampir: Object.freeze({
+        tekst: "Siła woli",
+        zdanie: "Peleryna w górę, broda w górę. Słabe kostki jeszcze raz!",
+      }),
+    }),
+    glod: "Burczy! Cała sala patrzy, czyj to brzuch.",
     prog: "Próg",
     szansa: "Szansa",
     dobre: "Dobre kostki",
@@ -145,6 +222,7 @@ export const FABULA = Object.freeze({
     suchy: "Język mam już suchy jak wiór. Proszę herbaty i grać dalej.",
     punkty: "Punkty doświadczenia",
     udaneSceny: "Udane sceny",
+    poznane: "Poznane miejsca",
     wroc: "Wróć do kampanii",
     jeszczeRaz: "Zagraj jeszcze raz",
   }),
@@ -179,7 +257,8 @@ export const FABULA = Object.freeze({
     premia: "Drużyna się waha: +5 do następnego rzutu.",
     dalej: "Kto następny?",
     ostatni: "A teraz TY!",
-    // Kto siada do stołu: wymówka i trzy argumenty (`prog` — tyle trzeba wyrzucić na złotej k20).
+    // Kto siada do stołu: wymówka i pięć argumentów, z których gracz widzi trzy wylosowane (`prog` — tyle trzeba wyrzucić
+    // na złotej k20).
     druzyna: Object.freeze([
       {
         id: "sowiedzmin",
@@ -189,6 +268,8 @@ export const FABULA = Object.freeze({
           { tekst: "Zabierz bazyliszka ze sobą", prog: 6, tak: "Hu. Zawsze chciał grać bardem. Przyjdziemy." },
           { tekst: "Zagrasz sobą", prog: 8, tak: "Sobą? Hu. Wreszcie ktoś, kogo rozumiem." },
           { tekst: "Zapłacimy", prog: 5, tak: "Trzeba było od tego zacząć." },
+          { tekst: "Koniowi też damy krzesło", prog: 4, tak: "Hu. Koń gra lepiej ode mnie. Będzie." },
+          { tekst: "Będą pierogi", prog: 3, tak: "Hu. Srebrny widelec czy stalowy?" },
         ]),
         nie: "Hu.",
       },
@@ -200,6 +281,8 @@ export const FABULA = Object.freeze({
           { tekst: "U nas jest pralka", prog: 4, tak: "Z wirowaniem? Będę godzinę wcześniej." },
           { tekst: "Weź pranie, złożymy razem", prog: 7, tak: "Składacie skarpetki w pary? Wzruszyłam się." },
           { tekst: "Będzie ciepła zupa", prog: 9, tak: "Ciepła. I zupa. Pamiętam takie rzeczy." },
+          { tekst: "Płacimy kapslami", prog: 5, tak: "Niebieskimi? Biorę dwa krzesła." },
+          { tekst: "Mamy zapasowe skarpetki", prog: 6, tak: "Nieprane? To znaczy: nowe?! Już idę." },
         ]),
         nie: "A jak ktoś mi zajmie sznurek?",
       },
@@ -211,6 +294,8 @@ export const FABULA = Object.freeze({
           { tekst: "Kapcie są u nas", prog: 5, tak: "Tu są?! Szukałam ich od marca!" },
           { tekst: "Zgłaszam ducha pod stołem", prog: 7, tak: "Przyjmuję zgłoszenie. Przyjadę z kostkami." },
           { tekst: "Babcia pozwoliła", prog: 6, tak: "Babcia? Na piśmie? No to jestem." },
+          { tekst: "Gramy przy zapalonej lampce", prog: 4, tak: "Przy lampce mogę nawet do dziesiątej!" },
+          { tekst: "Duchy też zagrają", prog: 8, tak: "One? Dobrze. Tylko niech nie przenikają przez kostki." },
         ]),
         nie: "Muszę zapytać babcię.",
       },
@@ -222,6 +307,8 @@ export const FABULA = Object.freeze({
           { tekst: "Przecież już tu leżysz", prog: 2, tak: NIEKCIEJ },
           { tekst: "Nie musisz nic robić", prog: 3, tak: NIEKCIEJ },
           { tekst: "Obok będzie koc", prog: 2, tak: NIEKCIEJ },
+          { tekst: "Zagrasz kamieniem", prog: 2, tak: NIEKCIEJ },
+          { tekst: "Rzucimy za Ciebie", prog: 3, tak: NIEKCIEJ },
         ]),
         nie: NIEKCIEJ,
         dopisek: "Zapisuję: przyjdzie. A właściwie zostanie.",
@@ -269,4 +356,8 @@ export const FABULA = Object.freeze({
   zaloz: "Załóż płaszcz",
   zalozony: "Sówka nosi strój Sowy Mistrza Gry.",
   postaw: "Postaw Złotą k20",
+
+  nagrodaDodatku:
+    "Trzy dodatkowe przygody rozegrane! Kapciulhu dziękuje i oddaje Sówce swój stary kapeć. Wysuszony, wyczesany i na zawsze.",
+  postawDodatek: "Postaw Kapeć Kapciulhu",
 });

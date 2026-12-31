@@ -2,7 +2,8 @@
 // Sterowanie (który event działa i która to edycja) pisze admin w sowiegry/meta — shared/sowie-cloud.js, `cloud.eventy`.
 // Postęp gracza jest w profilu:
 //   profil.eventy.postep.<event>.e<edycja> = { start, wskazowki: { <id>: czas }, liczniki: { <id>: { baza, zrobione } },
-//                                              proby: { <id>: liczba }, wyniki: { <id>: liczba }, final }
+//                                              proby: { <id>: liczba }, wyniki: { <id>: liczba },
+//                                              stoly: { <sesja>: { poznane: { <scena>: czas }, gra: tekst } }, final }
 //   profil.eventy.nagrody = { "skorka:noir": czas, "gra:fiolki": czas } — na zawsze, poza edycjami.
 // „Powtórz od nowa” zwiększa numer edycji, więc postęp zaczyna się od zera, a stare edycje i nagrody zostają.
 import { eventById } from "../rejestr.js";
@@ -17,7 +18,7 @@ const calkowita = (value) => Math.floor(Number(value) || 0);
 /** Klucz edycji w zapisie: 2 → „e2” (same cyfry baza mogłaby pomylić z tablicą). */
 export const kluczEdycji = (edycja) => `e${edycja}`;
 
-/** Zapisany postęp edycji z wartościami domyślnymi: { start, wskazowki, liczniki, proby, wyniki, final }. */
+/** Zapisany postęp edycji z wartościami domyślnymi: { start, wskazowki, liczniki, proby, wyniki, stoly, final }. */
 export function postepEdycji(profil, id, edycja) {
   const raw = obiekt(obiekt(obiekt(obiekt(profil?.eventy).postep)[id])[kluczEdycji(edycja)]);
   return {
@@ -26,6 +27,7 @@ export function postepEdycji(profil, id, edycja) {
     liczniki: { ...obiekt(raw.liczniki) },
     proby: { ...obiekt(raw.proby) },
     wyniki: { ...obiekt(raw.wyniki) },
+    stoly: { ...obiekt(raw.stoly) },
     final: czas(raw.final),
   };
 }
@@ -50,14 +52,22 @@ export const czyOtwarte = (zadanie, postep) => (zadanie.po || []).every((id) => 
 
 /**
  * Zadania, które widać w postępie („3 z 8”). Zadanie z polem `krok` tylko prowadzi do następnego (np. duszek wytropiony
- * w grze, a jeszcze niezłapany na strychu), więc się nie liczy.
+ * w grze, a jeszcze niezłapany na strychu), więc się nie liczy. Zadanie z polem `dodatek` jest dla chętnych: ma własny
+ * postęp, nie zatrzymuje finału i można je zrobić także po nim.
  */
-export const liczone = (wskazowki) => wskazowki.filter((wskazowka) => !wskazowka.krok);
+export const liczone = (wskazowki) => wskazowki.filter((wskazowka) => !wskazowka.krok && !wskazowka.dodatek);
+
+/** Zadania dodatku: { ile, wszystkie, komplet } — `komplet` tylko wtedy, gdy event ma dodatek. */
+function postepDodatku(event, znalezione) {
+  const wszystkie = event.wskazowki.filter((wskazowka) => wskazowka.dodatek).length;
+  const ile = znalezione.filter((wskazowka) => wskazowka.dodatek).length;
+  return { ile, wszystkie, komplet: wszystkie > 0 && ile === wszystkie };
+}
 
 /**
  * Postęp śledztwa do pokazania: { start, final, znalezione (wskazówki w kolejności eventu), brakuje, dostepne (te
- * z brakujących, które są już otwarte), ile, wszystkie (oba bez zadań `krok`), komplet }. Nieznane identyfikatory
- * (np. z nowszej wersji) nie są liczone.
+ * z brakujących, które są już otwarte), ile, wszystkie (oba z `liczone`), komplet (wszystko poza dodatkiem), dodatek:
+ * { ile, wszystkie, komplet } }. Nieznane identyfikatory (np. z nowszej wersji) nie są liczone.
  */
 export function stanSprawy(event, profil, edycja) {
   const postep = postepEdycji(profil, event.id, edycja);
@@ -71,7 +81,8 @@ export function stanSprawy(event, profil, edycja) {
     dostepne: brakuje.filter((wskazowka) => czyOtwarte(wskazowka, postep)),
     ile: liczone(znalezione).length,
     wszystkie: liczone(event.wskazowki).length,
-    komplet: !brakuje.length,
+    komplet: brakuje.every((wskazowka) => wskazowka.dodatek),
+    dodatek: postepDodatku(event, znalezione),
   };
 }
 
@@ -129,6 +140,31 @@ export function dopiszWynik(profil, id, edycja, wskazowka, wynik) {
   wpisz(wezel, "wyniki", wskazowka, Math.max(calkowita(obiekt(wezel.wyniki)[wskazowka]), calkowita(wynik)));
 }
 
+/**
+ * Zapis w połowie sesji: { poznane: { <scena>: czas }, gra }. `gra` to stan przygody jako jeden tekst (JSON), żeby zapisy
+ * z dwóch telefonów nie zmieszały się w połowie; pusty tekst — nie ma czego kończyć. Popsuty zapis = pusty stół.
+ */
+export function stolSesji(postep, sesja) {
+  const raw = obiekt(postep.stoly[sesja]);
+  let gra = null;
+  try {
+    gra = raw.gra ? JSON.parse(raw.gra) : null;
+  } catch {
+    gra = null;
+  }
+  return { poznane: Object.keys(obiekt(raw.poznane)), gra: isObject(gra) ? gra : null };
+}
+
+/** Zapisuje stan przygody w połowie (`gra` albo null, gdy się skończyła) i poznane sceny (raz poznana zostaje). */
+export function zapiszStol(profil, id, edycja, sesja, { gra = null, poznane = [] }, teraz) {
+  const wezel = galaz(profil, id, edycja);
+  if (!isObject(wezel.stoly)) wezel.stoly = {};
+  if (!isObject(wezel.stoly[sesja])) wezel.stoly[sesja] = {};
+  const stol = wezel.stoly[sesja];
+  stol.gra = gra ? JSON.stringify(gra) : "";
+  for (const scena of poznane) if (!czas(obiekt(stol.poznane)[scena])) wpisz(stol, "poznane", scena, teraz);
+}
+
 /** Próg wskazówki rodzaju `bieg` po uldze za nieudane próby. */
 export function progBiegu(wskazowka, proby = 0) {
   const { ulga } = wskazowka;
@@ -155,8 +191,14 @@ export function zapiszLicznik(profil, id, edycja, wskazowka, licznik) {
   wpisz(galaz(profil, id, edycja), "liczniki", wskazowka, { ...licznik });
 }
 
+// Nagrody z listy, których gracz jeszcze nie ma.
+const brakujace = (profil, nagrody) => nagrody.filter((nagroda) => !czasNagrody(profil, nagroda));
+
 /** Nagrody eventu, których gracz jeszcze nie ma. */
-export const brakujaceNagrody = (profil, event) => event.nagrody.filter((nagroda) => !czasNagrody(profil, nagroda));
+export const brakujaceNagrody = (profil, event) => brakujace(profil, event.nagrody);
+
+/** Nagrody za dodatek (`nagrodyDodatku`), których gracz jeszcze nie ma. Event bez dodatku — pusta lista. */
+export const brakujaceDodatku = (profil, event) => brakujace(profil, event.nagrodyDodatku || []);
 
 /** Rozwiązanie sprawy: koniec edycji i nagrody na zawsze (pierwszy czas zostaje). */
 export function rozwiaz(profil, event, edycja, teraz) {
@@ -165,13 +207,17 @@ export function rozwiaz(profil, event, edycja, teraz) {
   dopiszNagrode(profil, event, teraz);
 }
 
-/** Dopisuje nagrody eventu, których gracz jeszcze nie ma. */
-export function dopiszNagrode(profil, event, teraz) {
-  for (const nagroda of brakujaceNagrody(profil, event)) {
-    if (!isObject(profil.eventy)) profil.eventy = {};
-    wpisz(profil.eventy, "nagrody", nagroda, teraz);
-  }
+// Wpisuje nagrody z listy na zawsze, poza edycjami.
+function wpiszNagrody(profil, nagrody, teraz) {
+  if (nagrody.length && !isObject(profil.eventy)) profil.eventy = {};
+  for (const nagroda of nagrody) wpisz(profil.eventy, "nagrody", nagroda, teraz);
 }
+
+/** Dopisuje nagrody eventu, których gracz jeszcze nie ma. */
+export const dopiszNagrode = (profil, event, teraz) => wpiszNagrody(profil, brakujaceNagrody(profil, event), teraz);
+
+/** Dopisuje nagrody za dodatek, których gracz jeszcze nie ma. */
+export const dopiszDodatku = (profil, event, teraz) => wpiszNagrody(profil, brakujaceDodatku(profil, event), teraz);
 
 /** Czy edycja rozwiązana w chwili `final` to powtórka — gracz miał już wszystkie nagrody wcześniej. */
 export const czyPowtorka = (profil, event, final) =>
@@ -196,8 +242,8 @@ export const moznaWlaczyc = (event, cloud) => Boolean(event.gotowy) || cloud?.mo
 
 /**
  * Podgląd bez bazy: `?cloud=memory&event=noir&wskazowki=3` — sprawa przyjęta i pierwsze 3 wskazówki znalezione (zapis
- * tylko w pamięci strony), razem z krokami, które do nich prowadzą. Bez `wskazowki` śledztwo zaczyna się od rozmowy
- * w Dziupli.
+ * tylko w pamięci strony), razem z krokami, które do nich prowadzą; po wszystkich liczonych idą zadania dodatku. Bez
+ * `wskazowki` śledztwo zaczyna się od rozmowy w Dziupli.
  */
 export function zastosujPodglad(cloud, teraz = Date.now()) {
   const podglad = cloud?.eventy?.podglad?.();
@@ -205,9 +251,10 @@ export function zastosujPodglad(cloud, teraz = Date.now()) {
   if (!dzialajacy || !Number.isInteger(podglad.wskazowki)) return;
   const { event, edycja } = dzialajacy;
   if (postepEdycji(cloud.profile(), event.id, edycja).start) return;
+  const kolejne = [...liczone(event.wskazowki), ...event.wskazowki.filter((wskazowka) => wskazowka.dodatek)];
   cloud.updateProfile((profil) => {
     przyjmij(profil, event.id, edycja, teraz);
-    for (const { id, po = [] } of liczone(event.wskazowki).slice(0, podglad.wskazowki))
+    for (const { id, po = [] } of kolejne.slice(0, podglad.wskazowki))
       for (const zadanie of [...po, id]) dopiszWskazowke(profil, event.id, edycja, zadanie, teraz);
   });
 }

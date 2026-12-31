@@ -18,7 +18,14 @@ const KOLORY = Object.freeze({
   bialy: ["#ffffff", "#ffffff"],
   czerwony: ["#e8465a", "#ff8d9b"],
   zloto: ["#f0b429", "#ffe08a"],
+  glebina: ["#2f7f8f", "#a6e0dc"],
+  mul: ["#7fa653", "#d6ebb0"],
+  noc: ["#5b4a8a", "#cdbff2"],
+  barszcz: ["#c22f55", "#ffb3c4"],
 });
+// Kostki k10 w tych kolorach to dziesiątki („70”), a w tych — zwykłe liczby od 1 do 10; pozostałe pokazują jedności (0–9).
+const DZIESIATKI = new Set(["roz", "glebina", "mul"]);
+const OD_JEDEN = new Set(["noc", "barszcz"]);
 
 /** Rysunek kostki (64 × 64) z wartością; `w` = 0 — kostka jeszcze nierzucona. */
 export function rysunekKostki({ rodzaj, kolor }, w) {
@@ -26,14 +33,22 @@ export function rysunekKostki({ rodzaj, kolor }, w) {
   if (rodzaj === "k6")
     return k6(32, 32, 24, ciemny, Math.min(6, Math.max(1, w || 1)), 0, kolor === "czerwony" ? "#ffffff" : undefined);
   // Dziesiątki mają dwie cyfry („70”), jedności jedną.
-  if (rodzaj === "k10") return k10(32, 32, 28, ciemny, jasny, kolor === "roz" ? `${w}0` : `${w}`);
+  if (rodzaj === "k10")
+    return k10(
+      32,
+      32,
+      28,
+      ciemny,
+      jasny,
+      DZIESIATKI.has(kolor) ? `${w}0` : OD_JEDEN.has(kolor) ? `${w || 10}` : `${w}`,
+    );
   return k20(32, 32, 28, ciemny, jasny, w || "?");
 }
 
 const SCIANKI = { k6: 6, k10: 10, k20: 20 };
-const losowaScianka = (rodzaj) => {
+const losowaScianka = ({ rodzaj, kolor }) => {
   const wartosc = 1 + Math.floor(Math.random() * SCIANKI[rodzaj]);
-  return rodzaj === "k10" ? wartosc - 1 : wartosc;
+  return rodzaj === "k10" && !OD_JEDEN.has(kolor) ? wartosc - 1 : wartosc;
 };
 const srodek = (kostka, w) =>
   `<svg viewBox="0 0 64 64" aria-hidden="true" focusable="false">${rysunekKostki(kostka, w)}</svg>`;
@@ -41,13 +56,15 @@ const srodek = (kostka, w) =>
 // Wielkość kostki (px) zależnie od rodzaju, liczby kostek i szerokości tacy.
 function bok(rodzaj, ile, szerokosc) {
   if (rodzaj === "k6") return Math.round(Math.max(32, Math.min(46, szerokosc / (ile > 10 ? 8.6 : 7.4))));
+  // Garść k10 (Sowampir): pięć w rzędzie.
+  if (ile > 3) return Math.round(Math.min(60, szerokosc / 5.6));
   return Math.round(ile === 1 ? Math.min(104, szerokosc / 3) : Math.min(84, szerokosc / 3.8));
 }
 
 /**
  * createTaca(miejsce, { sound, stukniecie(index), rzut(impuls) }) — `stukniecie` po dotknięciu kostki, `rzut` po pstryknięciu
- * palcem po tacy ({ x, y } — kierunek i siła). → { ustaw(kostki), rzuc(ktore, kostki, impuls), odswiez(kostki),
- * poliz(ktore), destroy() }; `rzuc` i `poliz` zwracają obietnicę końca ruchu.
+ * palcem po tacy ({ x, y } — kierunek i siła). → { ustaw(kostki), wyloz(kostki), rzuc(ktore, kostki, impuls),
+ * odswiez(kostki), poliz(ktore), destroy() }; `rzuc` i `poliz` zwracają obietnicę końca ruchu.
  */
 export function createTaca(miejsce, { sound = () => {}, stukniecie = () => {}, rzut = () => {} }) {
   miejsce.innerHTML = `<div class="se-taca" data-taca><div class="se-taca-kostki"></div><div class="se-lizawka" aria-hidden="true" hidden></div></div>`;
@@ -78,7 +95,7 @@ export function createTaca(miejsce, { sound = () => {}, stukniecie = () => {}, r
 
   // Opis kostki dla czytnika ekranu.
   const opis = ({ rodzaj, kolor, wartosc, dobra }) =>
-    `${rodzaj}${rodzaj === "k10" ? (kolor === "roz" ? ", dziesiątki" : ", jedności") : ""}: ${wartosc}${dobra ? ", dobra" : ""}`;
+    `${rodzaj}${rodzaj !== "k10" ? "" : DZIESIATKI.has(kolor) ? ", dziesiątki" : kolor === "barszcz" ? ", głodna" : OD_JEDEN.has(kolor) ? "" : ", jedności"}: ${wartosc}${dobra ? ", dobra" : ""}`;
 
   function odswiez(kostki) {
     kostki.forEach((kostka, index) => {
@@ -131,13 +148,15 @@ export function createTaca(miejsce, { sound = () => {}, stukniecie = () => {}, r
       return;
     }
     const { w, h } = wymiary();
+    // Kostka barda (`odlozona`) nie zajmuje miejsca w rzędzie, dopóki nie wejdzie do gry.
+    const leza = kostki.filter((kostka) => !kostka.odlozona).length;
     ciala = kostki.map((kostka, index) => {
       const node = document.createElement("button");
       node.type = "button";
       node.className = "se-kostka";
       node.dataset.kostka = String(index);
       node.setAttribute("aria-label", `${kostka.rodzaj}, czeka na rzut`);
-      const rozmiar = bok(kostka.rodzaj, kostki.length, w);
+      const rozmiar = bok(kostka.rodzaj, leza, w);
       node.style.width = `${rozmiar}px`;
       node.style.height = `${rozmiar}px`;
       const obraz = document.createElement("span");
@@ -145,9 +164,9 @@ export function createTaca(miejsce, { sound = () => {}, stukniecie = () => {}, r
       node.addEventListener("click", () => stukniecie(index));
       pole.append(node);
       const wRzedzie = Math.max(1, Math.floor(w / (rozmiar * 1.05)));
-      const rzedy = Math.ceil(kostki.length / wRzedzie);
+      const rzedy = Math.ceil(leza / wRzedzie);
       const rzad = Math.floor(index / wRzedzie);
-      const wTymRzedzie = Math.min(wRzedzie, kostki.length - rzad * wRzedzie);
+      const wTymRzedzie = Math.max(1, Math.min(wRzedzie, leza - rzad * wRzedzie));
       const cialo = {
         node,
         obraz,
@@ -161,9 +180,16 @@ export function createTaca(miejsce, { sound = () => {}, stukniecie = () => {}, r
         rzucona: false,
       };
       twarz(cialo, kostka.rodzaj === "k6" ? 1 + (index % 6) : kostka.rodzaj === "k10" ? 0 : 0);
+      if (kostka.odlozona) Object.assign(cialo, { x: w / 2, y: cialo.r });
+      node.classList.toggle("is-odlozona", Boolean(kostka.odlozona));
       ulozone(cialo);
       return cialo;
     });
+  }
+
+  /** Kostki, które dopiero wchodzą do gry (k6 barda), pojawiają się na tacy; pozostałe zostają, jak leżały. */
+  function wyloz(kostki) {
+    kostki.forEach((kostka, index) => ciala[index]?.node.classList.toggle("is-odlozona", Boolean(kostka.odlozona)));
   }
 
   // Liczba na Sów-Boyu kręci się coraz wolniej.
@@ -238,7 +264,7 @@ export function createTaca(miejsce, { sound = () => {}, stukniecie = () => {}, r
             cialo.droga += predkosc * dt;
             if (cialo.droga > 34) {
               cialo.droga = 0;
-              twarz(cialo, losowaScianka(cialo.kostka.rodzaj));
+              twarz(cialo, losowaScianka(cialo.kostka));
             }
           }
           if (predkosc < 16) Object.assign(cialo, { vx: 0, vy: 0 });
@@ -327,6 +353,7 @@ export function createTaca(miejsce, { sound = () => {}, stukniecie = () => {}, r
 
   return Object.freeze({
     ustaw,
+    wyloz,
     rzuc,
     odswiez,
     poliz,

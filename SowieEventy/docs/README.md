@@ -17,7 +17,7 @@ nagrody masz dalej.
 
 ## Kto liże cukierki?
 
-Sowa Noir, detektywka w kapeluszu, szuka tego, kto w Dziupli liże cukierki i odkłada je z powrotem. Do znalezienia jest
+Sowa Noir, detektyw w kapeluszu, szuka tego, kto w Dziupli liże cukierki i odkłada je z powrotem. Do znalezienia jest
 siedem wskazówek, po jednej w każdej grze. Nie trzeba grać daleko, wystarczy kilka plansz.
 
 - W **Sowiej Ucieczce**, **Sowich Torach** i **Sowie w Chmurach** wskazówka leży na trasie. Przegapiona pojawi się znowu

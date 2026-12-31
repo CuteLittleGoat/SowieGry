@@ -133,6 +133,7 @@ export const FREE_DECOR = Object.freeze([
   goal("miejsce:hustawka", "Huśtawka", [["jumperHeight", 750]], "Wzleć na 750 m w Sowie w Chmurach"),
   goal("miejsce:hamak", "Hamak", [["ogrodyChapters", 10]], "Ukończ 10 rozdziałów Sowich Ogrodów"),
   goal("miejsce:grzybek", "Fotel-grzybek", [["ogrodyChapters", 16]], "Dojdź do Muchomora w Sowich Ogrodach"),
+  nagroda("miejsce:kapec", "Kapeć Kapciulhu", "Nagroda za dodatek do Sowiego Eventu „Krytyczne Hu-hu”"),
 
   start("dywan:rozowy", "Różowy"),
   goal("dywan:monstera", "Liść Monstery", [["ogrodyLeaves", 5000]], "Zbierz 5000 liści w Sowich Ogrodach"),

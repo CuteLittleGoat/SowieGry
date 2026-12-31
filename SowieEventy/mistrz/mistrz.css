@@ -70,7 +70,6 @@
 }
 
 /* --- bohaterowie --- */
-.se-bohaterowie,
 .se-pomysly {
   display: grid;
   gap: 8px;
@@ -94,9 +93,43 @@
   text-align: left;
 }
 
-button.se-bohater,
-.se-pomysl {
+/* Sześć postaci do wyboru: stuknięta pokazuje swoją kartę nad nimi. */
+.se-postacie {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.se-postac {
+  height: 88px;
+  padding: 0;
+  border: 2px solid var(--kontur);
+  border-radius: 14px;
+  background: #cfe4ff;
   cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.se-postac svg {
+  display: block;
+  overflow: visible;
+  height: 68px;
+  width: 68px;
+  margin: 12px auto 0;
+}
+
+.se-postac[aria-pressed="true"] {
+  background: #ffe08a;
+  box-shadow: 0 0 0 3px #ffc933;
+}
+
+/* Karta ma stałą wysokość, żeby postacie pod nią nie skakały. */
+.se-bohater.is-karta {
+  min-height: 150px;
+}
+
+.se-talent b {
+  color: #8a2c46;
 }
 
 .se-bohater-obraz {
@@ -157,11 +190,12 @@ button.se-bohater,
 /* --- pomysły --- */
 .se-pomysl {
   display: grid;
+  cursor: pointer;
   grid-template-columns: 34px 1fr auto;
   gap: 8px;
   align-items: center;
   min-height: 48px;
-  padding: 5px 12px 5px 6px;
+  padding: 5px 6px;
   border: 2px solid var(--kontur);
   border-radius: 14px;
   background: #fff8ea;
@@ -184,13 +218,162 @@ button.se-bohater,
   font-size: 18px;
 }
 
-.se-pomysl small {
+/* Pomysł i kwestia, które ma tylko ta postać; cecha podniesiona rozmową. */
+.se-pomysl.is-wlasny {
+  background: #fff0b8;
+}
+
+.se-pomysl em {
+  display: block;
+  color: #8a2c46;
   font-weight: 500;
   font-size: 13px;
+  font-style: normal;
+}
+
+.se-pomysl.is-lepszy > b {
+  background: #8fdc8a;
+}
+
+/* Żart na powitanie: bez litery i bez szansy. */
+.se-pomysl.is-zart {
+  grid-template-columns: 1fr;
+  padding-left: 14px;
+}
+
+/* Szansa: procent i słowo pod nim; kolor od „pewniak” do „szaleństwo”. */
+.se-pomysl .se-szansa {
+  display: grid;
+  justify-items: center;
+  min-width: 78px;
+  box-sizing: border-box;
+  padding: 3px 6px;
+  border-radius: 9px;
+  background: #ffd0c4;
+  font-weight: 500;
+  font-size: 13px;
+  line-height: 1.15;
   white-space: nowrap;
 }
 
-:is(.se-bohater, .se-pomysl, .se-kostka):focus-visible {
+.se-pomysl .se-szansa b {
+  display: inline;
+  width: auto;
+  height: auto;
+  border: 0;
+  background: none;
+  font-size: 15px;
+}
+
+.se-pomysl .se-szansa[data-stopien="1"] {
+  background: #ffe6ad;
+}
+
+.se-pomysl .se-szansa[data-stopien="2"] {
+  background: #e2f3bd;
+}
+
+.se-pomysl .se-szansa[data-stopien="3"] {
+  background: #bdeab0;
+}
+
+/* Rozmowa i talent bohatera pod pomysłami. */
+.se-dodatki {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 8px;
+}
+
+.se-dodatki:empty {
+  display: none;
+}
+
+.se-dodatkowy {
+  min-height: 44px;
+  padding: 5px 10px;
+  border: 2px solid var(--kontur);
+  border-radius: 14px;
+  background: #d9ecff;
+  color: var(--kontur);
+  font:
+    700 14px/1.2 "Fredoka",
+    system-ui,
+    sans-serif;
+  cursor: pointer;
+}
+
+.se-dodatkowy.is-talent {
+  background: #ffc933;
+}
+
+.se-mistrz .se-kwestia.is-reakcja small {
+  display: block;
+  margin-top: 3px;
+  color: #8a2c46;
+  font-weight: 700;
+  font-size: 13px;
+}
+
+/* --- rozdroże --- */
+.se-drogi {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.se-droga {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 0 0 10px;
+  overflow: hidden;
+  border: 3px solid var(--kontur);
+  border-radius: 16px;
+  background: #fff8ea;
+  color: var(--kontur);
+  font:
+    500 14px/1.25 "Fredoka",
+    system-ui,
+    sans-serif;
+  text-align: center;
+  cursor: pointer;
+}
+
+.se-droga-obraz {
+  display: block;
+  border-bottom: 3px solid var(--kontur);
+}
+
+.se-droga-obraz svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.se-droga :is(strong, small) {
+  padding: 0 8px;
+}
+
+.se-droga strong {
+  font-size: 16px;
+}
+
+.se-droga small {
+  font-size: 14px;
+}
+
+.se-droga em {
+  display: inline-block;
+  padding: 1px 7px;
+  border-radius: 9px;
+  background: #e8465a;
+  color: #ffffff;
+  font-weight: 700;
+  font-size: 12px;
+  font-style: normal;
+}
+
+:is(.se-bohater, .se-postac, .se-pomysl, .se-dodatkowy, .se-droga, .se-kostka):focus-visible {
   outline: 3px solid #ffffff;
   outline-offset: 2px;
 }
@@ -539,6 +722,16 @@ button.se-bohater,
   width: 66px;
 }
 
+.se-wynik-sesji {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.se-wynik-sesji small {
+  font-size: 13px;
+}
+
 /* Mały telefon: niższa taca i ciaśniejsze napisy, żeby przyciski były od razu widoczne. */
 @media (max-height: 600px) and (orientation: portrait) {
   .se-mistrz .se-taca {
@@ -553,6 +746,75 @@ button.se-bohater,
 
   .se-mistrz .dz-sheet-body {
     gap: 8px;
+  }
+
+  .se-mistrz .se-postac {
+    height: 72px;
+  }
+
+  .se-mistrz .se-postac svg {
+    width: 54px;
+    height: 54px;
+  }
+
+  .se-mistrz .se-naglowek.is-losowanie ~ [data-taca-miejsce] .se-taca {
+    height: 122px;
+    min-height: 0;
+  }
+
+  .se-mistrz .se-kwestia {
+    min-height: 0;
+    padding: 8px 12px;
+  }
+
+  .se-mistrz .se-karta-postaci {
+    padding: 5px 10px;
+  }
+}
+
+/* Scena ma cztery pomysły i rozmowę, więc na niższych telefonach rysunek jest mniejszy, a przyciski ciaśniejsze. */
+@media (max-height: 760px) and (orientation: portrait) {
+  .se-mistrz[data-widok="sesja"] .se-scena:has(~ .se-pomysly:not(.is-rozmowa)) {
+    max-width: 300px;
+    margin-inline: auto;
+  }
+
+  .se-mistrz .se-pomysly {
+    gap: 6px;
+  }
+}
+
+@media (max-height: 660px) and (orientation: portrait) {
+  .se-mistrz[data-widok="sesja"] .se-scena:has(~ .se-pomysly:not(.is-rozmowa)) {
+    max-width: 210px;
+  }
+
+  .se-mistrz .se-pomysl {
+    min-height: 44px;
+    font-size: 14px;
+  }
+}
+
+/* Najmniejszy telefon (320 × 568): rysunek sceny jak znaczek, bo pod nim jest osiem rzeczy do przeczytania i stuknięcia. */
+@media (max-height: 600px) and (orientation: portrait) {
+  .se-mistrz[data-widok="sesja"] .se-scena:has(~ .se-pomysly:not(.is-rozmowa)) {
+    max-width: 124px;
+    border-width: 2px;
+  }
+
+  .se-mistrz .se-kwestia.is-scena {
+    padding: 6px 10px;
+    font-size: 14px;
+    line-height: 1.25;
+  }
+
+  .se-mistrz .se-pomysly {
+    gap: 5px;
+  }
+
+  .se-mistrz .se-pomysl {
+    min-height: 42px;
+    padding-block: 2px;
   }
 }
 
@@ -590,26 +852,66 @@ button.se-bohater,
     grid-row: 1;
   }
 
-  .se-mistrz .dz-sheet-body > :is(.se-naglowek:not(.is-losowanie), .se-bohaterowie) {
+  /* Scena, rozmowa i powitanie: rysunek i słowa po lewej, a pomysły i przyciski po prawej. */
+  .se-mistrz[data-widok="sesja"] .dz-sheet-body:has(> .se-pomysly) {
+    grid-template-rows: 152px auto 1fr;
+  }
+
+  .se-mistrz[data-widok="sesja"] .dz-sheet-body:has(> .se-pomysly) > .se-scena {
+    grid-row: 1;
+    justify-self: center;
+    width: 278px;
+  }
+
+  .se-mistrz[data-widok="sesja"] .dz-sheet-body:has(> .se-pomysly) > .se-kwestia {
+    grid-row: 2 / 4;
+    grid-column: 1;
+  }
+
+  .se-mistrz[data-widok="sesja"] .dz-sheet-body > .se-pomysly {
+    grid-row: 1 / 3;
+  }
+
+  .se-mistrz[data-widok="sesja"] .dz-sheet-body > .se-pomysly ~ :is(.se-dodatki, .se-przyciski) {
+    grid-row: 3;
+  }
+
+  .se-mistrz .dz-sheet-body > :is(.se-naglowek:not(.is-losowanie), .se-kwestia:has(+ .se-drogi), .se-drogi) {
     grid-column: 1 / -1;
+  }
+
+  /* Wybór postaci: karta po lewej, sześć postaci po prawej. */
+  .se-mistrz[data-widok="sesja"] .dz-sheet-body > [data-karta] {
+    grid-row: 2 / 5;
+    grid-column: 1;
+  }
+
+  .se-mistrz .se-postac {
+    height: 76px;
+  }
+
+  .se-mistrz .se-postac svg {
+    width: 58px;
+    height: 58px;
+  }
+
+  .se-mistrz .se-pomysly {
+    gap: 6px;
+  }
+
+  .se-mistrz .se-pomysl {
+    min-height: 44px;
+    font-size: 14px;
+  }
+
+  .se-mistrz .se-drogi {
+    justify-self: center;
+    width: min(100%, 520px);
   }
 
   .se-mistrz .se-ruchy .se-przycisk {
     flex-basis: 104px;
     padding: 6px 8px;
-  }
-
-  .se-mistrz .se-bohaterowie {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-
-  .se-mistrz .se-bohaterowie .se-bohater {
-    flex-direction: column;
-    text-align: center;
-  }
-
-  .se-mistrz .se-bohaterowie .se-bohater-opis {
-    width: 100%;
   }
 
   .se-mistrz .se-taca {
@@ -619,6 +921,26 @@ button.se-bohater,
   }
 
   .se-mistrz .se-kwestia {
+    min-height: 0;
+    padding: 6px 12px;
+    font-size: 15px;
+    line-height: 1.3;
+  }
+
+  .se-mistrz .se-karta-postaci {
+    padding: 5px 10px;
+  }
+
+  .se-mistrz .se-glos p {
+    padding: 5px 10px;
+    font-size: 14px;
+  }
+
+  .se-mistrz .se-naglowek.is-losowanie {
+    font-size: 16px;
+  }
+
+  .se-mistrz .se-bohater.is-karta {
     min-height: 0;
   }
 }

@@ -23,6 +23,8 @@ export const ZLECENIA = Object.freeze({
   lek: plansza(["DBAC", "DCBE", "EBEC", "CDAD", "BAAE", "", ""]),
   // „Krytyczne Hu-hu”: cola z podręcznika do gry „Wypad 2½”.
   cola: plansza(["DDBE", "EBAA", "CBBC", "ACDA", "EECD", "", ""]),
+  // „Krytyczne Hu-hu”, dodatek: barszcz z podręcznika do gry „Sowampir: Przebieranki”.
+  barszcz: plansza(["ABED", "DABA", "EEBD", "CACC", "BCDE", "", ""]),
 });
 
 /** Ruchy zrobione wcześniej na planszy `id` (pole `zlecenie` zapisu) albo [] — inne zlecenie, uszkodzone, już ułożone. */

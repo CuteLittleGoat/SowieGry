@@ -34,15 +34,16 @@ export function createTropy({
   const listeners = new Set();
   let bieg = null;
 
-  // Działający i przyjęty event z zadaniami tej gry: { event, edycja, postep, zadania } albo null.
+  // Działający i przyjęty event z zadaniami tej gry: { event, edycja, postep, zadania } albo null. Po rozwiązaniu sprawy
+  // zostają tylko zadania dodatku.
   function sprawa() {
     if (!cloud?.isReady?.()) return null;
     const dzialajacy = dzialajacyEvent(cloud);
     if (!dzialajacy) return null;
     const { event, edycja } = dzialajacy;
     const postep = postepEdycji(cloud.profile(), event.id, edycja);
-    if (!postep.start || postep.final) return null;
-    const zadania = event.wskazowki.filter((entry) => entry.gra === gameId);
+    if (!postep.start) return null;
+    const zadania = event.wskazowki.filter((entry) => entry.gra === gameId && (entry.dodatek || !postep.final));
     return zadania.length ? { event, edycja, postep, zadania } : null;
   }
 
@@ -65,7 +66,8 @@ export function createTropy({
   // po skończeniu części eventu albo pusty tekst).
   function zapisz({ event, edycja, wskazowka }, { pelny, powiadom = true }) {
     cloud.updateProfile((profil) => dopiszWskazowke(profil, event.id, edycja, wskazowka.id, now()), { delayMs: 0 });
-    const { komplet } = stanSprawy(event, cloud.profile(), edycja);
+    // Komplet ogłasza ostatnie zadanie eventu, nie rzecz z dodatku.
+    const komplet = !wskazowka.dodatek && stanSprawy(event, cloud.profile(), edycja).komplet;
     // Koniec części eventu (`etapy`): zdanie, co dalej.
     const { wskazowki } = postepEdycji(cloud.profile(), event.id, edycja);
     const etap = event.etapy?.find(({ po }) => po.includes(wskazowka.id) && po.every((id) => wskazowki[id]));

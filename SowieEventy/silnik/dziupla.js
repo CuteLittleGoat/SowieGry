@@ -8,8 +8,11 @@ import { normalizeDziupla, placeDecor } from "../../shared/dziupla/state.js";
 import { lookState, selectLook } from "../../shared/meta/shop.js";
 import { scenyEventu } from "../sceny.js";
 import {
+  brakujaceDodatku,
   brakujaceNagrody,
+  czasNagrody,
   czyPowtorka,
+  dopiszDodatku,
   dopiszNagrode,
   dopiszWskazowke,
   dopiszWynik,
@@ -21,6 +24,8 @@ import {
   przyjmij,
   rozwiaz,
   stanSprawy,
+  stolSesji,
+  zapiszStol,
   zastosujPodglad,
 } from "./stan.js";
 import { STYLE, dolaczStyle, zbiorHtml } from "./zbiory.js";
@@ -81,6 +86,13 @@ export function createGosc({
 
   const gra = (id) => platform?.GAME_REGISTRY?.find((entry) => entry.id === id);
 
+  // Skończony dodatek: nagroda od razu, nawet gdy finał eventu jeszcze przed graczem.
+  function rozliczDodatek({ event, sprawa }) {
+    if (!sprawa.dodatek.komplet || !brakujaceDodatku(cloud.profile(), event).length) return;
+    cloud.updateProfile((profil) => dopiszDodatku(profil, event, now()), { delayMs: 0 });
+    onNagroda();
+  }
+
   // Rozwiązana sprawa bez nagrody (np. zapis przerwany w połowie) — dopisuje ją, a za powtórkę piórka (raz na edycję).
   function rozliczNagrode({ event, edycja, sprawa, fabula }) {
     if (!sprawa.final) return;
@@ -103,9 +115,16 @@ export function createGosc({
   // Napis na karcie sprawy zależnie od postępu.
   function opisKarty({ event, sprawa, fabula: { slowa } }) {
     if (!sprawa.start) return [slowa.nowa, `${event.gosc} ${slowa.czeka}`];
-    if (sprawa.final) return [slowa.rozwiazane, event.nazwa];
+    const { dodatek } = sprawa;
+    // Dodatek, którego gracz jeszcze nie ruszył, jest nowością; po finale widać jego postęp.
+    const nowosc = dodatek.wszystkie && !dodatek.ile ? slowa.nowosc : "";
+    if (sprawa.final) {
+      const wDodatku =
+        dodatek.wszystkie && !dodatek.komplet ? `${slowa.dodatek}: ${dodatek.ile} z ${dodatek.wszystkie}` : "";
+      return [slowa.rozwiazane, nowosc || wDodatku || event.nazwa];
+    }
     if (sprawa.komplet) return slowa.komplet;
-    return [`${slowa.postepKarty}: ${sprawa.ile} z ${sprawa.wszystkie}`, event.nazwa];
+    return [`${slowa.postepKarty}: ${sprawa.ile} z ${sprawa.wszystkie}`, nowosc || event.nazwa];
   }
 
   // Znaczki (lupy) na kartach gier, w których czeka nieskończone zadanie.
@@ -133,6 +152,7 @@ export function createGosc({
     }
     const { event, edycja, sprawa, fabula, grafiki } = teraz;
     if (teraz.style) dolaczStyle(teraz.style);
+    rozliczDodatek(teraz);
     rozliczNagrode(teraz);
     // Gość rysuje się raz; event, w którym gość się zmienia (np. odzyskuje ekwipunek), podaje `stanOkna`.
     const stanOkna = `${event.id}:${grafiki.stanOkna?.(sprawa) ?? ""}`;
@@ -150,7 +170,9 @@ export function createGosc({
     karta.querySelector("strong").textContent = tytul;
     karta.querySelector("small").textContent = opis;
     if (!karta.isConnected) document.querySelector("[data-dz-tasks]")?.after(karta);
-    oznaczGry(sprawa.start && !sprawa.final ? sprawa.dostepne : [], event.znajdzka.svg, fabula.slowa.znaczek);
+    // Po finale zostają tylko zadania dodatku.
+    const doZrobienia = sprawa.start ? sprawa.dostepne.filter((entry) => entry.dodatek || !sprawa.final) : [];
+    oznaczGry(doZrobienia, event.znajdzka.svg, fabula.slowa.znaczek);
     if (!sprawa.start && przywitany !== `${event.id}:${edycja}`) {
       przywitany = `${event.id}:${edycja}`;
       bubble(fabula.dymek);
@@ -165,6 +187,7 @@ export function createGosc({
       edycja,
       sprawa.start,
       sprawa.ile,
+      sprawa.dodatek.ile,
       sprawa.final,
       ...event.wskazowki.filter((entry) => entry.typ === "zbior").map((entry) => postepZbioru(entry, postep).zrobione),
     ].join("|");
@@ -260,13 +283,19 @@ export function createGosc({
           <span class="se-dowod-opis"><strong>${tytul}</strong><span>${fabula.slowa.czekaNaLowy}</span></span>
           <button type="button" class="se-graj" data-event-lowy="${id}" aria-label="${fabula.slowa.lowy} — ${tytul}">${fabula.slowa.lowy}</button></li>`;
     }
-    // Przygoda przy stole w Dziupli (`sesja`): zamknięta mówi, czego jeszcze brakuje, a rozegraną można powtórzyć.
+    // Przygoda przy stole w Dziupli (`sesja`): zamknięta mówi, czego jeszcze brakuje, rozegraną można powtórzyć, a zaczętą —
+    // dokończyć od miejsca, w którym gracz wstał od stołu.
     if (wskazowka.typ === "sesja") {
       const rozegrana = sprawa.znalezione.includes(wskazowka);
       const otwarta = rozegrana || sprawa.dostepne.includes(wskazowka);
-      const przycisk = rozegrana ? fabula.slowa.sesjaJeszczeRaz : fabula.slowa.sesja;
+      const stol = stolSesji(postep, id);
+      const przycisk = stol.gra
+        ? fabula.slowa.sesjaDalej
+        : rozegrana
+          ? fabula.slowa.sesjaJeszczeRaz
+          : fabula.slowa.sesja;
       return `<li class="se-dowod is-sesja${rozegrana ? " is-znaleziony" : otwarta ? " is-otwarta" : ""}" data-wskazowka="${id}"><span class="se-dowod-obraz" aria-hidden="true">${otwarta ? grafiki.DOWODY[id] : "?"}</span>
-          <span class="se-dowod-opis"><strong>${tytul}</strong>${rozegrana ? grafiki.wynikSesji(postep.wyniki[id]) : ""}<span>${rozegrana ? tresc : otwarta ? fabula.slowa.czekaSesja : podpowiedz}</span></span>${
+          <span class="se-dowod-opis"><strong>${tytul}</strong>${rozegrana ? grafiki.wynikSesji(postep.wyniki[id], { wskazowka, poznane: stol.poznane }) : ""}<span>${rozegrana ? tresc : otwarta ? fabula.slowa.czekaSesja : podpowiedz}</span></span>${
             otwarta
               ? `<button type="button" class="se-graj" data-event-sesja="${id}" aria-label="${przycisk} — ${tytul}">${przycisk}</button>`
               : ""
@@ -349,19 +378,26 @@ export function createGosc({
   }
 
   // Zadanie rodzaju `sesja`: okno podaje event (sceny.js, pole `sesja`). `koniec(wynik)` zapisuje od razu, także powtórkę.
+  // `stol` — zaczęta przygoda i poznane sceny, a `zapamietaj({ gra, poznane })` zapisuje je po każdej scenie.
   function sesja(id) {
     const teraz = dane();
     const wskazowka = teraz && [...teraz.sprawa.dostepne, ...teraz.sprawa.znalezione].find((entry) => entry.id === id);
     if (wskazowka?.typ !== "sesja") return;
+    const { event, edycja } = teraz;
     teraz.sesja(arkusz.body, teraz, wskazowka, {
       sound,
       pokaz,
+      rozegrana: teraz.sprawa.znalezione.includes(wskazowka),
+      stol: stolSesji(teraz.postep, id),
+      zapamietaj(stol) {
+        cloud.updateProfile((profil) => zapiszStol(profil, event.id, edycja, id, stol, now()), { delayMs: 300 });
+      },
       koniec(wynik) {
-        const { event, edycja } = teraz;
         cloud.updateProfile(
           (profil) => {
             dopiszWskazowke(profil, event.id, edycja, id, now());
             dopiszWynik(profil, event.id, edycja, id, wynik);
+            zapiszStol(profil, event.id, edycja, id, {}, now());
           },
           { delayMs: 0 },
         );
@@ -375,18 +411,48 @@ export function createGosc({
   }
 
   // Lista zadań; event z częściami (`fabula.rozdzialy`) pokazuje je pod nagłówkami, a część jeszcze zamkniętą — jednym zdaniem.
+  // `opis` części to zdanie pod nagłówkiem (np. że to dodatek).
   function listaHtml(teraz) {
     const { event, sprawa, fabula } = teraz;
     const lista = (wskazowki) =>
       `<ul class="se-dowody">${wskazowki.map((wskazowka) => dowodHtml(wskazowka, teraz)).join("")}</ul>`;
     if (!fabula.rozdzialy) return lista(liczone(event.wskazowki));
     return fabula.rozdzialy
-      .map(({ tytul, zadania, czeka }) => {
+      .map(({ tytul, zadania, czeka, opis = "" }) => {
         const wskazowki = event.wskazowki.filter((entry) => zadania.includes(entry.id));
         const otwarty = wskazowki.some((entry) => sprawa.znalezione.includes(entry) || sprawa.dostepne.includes(entry));
-        return `<section class="se-rozdzial" data-rozdzial="${zadania[0]}"><h3>${tytul}</h3>${otwarty ? lista(wskazowki) : `<p>${czeka}</p>`}</section>`;
+        return `<section class="se-rozdzial" data-rozdzial="${zadania[0]}"><h3>${tytul}</h3>${opis ? `<p>${opis}</p>` : ""}${otwarty ? lista(wskazowki) : `<p>${czeka}</p>`}</section>`;
       })
       .join("");
+  }
+
+  // Nagroda za skończony dodatek nad listą: { html, przyciski } — rysunek, zdanie i przycisk, który stawia ozdobę w pokoju.
+  function nagrodaDodatku({ event, sprawa, fabula, grafiki }) {
+    const nagroda = event.nagrodyDodatku?.find((entry) => entry.startsWith("ozdoba:"));
+    if (!sprawa.dodatek.komplet || !nagroda || !czasNagrody(cloud.profile(), nagroda))
+      return { html: "", przyciski: [] };
+    const ozdoba = decorById(nagroda.slice(7));
+    return {
+      html: `<section class="se-nagroda" data-event-dodatek><span class="se-nagroda-obraz">${grafiki.nagrodaDodatku()}</span><p>${fabula.nagrodaDodatku}</p></section>`,
+      przyciski: postaw(ozdoba, fabula.postawDodatek, "postaw-dodatek"),
+    };
+  }
+
+  // Przycisk, który stawia ozdobę z nagrody w pokoju; pusta lista, gdy już tam stoi.
+  function postaw(ozdoba, tekst, akcja) {
+    if (!ozdoba || normalizeDziupla(cloud.profile().dziupla).placed[ozdoba.slot] === ozdoba.id) return [];
+    return [
+      {
+        tekst,
+        akcja,
+        klik() {
+          cloud.updateProfile((profil) => placeDecor(profil, ozdoba.slot, ozdoba.id), { delayMs: 0 });
+          sound("zakup");
+          onNagroda();
+          teczka();
+        },
+      },
+    ];
   }
 
   // Lista zadań: postęp, przy komplecie finał eventu, po rozwiązaniu pieczątka i nagroda. `wrocony` — zadanie, z którego
@@ -408,12 +474,15 @@ export function createGosc({
     // (eliksir ma własne „Graj” w swoim wierszu).
     const nastepne = sprawa.dostepne.find((entry) => entry.typ !== "eliksir");
     const cel = fabula.slowa.graj && nastepne ? gra(nastepne.gra) : null;
+    const dodatek = nagrodaDodatku(teraz);
     pokaz("teczka", {
-      html: `${gora}${teraz.grafiki.nadLista?.(teraz) || ""}${listaHtml(teraz)}`,
+      html: `${gora}${dodatek.html}${teraz.grafiki.nadLista?.(teraz) || ""}${listaHtml(teraz)}`,
       przyciski: cel
         ? [{ tekst: fabula.slowa.graj, glowny: true, akcja: "graj", klik: () => location.assign(cel.path) }]
-        : [],
+        : dodatek.przyciski,
     });
+    if (dodatek.przyciski.length)
+      arkusz.body.querySelector("[data-event-dodatek]").after(arkusz.body.querySelector(".se-przyciski"));
     if (sprawa.komplet)
       final.podlacz(arkusz.body, teraz, {
         sound,
@@ -449,7 +518,7 @@ export function createGosc({
     const nowaGra = gra(event.nagrody.find((nagroda) => nagroda.startsWith("gra:"))?.slice(4));
     // Nowa ozdoba do pokoju (`ozdoba:<id>`): przycisk stawia ją od razu, a potem można ją zmieniać w Dekoratorze.
     const ozdoba = decorById(event.nagrody.find((nagroda) => nagroda.startsWith("ozdoba:"))?.slice(7));
-    const stoi = ozdoba && normalizeDziupla(cloud.profile().dziupla).placed[ozdoba.slot] === ozdoba.id;
+    const dodatek = nagrodaDodatku(teraz);
     // Nowa postać na wyprawy (`klasa:…`), nowy strach na wróble (`strach:…`) albo lokator (`lokator:…`) — czekają na Farmie.
     const farma = event.nagrody.some((nagroda) => /^(klasa|strach|lokator):/.test(nagroda)) ? gra("farma") : null;
     pokaz("teczka", {
@@ -457,7 +526,7 @@ export function createGosc({
         <section class="se-nagroda"><span class="se-nagroda-obraz">${grafiki.portret("zadowolona")}</span>
           <p><span>${powtorka ? `${fabula.nagrodaPowtorka} Do tego ${event.piorkaZaPowtorke} piórek.` : fabula.nagroda}</span>
           <strong data-event-stroj role="status">${zalozony ? fabula.zalozony : ""}</strong></p></section>
-        ${listaHtml(teraz)}`,
+        ${dodatek.html}${listaHtml(teraz)}`,
       przyciski: [
         ...(nowaGra
           ? [{ tekst: fabula.zagraj, glowny: true, akcja: "zagraj", klik: () => location.assign(nowaGra.path) }]
@@ -476,20 +545,8 @@ export function createGosc({
                 },
               },
             ]),
-        ...(ozdoba && !stoi
-          ? [
-              {
-                tekst: fabula.postaw,
-                akcja: "postaw",
-                klik() {
-                  cloud.updateProfile((profil) => placeDecor(profil, ozdoba.slot, ozdoba.id), { delayMs: 0 });
-                  sound("zakup");
-                  onNagroda();
-                  teczka();
-                },
-              },
-            ]
-          : []),
+        ...postaw(ozdoba, fabula.postaw, "postaw"),
+        ...dodatek.przyciski,
         ...(farma ? [{ tekst: fabula.naWyprawe, akcja: "wyprawa", klik: () => location.assign(farma.path) }] : []),
         { tekst: fabula.slowa.finalJeszczeRaz, akcja: "final", klik: () => finalSprawy(fabula) },
       ],

@@ -1,5 +1,5 @@
 // Event „Krytyczne Hu-hu” — finał: Kalendarz, największy wróg każdej drużyny. Trzeba namówić cztery osoby na jeden termin:
-// gracz wybiera argument i rzuca złotą k20. Nieudany rzut daje +5 do następnego, więc nikt nie utknie. Z każdą osobą przy
+// gracz wybiera jeden z trzech wylosowanych argumentów i rzuca złotą k20. Nieudany rzut daje +5 do następnego, więc nikt nie utknie. Z każdą osobą przy
 // stole Kalendarz maleje. Ostatni rzut na „dziś” to zawsze jedynka, a Koza Kamerdyner zlizuje z niej okruszek i zostaje 20.
 // Kto wyjdzie w trakcie, zaczyna finał od nowa; rozegrane przygody zostają.
 import { createTaca } from "./kostki.js";
@@ -8,6 +8,16 @@ import { kostka } from "./zasady.js";
 
 /** Ile wystarczy wyrzucić: próg argumentu mniej 5 za każdy nieudany rzut, ale nie mniej niż 2. */
 export const ileTrzeba = (prog, nieudane) => Math.max(2, prog - 5 * nieudane);
+
+/** Trzy argumenty z puli, w kolejności z fabuły: za każdym razem trochę inna rozmowa. */
+export function wylosujArgumenty(argumenty, los = Math.random) {
+  const wybrane = argumenty
+    .map((argument) => ({ argument, kolej: los() }))
+    .sort((a, b) => a.kolej - b.kolej)
+    .slice(0, 3)
+    .map(({ argument }) => argument);
+  return argumenty.filter((argument) => wybrane.includes(argument));
+}
 
 const zlotaKostka = () => [{ rodzaj: "k20", kolor: "zloto", wartosc: 0, dobra: false, polizana: false }];
 
@@ -42,9 +52,10 @@ export const KALENDARZ = Object.freeze({
         });
         return;
       }
+      const argumenty = wylosujArgumenty(osoba.argumenty);
       pokaz("kalendarz", {
         html: `${widokWalki(osoba)}
-          <div class="se-pomysly" role="group" aria-label="${slowa.wybierz}">${osoba.argumenty
+          <div class="se-pomysly" role="group" aria-label="${slowa.wybierz}">${argumenty
             .map(
               ({ tekst, prog }, index) =>
                 `<button type="button" class="se-pomysl" data-argument="${index}"><b aria-hidden="true">${index + 1}</b><span>${tekst}</span><small>${slowa.trzeba} ${prog}</small></button>`,
@@ -54,7 +65,7 @@ export const KALENDARZ = Object.freeze({
       for (const button of body.querySelectorAll("[data-argument]"))
         button.addEventListener("click", () => {
           sound("klik");
-          namawiaj(osoba, osoba.argumenty[Number(button.dataset.argument)]);
+          namawiaj(osoba, argumenty[Number(button.dataset.argument)]);
         });
     }
 
