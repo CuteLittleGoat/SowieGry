@@ -1,4 +1,4 @@
-# Stan prac — rozbudowa eventu „Krytyczne Hu-hu” (K44, K45, K46)
+# Stan prac — rozbudowa eventu „Krytyczne Hu-hu” (K44–K48)
 
 Ten plik opisuje **tylko obecne zadanie** i służy do wznowienia pracy po przerwie. Aktualizujemy go po każdym etapie
 (razem z commitem etapu). Jest tu też krótki plan. Poprzednie zadanie, sam event „Krytyczne Hu-hu” (K40), jest skończone
@@ -14,9 +14,10 @@ i opublikowane (`git show 3e98db8:Analizy/STAN_PRAC.md`).
 | 1    | Silnik: zadania dodatku, zapis w połowie przygody, nagroda za dodatek                  | ✅   |
 | 2    | Teksty: trzy nowe przygody, nowe sceny z rozdrożem, nowi bohaterowie, talenty, rozmowy | ✅   |
 | 2b   | K46: własny pomysł i własna kwestia każdej postaci w każdej scenie, różne szanse       | ✅   |
-| 3    | Rysunki; podgląd dla właściciela                                                       | ⏳   |
-| 4    | Testy, dokumentacja, instrukcje, publikacja                                            |      |
-| 5    | Atlas grafik w osobnym commicie                                                        |      |
+| 3    | Rysunki; podgląd dla właściciela                                                       | ✅   |
+| 4    | Testy, dokumentacja, instrukcje                                                        | ⏳   |
+| 5    | Atlas grafik w osobnym commicie (nowy dział `eventy-dalej`, numery od 20000)           | ✅   |
+| 6    | Publikacja na `main`: dopiero po zgodzie właściciela, gdy gracz ma wyłączoną grę       |      |
 
 ## Najważniejsze: gracz jest w połowie tego eventu
 
