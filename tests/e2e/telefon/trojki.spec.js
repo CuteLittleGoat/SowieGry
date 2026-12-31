@@ -338,6 +338,7 @@ test("Sowie Trójki: Tryb Przytulny włączony w pauzie działa od razu — zami
   const errors = watchErrors(page);
   await openGame(page, testInfo);
   await startLevel(page, 1, THREE_GOLD);
+  const size = await page.evaluate(() => window.SowieTrojki.cellSize());
   await page.locator(".trojki-pause").click();
   const pause = page.locator(".sowie-ui-pause");
   await pause.getByRole("button", { name: "Ustawienia" }).click();
@@ -347,6 +348,8 @@ test("Sowie Trójki: Tryb Przytulny włączony w pauzie działa od razu — zami
   await pause.getByRole("button", { name: "Gotowe" }).click();
   await pause.getByRole("button", { name: "Wznów" }).click();
   await expect(pause).toBeHidden();
+  // Menu pauzy stoi pod grą i zmniejsza planszę; pełny rozmiar wraca klatkę po „Wznów” — wcześniej środki pól są inne.
+  await page.waitForFunction((cell) => window.SowieTrojki.cellSize() === cell, size);
 
   await page.evaluate(() => {
     window.SowieTrojki.setGoalDone(0, 0);
@@ -358,6 +361,89 @@ test("Sowie Trójki: Tryb Przytulny włączony w pauzie działa od razu — zami
   await quiet(page);
   expect((await state(page)).phase).toBe("play");
   expect((await owl(page)).last.reaction).toBe("gift");
+  expect(errors).toEqual([]);
+});
+
+// Liczniki od otwarcia strony: rysunki SVG zamienione na obrazki (praca przy budowie atlasu) i nowe płótna.
+async function countDrawings(page) {
+  await page.addInitScript(() => {
+    window.__counts = { svg: 0, canvas: 0 };
+    const decode = HTMLImageElement.prototype.decode;
+    HTMLImageElement.prototype.decode = function () {
+      window.__counts.svg += 1;
+      return decode.call(this);
+    };
+    const create = Document.prototype.createElement;
+    Document.prototype.createElement = function (name, ...rest) {
+      if (String(name).toLowerCase() === "canvas") window.__counts.canvas += 1;
+      return create.call(this, name, ...rest);
+    };
+  });
+  return () => page.evaluate(() => ({ ...window.__counts }));
+}
+const atlasReady = (page) => page.waitForFunction(() => window.SowieTrojki.atlasReady(), null, { timeout: 20_000 });
+
+test("Sowie Trójki: atlas powstaje raz, na mapie — „Graj” go nie przebudowuje, a mapa zostaje na swoim miejscu (Analiza 22)", async ({
+  page,
+}, testInfo) => {
+  const errors = watchErrors(page);
+  const counts = await countDrawings(page);
+  await openGame(page, testInfo);
+  await atlasReady(page);
+  const { svg } = await counts();
+  expect(svg).toBeGreaterThan(20);
+  // Pomiar planszy na mapie (inny rozmiar okna) nie pokazuje ekranu gry i nie rusza przewinięcia mapy.
+  const map = page.locator("[data-map-screen]");
+  const scroll = await map.evaluate((node) => {
+    node.scrollTop = 300;
+    return node.scrollTop;
+  });
+  const viewport = page.viewportSize();
+  await page.setViewportSize({ width: viewport.width, height: viewport.height - 12 });
+  await page.waitForTimeout(300);
+  await expect(map).toBeVisible();
+  await expect(page.locator("[data-game]")).toBeHidden();
+  expect(await map.evaluate((node) => node.scrollTop)).toBe(scroll);
+  await page.setViewportSize(viewport);
+  // Obie wielkości plansz (8 × 8 i 9 × 8) i powrót na mapę: ani jednego nowego rysunku.
+  for (const level of [1, 90]) {
+    await page.evaluate((id) => window.SowieTrojki.start(id), level);
+    await page.waitForTimeout(500);
+    await page.evaluate(() => window.SowieTrojki.map());
+  }
+  expect((await counts()).svg).toBe(svg);
+  expect(errors).toEqual([]);
+});
+
+test("Sowie Trójki: „Graj” przed wczytaniem grafik — bez płócien w każdej klatce i od razu ostra Sówka (Analiza 22)", async ({
+  page,
+}, testInfo) => {
+  const errors = watchErrors(page);
+  const counts = await countDrawings(page);
+  let release;
+  const gate = new Promise((resolve) => {
+    release = resolve;
+  });
+  await page.route("**/assets/svg/**", async (route) => {
+    await gate;
+    await route.continue();
+  });
+  await openGame(page, testInfo);
+  await page.evaluate(() => window.SowieTrojki.start(1));
+  await page.waitForTimeout(300);
+  const before = await counts();
+  await page.waitForTimeout(1000);
+  // Grafik jeszcze nie ma: same kształty kafelków, każdy narysowany raz (dawniej kilkadziesiąt płócien w klatce).
+  expect(await page.evaluate(() => window.SowieTrojki.atlasReady())).toBe(false);
+  expect((await counts()).canvas - before.canvas).toBeLessThan(20);
+  release();
+  await atlasReady(page);
+  await page.waitForTimeout(300);
+  const { svg } = await counts();
+  // Atlas miał od razu właściwą ostrość, więc następna plansza go nie przebudowuje.
+  await page.evaluate(() => window.SowieTrojki.start(2));
+  await page.waitForTimeout(500);
+  expect((await counts()).svg).toBe(svg);
   expect(errors).toEqual([]);
 });
 

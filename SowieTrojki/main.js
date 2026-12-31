@@ -193,15 +193,45 @@ function announce(text) {
 // Pion: wiersz planszy ma dokładnie jej wysokość (--board-h), resztę zajmuje Sówka; kolumna Sówki rośnie
 // z wysokością jej pola (--owl-w). Dymek stoi obok głowy Sówki (--bubble-x/--bubble-y). W poziomie te zmienne
 // nie są używane (style.css ma własną siatkę kolumn).
-function fitLayout() {
-  if (run) {
-    const cols = run.board.cols;
-    const cell = Math.floor(boardWrap.clientWidth / cols);
-    gameNode.style.setProperty("--board-h", `${cell * run.board.rows + 12}px`);
+function fitLayout(board = run?.board) {
+  if (board) {
+    const cell = Math.floor(boardWrap.clientWidth / board.cols);
+    gameNode.style.setProperty("--board-h", `${cell * board.rows + 12}px`);
   }
   const area = owlArea.getBoundingClientRect();
   const owlWidth = Math.round(Math.max(96, Math.min(area.height * 0.8, area.width * 0.5)));
   owlArea.style.setProperty("--owl-w", `${owlWidth}px`);
+}
+
+// Ostrość atlasu (px CSS na jednostkę świata): pole planszy i Sówka tak duża, jak naprawdę jest rysowana (1,2 jednostki).
+const drawnDensity = () => Math.max(64, renderer.cellSize() * 0.8, owlView.head().size / 1.2);
+
+// Niższa z plansz (8 × 8) — zostawia Sówce najwięcej miejsca, więc atlas z niej policzony wystarcza na każdy poziom.
+const LOWEST_BOARD = Object.freeze({ cols: 8, rows: 8 });
+let planned = { key: "", density: 64 };
+
+/**
+ * Ostrość atlasu potrzebna na planszy, policzona już na mapie: ekran gry pokazuje się na chwilę do zmierzenia (w jednym
+ * kroku skryptu — gracz tego nie widzi). Dzięki temu atlas powstaje raz, na mapie, a „Graj” nie przebudowuje go
+ * na oczach gracza (zacięcie telefonu przy pierwszej planszy po otwarciu gry). Pomiar raz na rozmiar okna.
+ */
+function plannedDensity() {
+  const key = `${window.innerWidth}x${window.innerHeight}`;
+  if (planned.key === key) return planned.density;
+  const scroll = mapScreen.scrollTop;
+  gameNode.hidden = false;
+  mapScreen.hidden = true;
+  fitLayout(LOWEST_BOARD);
+  renderer.resize();
+  owlView.resize();
+  const density = drawnDensity();
+  const visible = boardWrap.clientWidth > 0;
+  gameNode.hidden = true;
+  mapScreen.hidden = false;
+  mapScreen.scrollTop = scroll;
+  // Strona niewidoczna (np. zasłonięta przy starcie) — pomiar do powtórzenia przy następnej okazji.
+  if (visible) planned = { key, density };
+  return density;
 }
 
 // Dymek Sówki obok jej głowy (zmienne --bubble-x / --bubble-y).
@@ -215,14 +245,12 @@ function placeBubble() {
 
 // Nowy układ: wysokość planszy, płótna planszy i Sówki, dymek, atlas w potrzebnej ostrości, ręka samouczka.
 function resize() {
+  const onMap = screen === "map" ? plannedDensity() : 0;
   fitLayout();
   renderer.resize();
   owlView.resize();
   placeBubble();
-  const cell = renderer.cellSize();
-  const owl = owlCanvas.getBoundingClientRect().height * 0.78;
-  const ratio = getDpr();
-  const needed = Math.max(64, cell * 0.8, owl / 1.2) * ratio;
+  const needed = (onMap || drawnDensity()) * getDpr();
   if (!atlas.ready() || needed > atlas.pixelsPerUnit() * 1.15) {
     atlas
       .ensure(needed)

@@ -670,7 +670,8 @@ stageBonus(etap), kinds, goals, board, intro (karty przeszkód na planszy), star
 - `ICON_WIDTH` — szerokość obrazka względem pola: lisc 0,6, zloty 0,6, humbak 0,78, kozka 0,64, truskawka 0,6,
   storczyk 0,68.
 - `createTilePainter({ atlas })` — każdy wygląd rysowany raz do osobnego płótna `rozmiar pola × ostrość`
-  (pamięć `Map` po kluczu `rodzaj|rozmiar|ostrość`; obrazka narysowanego przed wczytaniem atlasu nie zapamiętuje):
+  (pamięć `Map` po kluczu `rodzaj|rozmiar|ostrość|czy atlas gotowy`; obrazek sprzed wczytania atlasu — sam kształt bez
+  grafiki — ma osobny klucz: rysuje się raz, nie w każdej klatce, a po wczytaniu atlasu nie jest używany):
   - `tile(kind, size, ratio, { blink })` — tło: cień kształtu (`rgba(59,47,74,0.18)`, 4,5% w dół), kształt
     `r = 0,43 × pole` z gradientem pionowym (kolor rozjaśniony o 45% → kolor), kontur `kontur` grubości
     max(1,5, 5,5% pola), błysk (biała elipsa 45% krycia w lewym górnym rogu, przycięta do kształtu); obrazek
@@ -854,7 +855,14 @@ czas)`, `burst(rodzaj)`, `fly(cel)`, `head()`, `animating`, `state`.
   w pionie wiersz planszy ma dokładnie jej wysokość (`--board-h` = `floor(szerokość / 8) × rzędy + 12` px), resztę
   dostaje Sówka; kolumna Sówki `--owl-w` = `max(96, min(0,8 × wysokość pola Sówki, 0,5 × jego szerokość))` px;
   dymek obok głowy (`--bubble-x` = prawa krawędź głowy + 10 px, `--bubble-y` = czubek głowy + 20% rozmiaru).
-  Atlas dociągany do ostrości `max(64, 0,8 × pole, wysokość Sówki / 1,2) × ostrość`, potem `clearCaches`.
+  Atlas dociągany do ostrości `drawnDensity() × ostrość`, potem `clearCaches`; `drawnDensity()` =
+  `max(64, 0,8 × pole, rozmiar rysowanej Sówki / 1,2)`, gdzie rozmiar Sówki to `owlView.head().size`.
+- **Ostrość atlasu policzona już na mapie** (`plannedDensity`, od 2026-12-31, Analiza 22): na mapie ekran gry ma
+  `hidden`, więc jego pola nie mają rozmiaru. Funkcja w jednym kroku skryptu pokazuje ekran gry, chowa mapę, liczy
+  układ najniższej planszy (`LOWEST_BOARD` 8 × 8 — zostawia Sówce najwięcej miejsca, więc wystarcza na każdy poziom)
+  i przywraca mapę z jej przewinięciem; przeglądarka niczego pośredniego nie rysuje. Wynik pamiętany na rozmiar okna
+  (`planned`), a gdy strona była niewidoczna (szerokość 0) — liczony ponownie przy następnej okazji. Dawniej atlas
+  powstawał na mapie w ostrości zastępczej, a przy pierwszym „Graj” drugi raz, na oczach gracza.
 - **Ekrany:** `showScreen("map" | "game")` — w grze w nagłówku „Mapa” i pauza, na mapie „Menu” (link `../` do Sowiej
   Dziupli) bez pauzy; `showMap()` — `renderMap` (bieżący = `unlocked`, w podglądzie wszystkie otwarte; karta
   „Bez końca” z `endless: { open: PREVIEW || endlessOpen(stan), unlockLevel: 15, best, bestStage, onStart }`);
@@ -1076,6 +1084,11 @@ poziom 7; „kl./s gra” = klatki faktycznie narysowane na planszy):
 Obrazki kafelków, mocy i przeszkód są gotowe w pamięci (klatka to kopiowanie obrazków), tło planszy w osobnym płótnie,
 automat płynności obniża ostrość, a w spoczynku plansza nie jest przerysowywana.
 
+**Pierwsza plansza po otwarciu gry (2026-12-31, `Analizy/ANALIZA_22_Sowie_Trojki_zaciecie_przy_starcie.md`).** Dawniej
+telefon zacinał się tu na chwilę: atlas powstawał drugi raz (88 rysunków SVG zamiast 44), a przy szybkim „Graj”, zanim
+grafiki się wczytały, gra tworzyła nowe płótno na każdy kafelek w każdej klatce. Teraz atlas powstaje raz, na mapie
+(`plannedDensity`), a kształty sprzed wczytania grafik są zapamiętywane (`createTilePainter`). Wygląd gry się nie zmienił.
+
 ## Testy
 
 - `tests/unit/trojki-plansza.test.mjs` — ułożenia i pierwszeństwo mocy (3, 4, 5 w linii, L / T / +, kwadraty,
@@ -1133,6 +1146,12 @@ automat płynności obniża ostrość, a w spoczynku plansza nie jest przerysowy
   `summary.endlessBest`, rekord na karcie mapy. `tests/e2e/telefon/dziupla.spec.js` — „Garść ruchów” kupiona dwa
   razy w Sowim Butiku (zapas 5 → 10 na kafelku i paragonie, „Kup” zostaje; portfel: saldo 102, `wydano` 198,
   `zapasy` 10, `kupione` puste).
+- Od 2026-12-31 w `trojki.spec.js` dwa testy zacięcia przy pierwszej planszy (`countDrawings` liczy wywołania
+  `HTMLImageElement.decode` i nowe płótna): (1) po otwarciu gry poziomy 1 i 90 z powrotem na mapę nie dodają ani jednego
+  rysunku SVG, a zmiana wysokości okna na mapie nie pokazuje ekranu gry i nie rusza przewinięcia; (2) „Graj” przy
+  wstrzymanych grafikach — mniej niż 20 nowych płócien na sekundę, a po ich wczytaniu następna plansza nie przebudowuje
+  atlasu. Test Trybu Przytulnego po „Wznów” czeka, aż plansza wróci do rozmiaru sprzed pauzy: menu pauzy stoi pod grą
+  jako element siatki i ją zmniejsza, a pełny rozmiar wraca dopiero w następnej klatce (`ResizeObserver`).
 - Testy wspólne (M5): `tests/unit/sowie-cloud.test.mjs` (`trojki` w `GAME_IDS`, zapis stanu i podsumowania
   w `records.trojki`, `setMergeHandler` — nowszy zapis z drugiego urządzenia trafia do gry zamiast okna konfliktu,
   następny zapis ma wyższy `rev`), `tests/unit/academy.test.mjs` (zdarzenie `IDLE` Trójek → metryki, zadania

@@ -260,6 +260,8 @@ Poprawka była wypróbowana na kopii gry, poza repozytorium. Dane gracza trzyman
 
 ## 7. Plan osobnego zadania
 
+**Stan (2026-12-31):** poprawka z rozdz. 5 nałożona na kod gry w osobnym zadaniu (K43), z testami i dokumentacją.
+
 1. Nałożyć poprawkę z rozdz. 5 i sprawdzić, czy `SowieTrojki/main.js` i `tiles.js` nie zmieniły się od `04f0df6`.
 2. Dopisać test, który pilnuje błędu: po otwarciu gry i „Graj” atlas nie powstaje drugi raz (liczba zamian SVG na planszy = 0).
    Drugi test: szybkie „Graj” w trakcie budowy daje od razu ostrą Sówkę.
