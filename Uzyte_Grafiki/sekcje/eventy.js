@@ -9,8 +9,9 @@
 // Farma — elementy farmy”). „Pogotowie Duszkowe”: słoik, osiem duszków, Buurmistrz, strych, Sowa Duszkołap i sceny
 // (Lampka z duszkami jest w dziale „Dziupla, menu i Butik”). „Noc Żywych Warzyw”: namiot, warzywa, nocne pole, badania,
 // lekarze, Koza Kamerdyner (także w domu na farmie), umowa i sceny. „Krytyczne Hu-hu”: podręczniki i kostki, stół,
-// bohaterowie, sceny czterech przygód i Kalendarz (Złota k20 jest w dziale „Dziupla, menu i Butik”). Stroje-nagrody są w dziale „Dziupla, menu i Butik”, w grupie skórek, a fiolki z finału
-// Alchemika w dziale „Sowie Fiolki”. Następny event dostaje tu własne grupy.
+// bohaterowie, sceny czterech przygód i Kalendarz (Złota k20 jest w dziale „Dziupla, menu i Butik”). Stroje-nagrody są
+// w dziale „Dziupla, menu i Butik”, w grupie skórek, a fiolki z finału Alchemika w dziale „Sowie Fiolki”. Dodatek do
+// „Krytycznego Hu-hu” i następne eventy są w dziale „Sowie Eventy — część druga” (eventy-dalej.js).
 import { ALCHEMIK, FIOLKA_SVG, KOCIOLEK_SVG } from "../../SowieEventy/alchemik/event.js";
 import * as alchemik from "../../SowieEventy/alchemik/grafiki.js";
 import { CYBERPUNK, GRZANKA_SVG, WINDA_SVG } from "../../SowieEventy/cyberpunk/event.js";
@@ -70,7 +71,7 @@ async function zCzcionka(svg) {
   );
 }
 
-const rysunek =
+export const rysunek =
   (svg, tlo = TECZKA, pad = 14) =>
   async (context, w, h) => {
     fill(context, w, h, tlo);
@@ -821,8 +822,9 @@ const wPudelku = (tresc, bok = 64) =>
 // Rysunek, który w Dziupli stoi w ramce `div`.
 const samRysunek = (html) => html.slice(html.indexOf("<svg"), html.lastIndexOf("</svg>") + 6);
 // Irokez, plecak i karaluch wystają poza ramkę 128 × 128 (w Dziupli widać je w całości) — tu ramka jest większa.
-const calyBohater = (html) => html.replace('viewBox="0 0 128 128"', 'viewBox="-8 -18 144 148"');
-const plansza = (tresc, w, h) =>
+export const calyBohater = (html, gora = 18) =>
+  html.replace('viewBox="0 0 128 128"', `viewBox="-8 ${-gora} 144 ${130 + gora}"`);
+export const plansza = (tresc, w, h) =>
   `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}">${tresc}</svg>`;
 
 // ---------- „Krytyczne Hu-hu” ----------
@@ -880,7 +882,7 @@ const SESJA_MISTRZA = {
   "sesja-mlotek": ["Szczurołapem", "Młotek Fantasy"],
   "sesja-mlotek40": ["Kosmicznym Sowiarzem", "Młotek 40 000"],
 };
-const STOLIK_MISTRZA = {
+export const STOLIK_MISTRZA = {
   neurosowa: [
     "Neurosowa",
     "Sowa Cyberpunk",
@@ -920,15 +922,15 @@ const KOZA_MISTRZ = {
 };
 const KOSTKA_MISTRZA = [
   ["k20-fiolet", "Fioletowa k20", "k20", "fiolet", 7, "Neurosowa"],
-  ["k20-koral", "Koralowa k20", "k20", "koral", 13, "Neurosowa"],
+  ["k20-koral", "Koralowa k20", "k20", "koral", 13, "Neurosowa, a także w „Lochach i Smoczkach”."],
   ["k20-morska", "Morska k20", "k20", "morska", 1, "Neurosowa"],
   ["k10-roz", "Różowa k10 (dziesiątki)", "k10", "roz", 7, "Młotek Fantasy"],
-  ["k10-blekit", "Niebieska k10 (jedności)", "k10", "blekit", 3, "Młotek Fantasy"],
+  ["k10-blekit", "Niebieska k10 (jedności)", "k10", "blekit", 3, "Młotek Fantasy, a także w „Zewie Kapciulhu”."],
   ["k6-bialy", "Biała k6", "k6", "bialy", 5, "Młotek 40 000"],
   ["k6-czerwony", "Czerwona k6", "k6", "czerwony", 6, "Młotek 40 000, gdy gra Zielony z bandy ŁAAAP!"],
   ["k20-zloto", "Złota k20 na tacy", "k20", "zloto", 20, ""],
 ];
-const BOHATER_MISTRZA = {
+export const BOHATER_MISTRZA = {
   neurosowa: {
     kurierka: "Sowa w skórzanej pilotce z goglami i śmigłem, z torbą i listem.",
     monter: "Sowa z wąsem, w żółtym kasku i ogrodniczkach, z kluczem francuskim.",
@@ -951,7 +953,7 @@ const BOHATER_MISTRZA = {
   },
 };
 // Scena: nazwa, wspólny opis i to, co się zmienia przed rzutem, po udanym i po nieudanym.
-const SCENA_MISTRZA = {
+export const SCENA_MISTRZA = {
   opony: [
     "Gang Rdzawych Opon",
     "Rdzawe pustkowie z ruinami miasta.",
@@ -1037,7 +1039,7 @@ const SCENA_MISTRZA = {
     "Kocyk przykrywa tylko łapki.",
   ],
 };
-const WERSJA_SCENY = [
+export const WERSJA_SCENY = [
   ["przed", undefined, "przed rzutem", "gdy gracz wybiera pomysł"],
   ["udany", true, "po udanym rzucie", "gdy rzut się udał"],
   ["nieudany", false, "po nieudanym rzucie", "gdy rzut się nie udał"],
@@ -1112,7 +1114,12 @@ const SCENY_MISTRZA = [
     "Ostatnia rozmowa, gdy gracz dostaje nagrody.",
   ],
 ];
-const RZECZY_MISTRZA = MISTRZ.wskazowki.filter(({ typ }) => typ !== "sesja");
+const RZECZY_MISTRZA = MISTRZ.wskazowki.filter(({ typ, dodatek }) => typ !== "sesja" && !dodatek);
+const RZECZY_NA_TACY = [
+  ...RZECZY_MISTRZA.slice(0, 5),
+  ...MISTRZ.wskazowki.filter(({ dodatek }) => dodatek).slice(0, 2),
+];
+const graSceny = (id) => Object.keys(PRZYGODY).find((gra) => PRZYGODY[gra].sceny.some((scena) => scena.id === id));
 
 export const SECTION = {
   id: "eventy",
@@ -2242,23 +2249,19 @@ export const SECTION = {
         item(
           "event:mistrz:taca",
           "Taca nad listą zadań",
-          "Srebrna taca, a na niej znalezione podręczniki i kostki. Zamiast brakujących są znaki zapytania.",
+          "Srebrna taca z rzeczami z kampanii, a pod nią różowa z rzeczami z dodatku. Zamiast brakujących są znaki zapytania.",
           "Na górze listy zadań w Dziupli.",
           DZIUPLA,
-          rysunek(
-            () => samRysunek(mistrz.nadLista({ sprawa: { znalezione: RZECZY_MISTRZA.slice(0, 5) } })),
-            "#8d4a58",
-            8,
-          ),
-          { size: [336, 100] },
+          rysunek(() => samRysunek(mistrz.nadLista({ sprawa: { znalezione: RZECZY_NA_TACY } })), "#8d4a58", 8),
+          { size: [336, 172] },
         ),
         item(
           "event:mistrz:gwiazdki",
           "Wynik przygody",
-          "Trzy gwiazdki: złote za udane sceny, blade za nieudane.",
+          "Trzy gwiazdki: złote za udane sceny, blade za brakujące.",
           "Przy rozegranej przygodzie na liście zadań i na karcie postaci po przygodzie.",
           DZIUPLA,
-          rysunek(() => mistrz.wynikSesji(2), "#fff8ea", 14),
+          rysunek(() => mistrz.gwiazdki(2), "#fff8ea", 14),
           { size: [180, 80] },
         ),
         item(
@@ -2339,13 +2342,13 @@ export const SECTION = {
             { size: [120, 120] },
           ),
         ),
-        ...Object.entries(PRZYGODY).flatMap(([gra, { bohaterowie }]) =>
-          bohaterowie.map(({ id, imie }) =>
+        ...Object.entries(BOHATER_MISTRZA).flatMap(([gra, opisy]) =>
+          Object.entries(opisy).map(([id, opis]) =>
             item(
               `event:mistrz:bohater:${id}`,
-              imie,
-              BOHATER_MISTRZA[gra][id],
-              `Bohater do wyboru w przygodzie „${STOLIK_MISTRZA[gra][0]}”. Potem widać go w każdej scenie.`,
+              PRZYGODY[gra].bohaterowie.find((bohater) => bohater.id === id).imie,
+              opis,
+              `Postać do wyboru w przygodzie „${STOLIK_MISTRZA[gra][0]}”. Potem widać ją w każdej scenie.`,
               DZIUPLA,
               rysunek(() => calyBohater(mistrz.postac(id)), "#cfe4ff", 8),
             ),
@@ -2355,23 +2358,21 @@ export const SECTION = {
     },
     {
       title: "Krytyczne Hu-hu — sceny przygód",
-      note: "Po lewej stoi bohater wybrany przez gracza. Tu jest pierwszy z trzech.",
-      items: Object.entries(PRZYGODY).flatMap(([gra, { bohaterowie, sceny }]) =>
-        sceny.flatMap(({ id }) => {
-          const [nazwa, tlo, ...zmiany] = SCENA_MISTRZA[id];
-          return WERSJA_SCENY.map(([wersja, udany, podpis, kiedy], index) =>
-            item(
-              `event:mistrz:przygoda:${id}:${wersja}`,
-              `${nazwa} — ${podpis}`,
-              `${tlo} ${zmiany[index]}`,
-              `W przygodzie „${STOLIK_MISTRZA[gra][0]}”, ${kiedy}.`,
-              DZIUPLA,
-              rysunek(() => mistrz.przygoda(id, udany, bohaterowie[0].id), "#8d4a58", 8),
-              { size: [336, 184] },
-            ),
-          );
-        }),
-      ),
+      note: "Po lewej stoi postać wybrana przez gracza. Tu jest pierwsza z sześciu.",
+      items: Object.entries(SCENA_MISTRZA).flatMap(([id, [nazwa, tlo, ...zmiany]]) => {
+        const gra = graSceny(id);
+        return WERSJA_SCENY.map(([wersja, udany, podpis, kiedy], index) =>
+          item(
+            `event:mistrz:przygoda:${id}:${wersja}`,
+            `${nazwa} — ${podpis}`,
+            `${tlo} ${zmiany[index]}`,
+            `W przygodzie „${STOLIK_MISTRZA[gra][0]}”, ${kiedy}.`,
+            DZIUPLA,
+            rysunek(() => mistrz.przygoda(id, udany, PRZYGODY[gra].bohaterowie[0].id), "#8d4a58", 8),
+            { size: [336, 184] },
+          ),
+        );
+      }),
     },
     {
       title: "Krytyczne Hu-hu — zakończenia, Kalendarz i rozmowy",
@@ -2381,7 +2382,7 @@ export const SECTION = {
             `event:mistrz:koniec:${gra}`,
             `Koniec przygody „${STOLIK_MISTRZA[gra][0]}”`,
             co,
-            `Po trzeciej scenie przygody „${STOLIK_MISTRZA[gra][0]}”.`,
+            `Po ostatniej scenie przygody „${STOLIK_MISTRZA[gra][0]}”.`,
             DZIUPLA,
             rysunek(() => mistrz.zakonczenie(gra, kto), "#8d4a58", 8),
             { size: [336, 184] },
