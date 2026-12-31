@@ -380,6 +380,49 @@ test("w grach: podręcznik w biegu, właz na ulicy Sowiogrodu, a komplet woła d
   assert.match(chmury.tropy.koniecBiegu(320), /Komplet! Siadamy do stołu w Dziupli\.$/);
 });
 
+test("w grach: rzeczy z dodatku czekają za rzeczami z kampanii, także po zakończeniu, a kompletu nie ogłaszają", async () => {
+  const runner = await gra("runner");
+  assert.equal(runner.tropy.rysunek(), obrazekRzeczy("ksiega-neurosowa"), "najpierw kampania");
+  // Kampania skończona: zostaje tylko dodatek.
+  const koniec = (profil) => {
+    for (const { id, dodatek } of MISTRZ.wskazowki) if (!dodatek) dopiszWskazowke(profil, "mistrz", 1, id, 8);
+    rozwiaz(profil, MISTRZ, 1, 9);
+  };
+  runner.cloud.updateProfile(koniec);
+  assert.equal(runner.tropy.rysunek(), obrazekRzeczy("ksiega-kapciulhu"));
+  assert.deepEqual(runner.tropy.nowyBieg(), { od: 1200, co: 300 });
+  runner.tropy.zlapana();
+  assert.doesNotMatch(runner.tropy.koniecBiegu(1300), /wszystk/i);
+  assert.equal(runner.tropy.nowyBieg(), null, "druga rzecz zebrana, więcej nie ma");
+  const { sprawa } = runner;
+  assert.deepEqual([sprawa().ile, sprawa().final, sprawa().dodatek.ile], [13, 9, 1]);
+
+  const farma = await gra("farma");
+  farma.cloud.updateProfile(koniec);
+  farma.tropy.licznik({ noce: 3 });
+  farma.tropy.licznik({ noce: 5 });
+  assert.equal(farma.tropy.napisy().nazwa, "Ogromny mokry kapeć");
+  assert.ok(farma.tropy.podnies());
+
+  // Przepis na barszcz jest w Fiolkach dopiero po podręczniku, a po ułożeniu gra odsyła do Dziupli.
+  const fiolki = await gra("fiolki");
+  fiolki.cloud.updateProfile(koniec);
+  assert.deepEqual(
+    fiolki.tropy.zadania("eliksir").map(({ id, otwarte }) => [id, otwarte]),
+    [["barszcz", false]],
+  );
+  assert.equal(fiolki.tropy.zrobione("barszcz"), null);
+  fiolki.cloud.updateProfile((profil) => dopiszWskazowke(profil, "mistrz", 1, "ksiega-sowampir", 10));
+  assert.equal(fiolki.tropy.event().karta, "Przepis z podręcznika");
+  assert.equal(fiolki.tropy.event().poEliksirze.tekst, "Do Dziupli");
+  assert.ok(fiolki.tropy.zrobione("barszcz"));
+  assert.equal((await gra("ogrody")).tropy.event().id, "mistrz");
+  // Gra bez dodatku nie ma po zakończeniu nic do szukania.
+  const ogrody = await gra("ogrody");
+  ogrody.cloud.updateProfile(koniec);
+  assert.equal(ogrody.tropy.event(), null);
+});
+
 test("Kalendarz: każdy nieudany rzut pomaga następnemu, więc nikt nie utknie", () => {
   assert.deepEqual([ileTrzeba(9, 0), ileTrzeba(9, 1), ileTrzeba(9, 2), ileTrzeba(2, 5)], [9, 4, 2, 2]);
   const { fabula, grafiki } = scenyEventu("mistrz");

@@ -257,10 +257,19 @@ Kolejność jest dowolna. Znalezione podręczniki możesz poczytać („Czytaj�
 
 **Jak grać przy stole**
 
-1. Wybierz bohatera. Kropki przy literach S, O, W, A to Siła, Odwaga, Wdzięk i Apetyt. W „Młotku Fantasy” bohatera losuje kostka.
-2. W każdej z trzech scen wybierz jeden z trzech pomysłów. Napis obok mówi, jaka jest szansa.
+1. Wybierz jedną z sześciu postaci i stuknij **Gram!**. Kropki przy literach S, O, W, A to Siła, Odwaga, Wdzięk i Apetyt. W „Młotku Fantasy” postać
+   losuje kostka. Po trzech losowaniach pojawi się przycisk **Wybierz postać**.
+2. Przygoda ma cztery sceny. W każdej wybierz jeden z czterech pomysłów. Procenty obok mówią, jaka jest szansa.
 3. Pstryknij kostki palcem albo stuknij **Rzuć!**.
-4. Nie wyszło? Poproś o **liźnięcie**. Koza Kamerdyner poliże kostki i poturlają się jeszcze raz. Ma na to siłę dwa razy w przygodzie.
+4. Nie wyszło? Poproś o **liźnięcie**. Koza Kamerdyner poliże kostki i poturlają się jeszcze raz. Ma na to siłę trzy razy w przygodzie.
+5. Po pierwszej i po drugiej scenie droga się rozdziela. Wybierz, dokąd idziesz. Miejsce ze znaczkiem „nowe” jeszcze przed Tobą.
+
+**Kim grasz, ma znaczenie**
+
+- Silna postać łatwo coś przestawi, ale trudniej jej coś wyprosić. Urocza postać ma odwrotnie. Patrz na procenty.
+- Każda postać ma w każdej scenie **własny pomysł** i **własną odpowiedź**. Poznasz je po napisie „Tylko Ty:”. Własna odpowiedź zawsze działa.
+- **Zagadaj** — porozmawiaj, zanim rzucisz. Udana rozmowa dodaje 1 do cechy do końca sceny. Nieudana nic nie zabiera.
+- **Talent** — raz w przygodzie postać kończy scenę po swojemu, bez rzutu.
 
 Każda przygoda ma swoje zasady:
 
@@ -269,8 +278,10 @@ Każda przygoda ma swoje zasady:
 - **Młotek Fantasy** — różowa kostka to dziesiątki, niebieska to jedności. Raz na rzut możesz zamienić je miejscami.
 - **Młotek 40 000** — rzucasz garścią kostek. Zostają czwórki, piątki i szóstki, a potem rzucasz nimi jeszcze raz. Wystarczą dwie dobre.
 
-Przegrać się nie da: nieudany rzut też prowadzi dalej, tylko śmieszniej. Skończoną przygodę możesz zagrać **jeszcze raz**, innym
-bohaterem. Zostaje Twój najlepszy wynik (trzy gwiazdki). Przygoda przerwana w połowie zaczyna się od nowa.
+Przegrać się nie da: nieudany rzut też prowadzi dalej, tylko śmieszniej. Skończoną przygodę możesz zagrać **jeszcze raz**, inną postacią i inną
+drogą. Zostaje Twój najlepszy wynik. Trzy gwiazdki są za cztery udane sceny. Obok nich widać, ile z sześciu miejsc już znasz.
+
+Możesz wstać od stołu w połowie. Na liście czeka wtedy przycisk **Gram dalej**.
 
 **Złota k20 i Kalendarz**
 
@@ -285,3 +296,23 @@ Nagrody zostają na zawsze:
   jedno na pocieszenie. Kostkę postawisz od razu po finale, a potem zmienisz w Dekoratorze (miejsce „Zabawka”).
 
 Gdy rozegrasz kampanię drugi raz i kolejne, dostajesz 15 piórek i nową pieczątkę.
+
+**Dodatek: trzy nowe przygody**
+
+Dodatek jest dla chętnych. Możesz go zacząć od razu albo dopiero po Kalendarzu. Nie liczy się do 13 punktów kampanii.
+
+| Przygoda               | Podręcznik                                   | Co jeszcze                                                                 |
+| ---------------------- | -------------------------------------------- | -------------------------------------------------------------------------- |
+| Lochy i Smoczki        | **Sowie Tory**, od 1500 m                    | dwie k20 ze smoczkiem: zajmij się trzy razy **Sowim Pupilem**              |
+| Zew Kapciulhu          | **Sowia Ucieczka**, ponad kilometr od startu | ogromny mokry kapeć: **Sowia Farma**, ulica w Sowiogrodzie po dwóch nocach |
+| Sowampir: Przebieranki | **Sowa w Chmurach**, powyżej 300 m           | barszcz: ułóż przepis z podręcznika w **Sowich Fiolkach**                  |
+
+W Ucieczce, Torach, Chmurach i na Farmie najpierw znajdziesz rzecz z kampanii, a dopiero potem rzecz z dodatku.
+
+- **Lochy i Smoczki** — dwie k20, liczy się lepsza. Razem z premią ma być co najmniej 24. Gdy trochę brakuje, bard dorzuci k6.
+- **Zew Kapciulhu** — dwie kostki dziesiątek i jedna jedności, liczy się mniejszy wynik. Ma być nie wyższy niż próg. Raz na rzut możesz rzucić wszystko
+  jeszcze raz, na siłę.
+- **Sowampir** — garść k10. Potrzebne są cztery kostki od szóstki w górę. Raz na rzut siła woli rzuca trzema najsłabszymi jeszcze raz.
+
+Za trzy przygody z dodatku dostajesz na zawsze **Kapeć Kapciulhu**: nowe miejsce dla Sówki w Dziupli. Postawisz go od razu, a potem zmienisz
+w Dekoratorze.

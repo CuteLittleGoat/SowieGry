@@ -251,7 +251,8 @@ test("Krytyczne Hu-hu: od panelu admina, przez osiem gier, cztery przygody i Kal
   await wGrze(KROKI.find(({ id }) => id === "zlota-k20"));
 
   await doDziupli(page, project);
-  await expect.poll(() => zapisane(project), BAZA).toEqual([...WSZYSTKO].sort());
+  // Opieka nad pupilem znajduje przy okazji pierwszą rzecz z dodatku; do „x z 13” się nie liczy.
+  await expect.poll(() => zapisane(project), BAZA).toEqual([...WSZYSTKO, "kostki-smoczki"].sort());
   await page.locator(".se-karta").tap();
   const piorka = () => page.evaluate(() => window.SowieAcademy.snapshot().feathers);
   const przedFinalem = await piorka();

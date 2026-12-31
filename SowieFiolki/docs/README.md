@@ -47,6 +47,9 @@ zanieś lekarzom do namiotu.
 Gdy trwa event „Krytyczne Hu-hu”, w Pracowni wisi karta z przepisem na **Hu-hu Colę Kwantową**. Plansza otwiera się, gdy na Sowiej Farmie
 znajdziesz podręcznik „Wypad 2½”. Ma pięć kolorów i działa tak samo jak eliksiry Sowiedźmina. Z gotową colą wróć do Dziupli.
 
+Druga receptura to **Barszcz o Północy** z podręcznika „Sowampir”, który lata w Sowie w Chmurach. Też ma pięć kolorów. Należy do dodatku, więc możesz
+go ugotować także po zakończeniu eventu.
+
 ## Jak przelewać
 
 1. Stuknij fiolkę — podniesie się.

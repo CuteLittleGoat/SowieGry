@@ -1,6 +1,6 @@
 // Event „Krytyczne Hu-hu” — rysunki rzeczy porwanych przez przeciąg (siatka 64 × 64): siedem podręczników, kostki, wiadro, cola,
-// właz schronu, złota k20 w gniazdku, a z dodatku kostki ze smoczkiem, kapeć i barszcz. Osobny mały plik, bo pokazują je gry (event.js) i Dziupla (grafiki.js). Okładki są
-// własne: nawiązują do znanych gier fabularnych, ale nie kopiują ich znaków.
+// właz schronu, złota k20 w gniazdku, a z dodatku kostki ze smoczkiem, kapeć i barszcz. Osobny mały plik, bo pokazują je gry
+// (event.js) i Dziupla (grafiki.js). Okładki są własne: nawiązują do znanych gier fabularnych, ale nie kopiują ich znaków.
 
 const K = "#3b2f4a";
 const linia = (grubosc = 3) => `stroke="${K}" stroke-width="${grubosc}" stroke-linejoin="round" stroke-linecap="round"`;

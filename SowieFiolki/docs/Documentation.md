@@ -280,15 +280,18 @@ Karta odświeża się po każdej zmianie eventu (`tropy.onZmiana`).
 
 `ZLECENIA` — stałe plansze, po 4 porcje w fiolce i dwie puste:
 
-| Eliksir  | Kolory | Początek                        |
-| -------- | ------ | ------------------------------- |
-| `wzrok`  | 4      | `AADC BBDC ADDC BABC`           |
-| `krok`   | 5      | `ECBA AEAC DDBE DADE BBCC`      |
-| `czujka` | 6      | `ACDE FEFC EEDC BFBD BBAD AAFC` |
-| `lek`    | 5      | `DBAC DCBE EBEC CDAD BAAE`      |
-| `cola`   | 5      | `DDBE EBAA CBBC ACDA EECD`      |
+| Eliksir   | Kolory | Początek                        |
+| --------- | ------ | ------------------------------- |
+| `wzrok`   | 4      | `AADC BBDC ADDC BABC`           |
+| `krok`    | 5      | `ECBA AEAC DDBE DADE BBCC`      |
+| `czujka`  | 6      | `ACDE FEFC EEDC BFBD BBAD AAFC` |
+| `lek`     | 5      | `DBAC DCBE EBEC CDAD BAAE`      |
+| `cola`    | 5      | `DDBE EBAA CBBC ACDA EECD`      |
+| `barszcz` | 5      | `ABED DABA EEBD CACC BCDE`      |
 
-Pierwsze trzy są ze „Sowiedźmina i Potwora z Grządek”, `lek` — z „Nocy Żywych Warzyw”, a `cola` — z „Krytycznego Hu-hu”.
+Pierwsze trzy są ze „Sowiedźmina i Potwora z Grządek”, `lek` — z „Nocy Żywych Warzyw”, a `cola` i `barszcz` — z „Krytycznego Hu-hu”
+(barszcz z dodatku). Kartę rysuje `renderOrder()`, gdy `tropy.zadania("eliksir")` ma coś do zrobienia; event bierze z `tropy.event()`, więc eliksir
+z dodatku czeka także po zakończeniu eventu.
 
 `startOrder(id)` otwiera planszę z `run.zlecenie = { id, tytul }`, od miejsca przerwania (`ruchyZlecenia(state.zlecenie, id)` — zły zapis albo inny
 eliksir zaczyna od nowa). Taka plansza niczego nie zmienia w zwykłej grze: `state.plansza`, `state.poziom`, liczniki ułożonych, Rekordy

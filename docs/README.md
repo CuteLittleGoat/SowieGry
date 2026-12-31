@@ -52,7 +52,8 @@ demo (`demo.html`) Dziupli nie ma — demo ma własne, proste menu.
    (kłódka z paskiem postępu), za piórka i „Premium ✨” za Wypluffki. Ozdoby z naklejką **Wkrótce** dojdą, gdy powstaną
    ich rysunki. Ozdoba wygrana w Sowim Evencie pojawia się na liście, gdy ją zdobędziesz. „Pusto” zdejmuje ozdobę, „Przywróć domyślne” wraca do wyglądu na start. Zmiany widać od razu.
    **Złota k20** (nagroda za event „Krytyczne Hu-hu”, miejsce „Zabawka”) stoi na podłodze. Stuknij ją raz dziennie, a powie Ci, co Cię czeka.
-   Za dwudziestkę jest 5 piórek, a za jedynkę jedno na pocieszenie.
+   Za dwudziestkę jest 5 piórek, a za jedynkę jedno na pocieszenie. **Kapeć Kapciulhu** (nagroda za dodatek do tego eventu, „Miejsce Sówki”)
+   zastępuje poduszkę: Sówka siedzi w ciepłym kapciu.
 9. **Więcej** — Sowi Butik, Szafa i odnośniki do dawnego menu z zakładkami (Sowia Akademia i Rekordy, Jak grać,
    Ustawienia, „Dawne menu z zakładkami”). **Galeria** na dolnym pasku też otwiera dawne menu.
 
