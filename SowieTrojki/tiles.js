@@ -147,9 +147,10 @@ const ICON_WIDTH = Object.freeze({ lisc: 0.6, zloty: 0.6, humbak: 0.78, kozka: 0
 export function createTilePainter({ atlas }) {
   const cache = new Map();
 
-  // Gotowy obrazek z pamięci albo nowy (rysowany raz przez `paint`); zapamiętywany dopiero przy wczytanym atlasie.
+  // Gotowy obrazek z pamięci albo nowy (rysowany raz przez `paint`). Obrazek sprzed wczytania atlasu (sam kształt, bez
+  // grafiki) ma w pamięci osobny klucz: nie rysuje się od nowa w każdej klatce, a po wczytaniu atlasu nie jest używany.
   function sprite(key, size, ratio, paint) {
-    const full = `${key}|${size}|${ratio}`;
+    const full = `${key}|${size}|${ratio}|${atlas.ready() ? 1 : 0}`;
     let canvas = cache.get(full);
     if (canvas) return canvas;
     canvas = globalThis.document.createElement("canvas");
@@ -160,8 +161,7 @@ export function createTilePainter({ atlas }) {
     context.lineJoin = "round";
     context.lineCap = "round";
     paint(context, size);
-    // Grafiki atlasu mogą się jeszcze wczytywać — obrazka bez atlasu nie zapamiętujemy.
-    if (atlas.ready()) cache.set(full, canvas);
+    cache.set(full, canvas);
     return canvas;
   }
 

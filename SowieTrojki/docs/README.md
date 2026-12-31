@@ -245,7 +245,8 @@ radości, wyżej przy salcie). Dźwięk zaczyna się po pierwszym stuknięciu w 
 
 Gra sama dba o płynność: jeśli telefon nie nadąża, obniża ostrość planszy, a gdy dalej jest za wolno, proponuje
 **Oszczędzanie baterii** (napis „Gra trochę zwalnia”). W spoczynku plansza nie jest przerysowywana — rusza się tylko
-Sówka. Licznik klatek pokażesz, dopisując do adresu **`?perf=1`** (np. `SowieTrojki/?perf=1`).
+Sówka. Obrazki na planszę gra przygotowuje już na mapie poziomów, więc pierwsza plansza po otwarciu gry rusza od razu.
+Najpłynniej jest, gdy dasz mapie chwilę, zanim stukniesz „Graj”. Licznik klatek pokażesz, dopisując do adresu **`?perf=1`** (np. `SowieTrojki/?perf=1`).
 
 ## Dla testujących
 
