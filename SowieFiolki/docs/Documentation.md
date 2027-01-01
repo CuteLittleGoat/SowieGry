@@ -314,6 +314,9 @@ się kolorami, wokół niej 9 bąbelków w kolorach planszy, liczba ułożonych 
 
 **Pauza** (`createPauseMenu`): instrukcja, dźwięk i ustawienia jak w innych grach, dodatkowy przełącznik „Wzorki na
 kolorach” (parametr `extraToggles` w `shared/ui/pause-menu.js`), „Inna plansza” (nowe losowanie z tymi samymi opcjami).
+Warstwa pauzy (`.fiolki > .sowie-pause-overlay` w `style.css`) zakrywa cały ekran, a plansza pod nią zostaje bez zmian.
+Poprawka 2027-01-01: gra nie wczytuje `shared/engine/shell.css`, więc warstwa nie miała stylu — stała pod grą, stojak się
+zmniejszał i na telefonie zasłaniał przyciski menu i ustawień.
 
 **Klawiatura:** `Z` cofnij, `R` od początku, `P` podpowiedź, `Esc` odłóż fiolkę; strzałki i Enter — w stojaku.
 
@@ -345,7 +348,8 @@ Czcionka Fredoka (`--czcionka-sowia`), kolory ze `shared/world/tokens.css`, tło
   i łączenie zapisów, zgodność dodatku A z plikami.
 - `tests/e2e/telefon/fiolki.spec.js` — na pięciu profilach telefonów: zamknięta pracownia, „Własna mieszanka”, samouczek
   i ruchy, stuknięcie w czasie przelewania (lot zatrzymany co 5% drogi: pod środkiem każdej fiolki jest ona sama),
-  podpowiedź i ślepy zaułek, wygrana, „Graj dalej”, wzorki, układ fiolek na ekranie.
+  podpowiedź i ślepy zaułek, wygrana, „Graj dalej”, wzorki, menu pauzy i ustawienia na całym ekranie (stojak tej samej
+  wielkości, nic nie zasłania przycisków), układ fiolek na ekranie.
 - Eliksiry Sowiego Eventu: `tests/unit/eventy-sowiedzmin.test.mjs` i `tests/e2e/telefon/eventy-sowiedzmin.spec.js`.
 
 ## Dodatek A — kod grafik i stylów
@@ -1762,6 +1766,24 @@ body {
 .fiolki-zamkniete p {
   max-width: 420px;
   margin: 0;
+}
+
+/* ---------- Pauza ---------- */
+
+/* Warstwa pauzy (shared/ui/pause-menu.js). Fiolki nie wczytują shared/engine/shell.css, więc jej styl jest tutaj (jak
+   w Sowiej Farmie i Sowich Trójkach): zakrywa cały ekran, karta na dole. Bez tego menu stoi pod grą jak zwykły element
+   siatki, a stojak zmniejsza się i zasłania jego przyciski. */
+.fiolki > .sowie-pause-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding: max(16px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right))
+    max(24px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
+  background: rgba(59, 47, 74, 0.45);
+  touch-action: manipulation;
 }
 
 .fiolki-live {

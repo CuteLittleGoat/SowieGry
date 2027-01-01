@@ -592,6 +592,24 @@ body {
   margin: 0;
 }
 
+/* ---------- Pauza ---------- */
+
+/* Warstwa pauzy (shared/ui/pause-menu.js). Fiolki nie wczytują shared/engine/shell.css, więc jej styl jest tutaj (jak
+   w Sowiej Farmie i Sowich Trójkach): zakrywa cały ekran, karta na dole. Bez tego menu stoi pod grą jak zwykły element
+   siatki, a stojak zmniejsza się i zasłania jego przyciski. */
+.fiolki > .sowie-pause-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding: max(16px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right))
+    max(24px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
+  background: rgba(59, 47, 74, 0.45);
+  touch-action: manipulation;
+}
+
 .fiolki-live {
   position: absolute;
   width: 1px;

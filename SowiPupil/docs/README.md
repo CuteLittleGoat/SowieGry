@@ -14,7 +14,8 @@ Pozostałe koszyki też kiedyś przyjdą: drugi, gdy Twoje zwierzątko będzie P
 
 ## Ekran
 
-- **Góra:** Menu, imię, etap z zieloną miarką wzrostu, Guziki i pauza.
+- **Góra:** Menu, imię, etap z zieloną miarką wzrostu, Guziki i pauza. W czasie pauzy pokoik przygasa, a menu pojawia się na
+  nim u dołu ekranu. Wracasz przyciskiem **Wznów**.
 - **Cztery obrazki:** Brzuszek, Humor, Czystość i Energia. Im pełniejszy obrazek, tym lepiej.
 - **Pokoik:** zwierzątko, jego meble i zabawki. Na ścianie wiszą przyciski **Kramik**, **Album**, a gdy są potrzebne — także
   **Domownicy** i **Apteczka**.

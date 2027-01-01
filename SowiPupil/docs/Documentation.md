@@ -181,6 +181,7 @@ lozko-przod, balagan, gra-przod, efekty` i noc. `layout` — jednostka = min(sze
 - Dźwięki: `GAME_SOUNDS` w pamięci od pierwszego dotknięcia, muzyka `pupil`. Głosy gatunków `VOICES` z wysokością etapu
   `VOICE_PITCH` 1,5 / 1,28 / 1,12 / 1.
 - Pauza: `createPauseMenu` (instrukcja, ustawienia, wyjście); „Zakończ zabawę” tylko w zabawie, garderoba ukryta w CSS.
+  Warstwa pauzy zakrywa cały ekran, pokoik pod nią zostaje bez zmian (styl w rozdziale „Wygląd”).
 - Klawiatura: Esc zamyka szufladę, w zabawie — kończy ją.
 - Haki testowe `window.SowiPupil`: `ready, screen, mode, state, pet, animation, bubble, adopt, load, patch, setState,
 skip(ms), step(s), petAt, game, finishGame, clinicStep, washing, stars, tutorial, freeze, settings, music, params`.
@@ -266,6 +267,11 @@ zabawa ma własne `key`. `GAMES` (eksport) — `{ id: { create, tlo } }`; z nieg
 - Małe ekrany: do 620 px wysokości mniejsze przyciski i karty, do 350 px szerokości ciaśniejsze potrzeby.
 - `prefers-reduced-motion` i `.sowie-reduced-effects`: bez animacji CSS, spacerów i lecących drobin.
 - Klasy z `display` nie przebijają `hidden` (`.pupil [hidden] { display: none !important }`).
+- Warstwa pauzy `.pupil > .sowie-pause-overlay`: `position: fixed; inset: 0`, z-index 50, `display: flex` z kartą na dole na
+  środku, wypełnienie z `env(safe-area-inset-*)` (co najmniej 16 px, na dole 24 px), tło rgba(59, 47, 74, 0.45),
+  `touch-action: manipulation`. Poprawka 2027-01-01: gra nie wczytuje `shared/engine/shell.css`, więc warstwa nie miała
+  stylu — stała pod grą, pokoik kurczył się na czas pauzy (na małym telefonie prawie do zera), a dolny pasek wchodził
+  na ustawienia. Test: `pupil.spec.js` („menu pauzy zakrywa cały ekran”).
 
 ## Rejestr, menu i Akademia
 

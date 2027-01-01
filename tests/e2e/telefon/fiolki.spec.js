@@ -349,6 +349,42 @@ test("Sowie Fiolki: „Graj dalej” wraca do planszy, a nowa plansza pyta tylko
   expect(errors).toEqual([]);
 });
 
+// Warstwa pauzy: cały ekran, karta w oknie, przyciski na wierzchu (nic z gry ich nie zasłania), gra pod spodem bez zmian.
+async function checkPause(page, area) {
+  const before = await page.locator(area).boundingBox();
+  await page.locator("[data-pauza]").tap();
+  const pause = page.locator(".sowie-ui-pause");
+  const viewport = page.viewportSize();
+  for (const view of ["resume", "back"]) {
+    if (view === "back") await pause.locator('[data-pause="settings"]').tap();
+    await expect(pause.locator(`[data-pause="${view}"]`).first()).toBeVisible();
+    expect(await pause.boundingBox()).toEqual({ x: 0, y: 0, ...viewport });
+    const card = await pause.locator(".sowie-ui-pause-card").boundingBox();
+    expect(card.y).toBeGreaterThanOrEqual(0);
+    expect(card.y + card.height).toBeLessThanOrEqual(viewport.height);
+    expect(await page.locator(area).boundingBox()).toEqual(before);
+    // W każdym punkcie siatki na ekranie najwyżej leży warstwa pauzy.
+    const covered = await page.evaluate(() => {
+      const points = [0.05, 0.25, 0.5, 0.75, 0.95].flatMap((x) => [0.03, 0.2, 0.4, 0.6, 0.8, 0.97].map((y) => [x, y]));
+      return points.every(([x, y]) =>
+        Boolean(document.elementFromPoint(innerWidth * x, innerHeight * y)?.closest(".sowie-ui-pause")),
+      );
+    });
+    expect(covered).toBe(true);
+  }
+  await pause.locator('[data-pause="back"]').first().tap();
+  await pause.locator('[data-pause="resume"]').tap();
+  await expect(pause).toBeHidden();
+  expect(await page.locator(area).boundingBox()).toEqual(before);
+}
+
+test("Sowie Fiolki: menu pauzy zakrywa cały ekran, a stojak zostaje tej samej wielkości", async ({ page }) => {
+  const errors = watchErrors(page);
+  await openGame(page, "&poziom=mikstura");
+  await checkPause(page, "[data-stojak]");
+  expect(errors).toEqual([]);
+});
+
 test("Sowie Fiolki: wzorki wyłączysz w Ustawieniach pauzy", async ({ page }) => {
   await openGame(page, "&poziom=mikstura");
   await expect(page.locator(".fiolki-wzorek").first()).toBeAttached();

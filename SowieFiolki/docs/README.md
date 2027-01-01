@@ -72,6 +72,7 @@ woli same kolory, wyłączy wzorki w menu pauzy: **Ustawienia → Wzorki na kolo
 - **Podpowiedź** — strzałki pokażą, z której fiolki do której przelać. Bez limitu. Jeśli z tego ustawienia nie da się
   już wygrać, Sówka powie, ile ruchów cofnąć, i zrobi to jednym przyciskiem.
 - **Od początku** — ta sama plansza ustawiona na nowo. To też można cofnąć.
+- **Pauza** (II u góry) — plansza przygasa, a menu pojawia się na niej u dołu ekranu. Wracasz przyciskiem **Wznów**.
 - **Inna plansza** — w menu pauzy: nowe losowanie z tymi samymi ustawieniami.
 
 Na pierwszej planszy ręka pokazuje dwa pierwsze ruchy. Tę samą instrukcję ze zdjęciami otwiera znak **?** u góry.

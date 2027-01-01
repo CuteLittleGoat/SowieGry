@@ -1202,6 +1202,22 @@ body {
   font-size: 14px;
 }
 
+/* Warstwa pauzy (shared/ui/pause-menu.js). Pupil nie wczytuje shared/engine/shell.css, więc jej styl jest tutaj (jak
+   w Sowiej Farmie i Sowich Trójkach): zakrywa cały ekran, karta na dole. Bez tego menu stoi pod grą jak zwykły element
+   siatki, a pokoik zmniejsza się na czas pauzy. */
+.pupil > .sowie-pause-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding: max(16px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right))
+    max(24px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
+  background: rgba(59, 47, 74, 0.45);
+  touch-action: manipulation;
+}
+
 /* Pauza: „Zacznij od nowa” dotyczy tylko trwającej zabawy, a Garderoba — sówki gracza, nie zwierzątka. */
 .pupil:not([data-tryb="zabawa"]) .sowie-ui-pause [data-pause="restart"],
 .pupil .sowie-ui-pause [data-pause="wardrobe"] {
