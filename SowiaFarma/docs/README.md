@@ -19,7 +19,8 @@ w kalendarzu, na tablicy i w kopalni) — na każdym telefonie wyglądają tak s
   menu — przycisk **Więcej** w Dziupli, zakładka „Jak grać” — i w pauzie gry). Adres gry: **`SowiaFarma/`**.
 - Gra działa po zalogowaniu hasłem sowy, jak pozostałe gry. Ustawienia (głośność, Tryb Przytulny, strój z Garderoby,
   gatunek i skórka sowy) są wspólne dla wszystkich gier.
-- Farmy nie ma w **wersji demo** (`demo.html`) i nie będzie — Farma jest tylko w pełnej grze.
+- Farmy nie ma w **wersji demo** (`demo.html`) i nie będzie — Farma jest tylko w pełnej grze. Od 1 stycznia 2027 menu
+  demo ma planszę „Jest też Sowia Farma!” z krótkim opisem i pięcioma zrzutami z gry.
 
 ## Zapis
 

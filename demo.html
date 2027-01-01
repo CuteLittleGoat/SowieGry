@@ -4,13 +4,14 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <meta name="theme-color" content="#bfe9ff" />
-  <meta name="description" content="SowieGry — wersja demo: sześć gier z Sówką do wypróbowania bez logowania i bez zapisu." />
+  <meta name="description" content="SowieGry — wersja demo: siedem gier z Sówką do wypróbowania bez logowania i bez zapisu." />
   <link rel="icon" href="assets/icons/icon.svg" type="image/svg+xml" />
   <link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png" />
   <title>SowieGry — wersja demo</title>
   <!-- Wersja demo SowieGry (E10): menu gier bez Sowiej Dziupli, Akademii, Butiku i Galerii. `data-sowie-demo` włącza
        w SowieCloud zapis tylko w pamięci strony (bez hasła, Firestore i localStorage); karty gier rysuje moduł menu
-       demo (shared/menu/) z rejestru SowiePlatform (bez gier z `demo: false` — Sowiej Farmy w demie nie ma). -->
+       demo (shared/menu/) z rejestru SowiePlatform (bez gier z `demo: false`). Sowiej Farmy w demie nie ma — pod kartami
+       jest o niej plansza z opisem i zrzutami z gry (assets/demo/, scripts/farma-zrzuty-demo.cjs). -->
   <link rel="preload" href="assets/fonts/fredoka-700.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="stylesheet" href="shared/world/tokens.css" />
   <link rel="stylesheet" href="shared/ui/ui.css" />
@@ -52,6 +53,45 @@
         się od krótkiego samouczka.
       </p>
       <div class="menu-path" data-game-path></div>
+    </section>
+
+    <section class="demo-farm" aria-labelledby="demo-farma" data-demo-farm>
+      <p class="demo-farm-badge">Tylko w pełnej wersji</p>
+      <h2 id="demo-farma">Jest też Sowia Farma!</h2>
+      <p>
+        Największa gra w SowieGrach. Nie ma jej w wersji demo, bo farma rośnie z dnia na dzień i potrzebuje zapisu.
+        Wujek Roman, humbak, popłynął dookoła świata, a Sówka przejęła jego zarośniętą farmę nad zatoką.
+      </p>
+      <ul class="demo-farm-features">
+        <li><strong>Bez pośpiechu:</strong> nie ma zegara ani zmęczenia, a dzień kończysz, kiedy chcesz.</li>
+        <li><strong>Ponad 100 roślin</strong> na pole, do ogrodu, szklarni i domu, na cztery pory roku.</li>
+        <li><strong>Sowiogród:</strong> sklepy, zamówienia i mieszkańcy, z którymi można się zaprzyjaźnić.</li>
+        <li><strong>Zagroda</strong> z roślinkami-zwierzątkami do głaskania, a do tego kuchnia i pralnia.</li>
+        <li><strong>Las za farmą:</strong> leśne skarby i psotne chochliki, które przegania głośne „Hu-hu!”.</li>
+        <li><strong>Kopalnia:</strong> wyprawy, trzy klasy Sówki, ćmy i bossowie.</li>
+      </ul>
+      <div class="demo-farm-shots" role="group" aria-label="Zrzuty z Sowiej Farmy">
+        <button type="button" class="demo-farm-shot" data-shot="Pole">
+          <img src="assets/demo/farma-pole.webp" width="720" height="1280" loading="lazy" alt="Sówka na ścieżce przed polem pełnym dojrzałych warzyw." />
+          <span>Pole</span>
+        </button>
+        <button type="button" class="demo-farm-shot" data-shot="Sowiogród">
+          <img src="assets/demo/farma-miasto.webp" width="720" height="1280" loading="lazy" alt="Ulica miasteczka ze sklepami i mieszkańcami." />
+          <span>Sowiogród</span>
+        </button>
+        <button type="button" class="demo-farm-shot" data-shot="Zagroda">
+          <img src="assets/demo/farma-zagroda.webp" width="720" height="1280" loading="lazy" alt="Płotek, a za nim roślinki z główkami krówki, kurki, świnki i owieczki." />
+          <span>Zagroda</span>
+        </button>
+        <button type="button" class="demo-farm-shot" data-shot="Las za farmą">
+          <img src="assets/demo/farma-las.webp" width="720" height="1280" loading="lazy" alt="Polana w lesie z chochlikami, piórkami i stosem pilnych maili." />
+          <span>Las za farmą</span>
+        </button>
+        <button type="button" class="demo-farm-shot" data-shot="Kopalnia">
+          <img src="assets/demo/farma-kopalnia.webp" width="720" height="1280" loading="lazy" alt="Sówka w kapeluszu poszukiwaczki skarbów wśród kamieni i ciem." />
+          <span>Kopalnia</span>
+        </button>
+      </div>
     </section>
   </main>
 </body>

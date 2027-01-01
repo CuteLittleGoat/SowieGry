@@ -1,7 +1,8 @@
-// Menu wersji demo (E10, uwaga właściciela G2 — demo.html): karty sześciu gier z ilustracjami jak w menu głównym
-// (bez Sowiej Farmy — `demo: false` w rejestrze; decyzja właściciela z 2026-12-15: „Farmy nie będzie w demo.”),
-// „Jak grać?” i muzyka menu, bez Galerii, zakładki „Sowa”, rekordów i hasła. Postęp gier jest tylko w pamięci strony
-// (SowieCloud w trybie demo — shared/sowie-cloud.js), a odnośniki „Graj” mają `?demo=1`.
+// Menu wersji demo (E10, uwaga właściciela G2 — demo.html): karty siedmiu gier z ilustracjami jak w menu głównym
+// (bez gier z `demo: false` w rejestrze — Sowiej Farmy i Sowiego Pupila), plansza o Sowiej Farmie ze zrzutami do
+// powiększenia (od 2027-01-01; decyzja właściciela z 2026-12-15: „Farmy nie będzie w demo.”), „Jak grać?” i muzyka
+// menu, bez Galerii, zakładki „Sowa”, rekordów i hasła. Postęp gier jest tylko w pamięci strony (SowieCloud w trybie
+// demo — shared/sowie-cloud.js), a odnośniki „Graj” mają `?demo=1`.
 import { createAudio } from "../engine/audio.js";
 import { createLoop } from "../engine/loop.js";
 import { createAtlas } from "../engine/sprites.js";
@@ -11,7 +12,7 @@ import { openModal } from "../ui/modal.js";
 import { worldIcon } from "../ui/world-icons.js";
 import { SPRITES, SVG_BASE } from "../world/catalog.js";
 import { createOwlAnimator, drawOwl } from "../world/owl.js";
-import { createArtState, drawCardArt, renderGameCards } from "./games.js";
+import { MENU_GAMES, createArtState, drawCardArt, renderGameCards } from "./games.js";
 
 const platform = window.SowiePlatform;
 const AUDIO_BASE = new URL("../../assets/audio/", import.meta.url).href;
@@ -144,10 +145,12 @@ const cards = renderGameCards({
   onGuide: (gameId, trigger) => openGuide(gameId, trigger),
   include: (game) => game.demo !== false,
 });
-for (const card of cards.cards) {
+cards.cards.forEach((card, index) => {
   card.art = createArtState();
   card.card.querySelector("[data-play]").href = demoGameUrl(card.game.path);
-}
+  // Numer przystanku z rejestru przeskakiwałby gry, których w demie nie ma — tu liczą się karty demo.
+  card.card.querySelector(".game-card-station").textContent = `${index + 1}. ${MENU_GAMES[card.game.id].station}`;
+});
 
 // Okno „Jak grać” gry z przyciskiem „Graj” (adres z `?demo=1`); po zamknięciu fokus wraca na przycisk karty.
 function openGuide(gameId, trigger) {
@@ -165,6 +168,24 @@ function openGuide(gameId, trigger) {
     onClose: () => trigger?.focus?.({ preventScroll: true }),
   });
 }
+
+// ---------- Plansza o Sowiej Farmie ----------
+
+// Stuknięty zrzut w dużym oknie (opis obrazka i podpis bierze z miniatury).
+for (const shot of document.querySelectorAll("[data-shot]")) {
+  shot.addEventListener("click", () => {
+    const picture = shot.querySelector("img").cloneNode();
+    picture.loading = "eager";
+    openModal({
+      title: `Sowia Farma — ${shot.dataset.shot}`,
+      content: picture,
+      className: "is-demo-shot",
+      onClose: () => shot.focus({ preventScroll: true }),
+    });
+  });
+}
+
+// ---------- Układ i animacja ----------
 
 // Układa ścieżkę kart i dopasowuje rozmiar płócien ilustracji do ich pudełek na stronie.
 function layout() {

@@ -34,9 +34,10 @@ test("centralny rejestr zawiera siedem gier, Sowiego Pupila i Sowie Fiolki — g
   const platform = await read("shared/sowie-platform.js");
   const ids = [...platform.matchAll(/^\s*(?:\{ )?id: "([a-z0-9]+)",$/gm)].map((match) => match[1]);
   assert.deepEqual(ids, ["runner", "jumper", "sowa3", "ogrody", "szklarnia", "trojki", "farma", "pupil", "fiolki"]);
-  // Fiolki zdobywa się w evencie Sowa Alchemik i nie ma ich w wersji demo.
+  // Fiolki zdobywa się w evencie Sowa Alchemik; w wersji demo są od razu, a Farmy i Pupila w niej nie ma.
   assert.equal(platform.match(/^\s+nagroda: "/gm).length, 1);
-  assert.match(platform, /nagroda: "gra:fiolki",\n(?:\s*\/\/.*\n)*\s+demo: false,/);
+  assert.match(platform, /nagroda: "gra:fiolki",\n\s+\},/);
+  assert.equal(platform.match(/^\s+demo: false,$/gm).length, 2);
 });
 
 // Sowia Akademia (shared/meta/academy.js) powstaje tylko na stronie z `data-sowie-menu` albo `data-sowie-game` —

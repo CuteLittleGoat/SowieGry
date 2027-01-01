@@ -120,10 +120,11 @@ danymi.
 
 Pod adresem **`demo.html`** (np. https://cutelittlegoat.github.io/SowieGry/demo.html) jest pokazowa wersja gier — do pokazania znajomym albo na spotkaniu:
 
-- bez hasła i bez logowania; własne, proste menu z sześcioma grami (wszystkie poza Sowią Farmą), przyciskami **Graj** i **Jak grać?** oraz muzyką (przycisk z głośnikiem w rogu wycisza muzykę menu — przekreślony głośnik znaczy, że muzyka jest wyłączona);
+- bez hasła i bez logowania; własne, proste menu z siedmioma grami (wszystkie poza Sowią Farmą i Sowim Pupilem; od 1 stycznia 2027 także **Sowie Fiolki** — w demie otwarte od razu, bez eventu), przyciskami **Graj** i **Jak grać?** oraz muzyką (przycisk z głośnikiem w rogu wycisza muzykę menu — przekreślony głośnik znaczy, że muzyka jest wyłączona);
 - **nic się nie zapisuje** — ani w chmurze, ani w telefonie; wyniki widać tylko na ekranie i znikają po wyjściu z gry;
 - bez Galerii, Sowiej Akademii, Sowiego Butiku i rekordów; w grach nie ma wyboru poziomu trudności (zawsze Arcade), trybu i wyzwania dnia;
-- każda gra zaczyna się od samouczka; przycisk **Menu** w grze wraca do menu demo.
+- każda gra zaczyna się od samouczka; przycisk **Menu** w grze wraca do menu demo;
+- pod grami jest plansza **„Jest też Sowia Farma!”** (od 1 stycznia 2027): mówi, że Farma jest tylko w pełnej wersji, opisuje najważniejsze rzeczy i pokazuje pięć zrzutów z gry. Zrzuty przesuwasz w bok, a **stuknięcie** otwiera duży obrazek.
 
 Wersja demo obowiązuje w tej karcie przeglądarki, dopóki jej nie zamkniesz. Żeby w tej samej karcie wrócić do pełnej wersji, otwórz adres z `?demo=0` (np. `…/SowieGry/?demo=0`) — albo po prostu nową kartę.
 

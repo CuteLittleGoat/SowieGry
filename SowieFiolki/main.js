@@ -3,7 +3,7 @@
 // zapis w chmurze i haki testowe `window.SowieFiolki`.
 //
 // Gra jest nagrodą za event Sowa Alchemik: bez `profil.eventy.nagrody["gra:fiolki"]` strona pokazuje zamknięte drzwi.
-// Podgląd bez bazy (`?cloud=memory`) otwiera ją od razu, nie zapisując niczego na stałe.
+// Wersja demo i podgląd bez bazy (`?cloud=memory`) otwierają ją od razu, nie zapisując niczego na stałe.
 import { connectAudioSettings, createAudio } from "../shared/engine/audio.js";
 import { createAtlas } from "../shared/engine/sprites.js";
 import { guideFor } from "../shared/meta/guides-data.js";
@@ -70,7 +70,6 @@ const liveNode = find("live");
 const cloud = window.SowieCloud || null;
 const platform = window.SowiePlatform || null;
 const params = new URLSearchParams(location.search);
-const DEMO = document.documentElement.classList.contains("sowie-demo");
 // Zapis w chmurze dopiero, gdy gra jest w rejestrze (i na liście gier w regułach Firestore).
 const SAVE_ENABLED = Boolean(platform?.GAME_REGISTRY?.some?.((entry) => entry.id === GAME_ID));
 
@@ -78,9 +77,8 @@ const settings = () => cloud?.profile?.()?.settings || {};
 const motionQuery = window.matchMedia?.("(prefers-reduced-motion: reduce)");
 const reducedMotion = () =>
   Boolean(motionQuery?.matches) || document.documentElement.classList.contains("sowie-reduced-effects");
-// Czy gracz zdobył grę (nagroda eventu w profilu) albo ogląda podgląd bez bazy.
-const unlocked = () =>
-  !DEMO && (cloud?.mode?.() === "memory" || Boolean(platform?.hasPrize?.(cloud?.profile?.(), PRIZE_ID)));
+// Czy gracz zdobył grę (nagroda eventu w profilu) albo gra bez bazy: wersja demo i podgląd (tryb „memory”).
+const unlocked = () => cloud?.mode?.() === "memory" || Boolean(platform?.hasPrize?.(cloud?.profile?.(), PRIZE_ID));
 
 let state = defaultState();
 let screen = "start";

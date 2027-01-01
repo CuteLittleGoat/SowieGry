@@ -7,8 +7,8 @@ pewno da się ułożyć.
 ## Skąd wziąć grę
 
 Sowie Fiolki to **nagroda za event Sowa Alchemik**. Do tego czasu gry nie widać na liście, a pod jej adresem są
-zamknięte drzwi pracowni. Raz zdobyta zostaje na zawsze — także wtedy, gdy event zostanie powtórzony. W wersji demo
-tej gry nie ma.
+zamknięte drzwi pracowni. Raz zdobyta zostaje na zawsze — także wtedy, gdy event zostanie powtórzony. W **wersji
+demo** (`demo.html`) gra jest otwarta od razu, bez eventu, ale — jak całe demo — niczego nie zapisuje.
 
 ## Pracownia
 

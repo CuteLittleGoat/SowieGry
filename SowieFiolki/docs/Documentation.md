@@ -2,7 +2,8 @@
 
 Gra logiczna „water sort”: przelewanie kolorowych porcji między fiolkami, aż w każdej zostanie jeden kolor.
 Identyfikator gry: **`fiolki`**, folder `SowieFiolki/`. Zaprojektowana w Analizie 16 (rozdz. 5, 6 i 8;
-`git show 44ccf38:Analizy/ANALIZA_16_Sowie_Fiolki_Sowa_Alchemik.md`) jako **nagroda za event Sowa Alchemik** (`SowieEventy/`); nie ma jej w demo.
+`git show 44ccf38:Analizy/ANALIZA_16_Sowie_Fiolki_Sowa_Alchemik.md`) jako **nagroda za event Sowa Alchemik** (`SowieEventy/`). W wersji demo
+(od 2027-01-01) jest otwarta od razu.
 
 Statyczna strona bez budowania: moduły ES, SVG w tekście i CSS. Nie ma pętli rysowania — ekran zmienia się tylko po
 stuknięciu, więc gra w spoczynku nie obciąża telefonu.
@@ -253,7 +254,8 @@ ułożona plansza — zachwyt 4 s.
 
 ### Odblokowanie i zapis
 
-- `unlocked()` — nie w demo oraz: `SowiePlatform.hasPrize(profil, "gra:fiolki")` albo podgląd bez bazy. Inaczej ekran
+- `unlocked()` — `SowiePlatform.hasPrize(profil, "gra:fiolki")` albo gra bez bazy (`SowieCloud.mode() === "memory"`): podgląd
+  `?cloud=memory` i wersja demo (`?demo=1`, od 2027-01-01; wcześniej w demo gra była zamknięta). Inaczej ekran
   „zamknięte” (rysunek `DOOR`, „Ta pracownia czeka na Alchemika”, przycisk „Do Sowiej Dziupli”); gdy nagroda dojdzie
   z chmury w trakcie, strona wczytuje się ponownie.
 - `SAVE_ENABLED` — gra jest w `SowiePlatform.GAME_REGISTRY` (jest od etapu 5 Analizy 16; bez wpisu strona działa bez

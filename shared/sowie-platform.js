@@ -107,9 +107,8 @@
       kind: "idle",
       saveVersion: 1,
       rebuilt: true,
+      // W wersji demo otwarte od razu, bez nagrody (decyzja właściciela z 2027-01-01).
       nagroda: "gra:fiolki",
-      // Bez wersji demo — decyzja właściciela z 2026-12-29.
-      demo: false,
     },
   ]);
 
