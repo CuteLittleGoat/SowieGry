@@ -118,6 +118,14 @@ const WYGLAD_KARTY = {
     "Sówka i trzy Maluszki w koszykach: Kózka, Sówka i Humbaczek. Podskakują na zmianę, a nad nimi lecą serduszka.",
   fiolki: "Sówka patrzy, jak przechylona fiolka dolewa złotą esencję do sąsiedniej, a ta dostaje korek.",
 };
+// Zrzuty na planszy „Jest też Sowia Farma!” w wersji demo (assets/demo/farma-<nazwa>.webp): [nazwa, podpis, co widać].
+const ZRZUTY_FARMY = [
+  ["pole", "Pole", "Sówka na ścieżce przed polem pełnym dojrzałych warzyw, niżej studnia i dach domu."],
+  ["miasto", "Sowiogród", "Ulica miasteczka z Warsztatem i Stolarnią, przed nimi mieszkańcy i kózka."],
+  ["zagroda", "Zagroda", "Płotek pod daszkiem w paski, a za nim roślinki z główkami krówki, kurki, świnki i owieczki."],
+  ["las", "Las za farmą", "Polana z chochlikami, piórkami i stosem pilnych maili, wyżej mgiełka."],
+  ["kopalnia", "Kopalnia", "Sówka w kapeluszu poszukiwaczki skarbów wśród kamieni i ciem."],
+];
 // Co Sówka nosi w stroju zdobytym za Sowi Event.
 const STROJ_EVENTU = {
   noir: "kapelusz detektywa i prochowiec",
@@ -566,7 +574,7 @@ export const SECTION = {
           `Karta: ${name}`,
           WYGLAD_KARTY[id] || `Mała scenka gry „${name}” z Sówką.`,
           id === "fiolki"
-            ? "Na tablicy z grami w Sowiej Dziupli i w menu — dopiero gdy gracz zdobędzie grę w evencie Sowa Alchemik."
+            ? "Na tablicy z grami w Sowiej Dziupli i w menu — dopiero gdy gracz zdobędzie grę w evencie Sowa Alchemik. W wersji demo od razu."
             : "Na tablicy z grami w Sowiej Dziupli i w menu (karta gry, animacja w pętli).",
           ["Sowia Dziupla i menu"],
           async (context, w, h) => {
@@ -582,6 +590,26 @@ export const SECTION = {
             );
           },
           { size: [300, 160] },
+        ),
+      ),
+    },
+    {
+      title: "Plansza o Sowiej Farmie (wersja demo)",
+      note: "Prawdziwe zrzuty z gry — robi je scripts/farma-zrzuty-demo.cjs.",
+      items: ZRZUTY_FARMY.map(([plik, nazwa, co]) =>
+        item(
+          `dziupla:demo-farma-${plik}`,
+          `Zrzut z Farmy: ${nazwa}`,
+          co,
+          "W wersji demo (demo.html) na planszy „Jest też Sowia Farma!” pod kartami gier; po stuknięciu w dużym oknie.",
+          ["wersja demo"],
+          async (context, w, h) => {
+            const image = new Image();
+            image.src = new URL(`../../assets/demo/farma-${plik}.webp`, import.meta.url).href;
+            await image.decode();
+            context.drawImage(image, 0, 0, w, h);
+          },
+          { size: [180, 320] },
         ),
       ),
     },
